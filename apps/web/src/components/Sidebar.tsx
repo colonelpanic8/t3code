@@ -3,6 +3,7 @@ import { type M, msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { useSearchQueryHistoryStore } from "../searchQueryHistoryStore";
 import { attachSidebarTree } from "../lib/sidebarTree";
 import { type EnvironmentId, type ScopedProjectRef } from "@t3tools/contracts";
+import type { SidebarActiveSortCriterion } from "@t3tools/contracts/settings";
 import {
   dropThreadContext,
   endThreadContextDrag,
@@ -227,6 +228,7 @@ import {
   shouldNavigateAfterThreadPark,
   sidebarListItemId,
   sidebarThreadKeyAtY,
+  activeSortCriteriaAreAutomatic,
   useSnoozeWakeClock,
   threadShortcutContext,
   useThreadJumpHintsVisible,
@@ -443,6 +445,7 @@ interface SidebarThreadPartitionInput {
   readonly workingShelfEnabled: boolean;
   /** Boring mode: folders list active threads by the user's latest message. */
   readonly sortActiveBySend: boolean;
+  readonly activeSortCriteria: ReadonlyArray<SidebarActiveSortCriterion>;
   // Snooze wakes and the Working shelf's exit grace depend on the clock, so the
   // precise snooze-wake tick and the inbox tracker's expiry version are inputs:
   // a new key repartitions without waking the root on every wall-clock minute.
@@ -557,6 +560,7 @@ function useSidebarThreads(input: {
   // Folders already separate the work, so boring mode has no Working shelf.
   const workingShelfEnabled =
     useClientSettings((s) => s.sidebarWorkingShelfEnabled) && folderGroups === null;
+  const activeSortCriteria = useClientSettings((s) => s.sidebarActiveThreadSort);
   const inboxReturnsVersion = useSyncExternalStore(
     inboxReturns.subscribe,
     inboxReturns.getSnapshot,
@@ -603,6 +607,7 @@ function useSidebarThreads(input: {
     optimisticDrop,
     workingShelfEnabled,
     sortActiveBySend: folderGroups !== null,
+    activeSortCriteria,
     clockKey: `${snoozeWakeClock}:${inboxReturnsVersion}`,
   });
 
@@ -691,6 +696,8 @@ function useSidebarThreads(input: {
     ...partition,
     workingShelfEnabled,
     threads,
+    activeSortCriteria,
+    activeTimeOrdered: activeSortCriteriaAreAutomatic(activeSortCriteria),
     searchableThreads:
       optimisticDrop === null
         ? partition.searchableThreads
@@ -750,6 +757,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     optimisticDrop,
     workingShelfEnabled,
     sortActiveBySend,
+    activeSortCriteria,
   } = input;
   const preciseNow = new Date().toISOString();
   const inboxObservation = inboxReturns.observe(workingShelfEnabled ? threads : null);
@@ -761,6 +769,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     delegatedUnderParent,
     workingShelfEnabled,
     sortActiveBySend,
+    activeSortCriteria,
     isWorking: inboxObservation.isWorking,
     inboxReturnAt: inboxObservation.returnedAt,
     sortSettled,
@@ -1458,6 +1467,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
 
   const {
+    activeTimeOrdered,
     pinnedThreads,
     draggableThreadKeys,
     activeThreads,
@@ -2644,6 +2654,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const outline = groupOutlines.get(activeKey);
     if (outline) {
       const pinned = target.section === "pinned";
+      // Automatic sort criteria order Active, so a group reorder there changes nothing.
+      if (!pinned && activeTimeOrdered) return null;
       const order = pinned ? target.pinnedOrder : target.activeOrder;
       const current = pinned ? pinnedKeys : activeKeys;
       if (order.every((key, index) => key === current[index])) return null;
@@ -2691,6 +2703,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       reorderableKeys,
       activeOrder: activeKeys,
       activeKeysById,
+      activeTimeOrdered,
     });
     // A pin with no key goes to the top of Pinned, and the thread's group would go with it.
     if (
