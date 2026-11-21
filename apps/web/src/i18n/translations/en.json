@@ -21761,6 +21761,8 @@
     "Counted once across environments sharing a transcript directory: ",
     ["sources"]
   ],
+  "fc2d533acaa3c986": " (totals include its last reported usage)",
+  "c6f8c3b8376b2b72": " (excluded from totals)",
   "5758f87ffa26c1a3": [
     [
       "count",
@@ -21787,6 +21789,7 @@
     ]
   ],
   "19ace67a44293eba": "Usage",
+  "060da3a692cb5eea": "Usage is unavailable for the selected environments. Check their connection status above or try refreshing.",
   "735721dc1728e03f": [
     "API estimate excludes ",
     {
