@@ -1,3 +1,4 @@
+import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
 import {
   AuthProvidersManageScope,
   AuthDiagnosticsReadScope,
@@ -38,17 +39,20 @@ export interface EnvironmentUsageStatus {
   readonly summary: UsageSummary | null;
 }
 
-const usageByWindowAtom = Atom.family((windowKey: string) =>
+export const usageByWindowAtom = Atom.family((windowKey: string) =>
   Atom.make((get): readonly EnvironmentUsageStatus[] => {
     const input = JSON.parse(windowKey) as UsageSummaryInput;
     const presentations = get(environmentPresentations.presentationsAtom);
 
     const statuses: EnvironmentUsageStatus[] = [];
     for (const [environmentId, presentation] of presentations) {
+      const { phase } = presentation.connection;
+      const isConnected = phase === "connected";
+      const isConnecting = phase === "connecting";
       const sessionResult = get(environmentSession.sessionStateAtom(environmentId));
       const access = resolveUsageAccess(
         {
-          connectionPhase: presentation.connection.phase,
+          connectionPhase: phase,
           session: AsyncResult.getOrElse(sessionResult, () => null),
           hasSessionError: sessionResult._tag === "Failure",
         },
@@ -58,8 +62,8 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
         statuses.push({
           environmentId,
           label: presentation.entry.target.label,
-          isConnected: presentation.connection.phase === "connected",
-          isConnecting: presentation.connection.phase === "connecting",
+          isConnected,
+          isConnecting,
           ...access,
           accessRequests: [],
           summary: null,
@@ -79,16 +83,26 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
       statuses.push({
         environmentId,
         label: presentation.entry.target.label,
-        isPending: result.waiting,
-        isConnected: presentation.connection.phase === "connected",
-        isConnecting: presentation.connection.phase === "connecting",
+        // A query waits out a dropped connection, so only a connected one is still scanning.
+        isPending: isConnected && result.waiting,
+        isConnected,
+        isConnecting,
         canReadDiagnostics: true,
         accessRequests: unansweredUsageAccessRequests({
           canAnswer: sessionHasScope(sessionResult, AuthProvidersManageScope),
           summary,
           config: get(serverEnvironment.configValueAtom(environmentId)),
         }),
-        error: result._tag === "Failure" ? msg("This environment could not report usage.") : null,
+        error:
+          !isConnected && summary === null
+            ? phase === "available"
+              ? msg("This environment is not connected.")
+              : connectionStatusTitle(presentation.connection)
+            : result._tag === "Failure"
+              ? msg("This environment could not report usage.")
+              : !isConnected && !isConnecting && phase !== "reconnecting"
+                ? msg("This environment is not connected.")
+                : null,
         summary,
       });
     }
