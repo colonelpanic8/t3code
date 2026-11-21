@@ -107,6 +107,7 @@ const [group] = buildSidebarProjectSnapshots({
   projects,
   settings: DEFAULT_CLIENT_SETTINGS,
   primaryEnvironmentId: environmentId,
+  ownsLocalEnvironment: true,
   resolveEnvironmentLabel: () => "Desk",
 });
 
