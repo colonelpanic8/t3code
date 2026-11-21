@@ -297,6 +297,10 @@ const RPC_AGGREGATES = {
   [WS_METHODS.subscribeServerConfig]: "server",
   [WS_METHODS.subscribeServerLifecycle]: "server",
   [WS_METHODS.subscribeAuthAccess]: "auth",
+  [WS_METHODS.voiceLiveStart]: "voice",
+  [WS_METHODS.voiceLiveStop]: "voice",
+  [WS_METHODS.voiceLiveRouteRespond]: "voice",
+  [WS_METHODS.voiceLiveToolExecute]: "voice",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 /** Every RPC method name. A method tag outside this set is not a name from the code. */
