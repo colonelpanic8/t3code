@@ -103,13 +103,14 @@ export interface BootServicePlan {
 }
 
 /**
- * The service runs from its T3 home alone, so these must not reach it from the
- * user manager or launchd environment.
+ * The service runs from its T3 home and that home's server.json alone, so these
+ * must not reach it from the user manager or launchd environment.
  */
-const SERVER_LOCATION_ENV = [
+const SERVER_OVERRIDE_ENV = [
   "T3CODE_SERVER_CONFIG_DIR",
   "T3CODE_SERVER_DATA_DIR",
   "T3CODE_SERVER_CACHE_DIR",
+  "T3CODE_SERVER_CONFIG_FILE",
 ] as const;
 
 // systemd refuses an executable with a quote, backslash or control character even when
@@ -137,7 +138,7 @@ export function renderBootServiceUnit(plan: BootServicePlan): string {
       ? []
       : [`Environment=T3CODE_INSTALL_BIN_DIR=${quoteSystemdValue(plan.installBinDir)}`]),
     `Environment=${SERVICE_UNIT_ENV}=${BOOT_SERVICE_UNIT_FILE}`,
-    `UnsetEnvironment=${SERVER_LOCATION_ENV.join(" ")}`,
+    `UnsetEnvironment=${SERVER_OVERRIDE_ENV.join(" ")}`,
     `ExecStart=${plan.program.map(quoteSystemdValue).join(" ")}`,
     // Let the launcher mark an explicit stop before it signals the server.
     // systemd still SIGKILLs the whole cgroup if graceful shutdown times out.
@@ -227,7 +228,7 @@ export function renderBootServicePlist(
       T3CODE_INSTALL_BIN_DIR: plan.installBinDir,
       [SERVICE_UNIT_ENV]: BOOT_SERVICE_PLIST_FILE,
       // launchd has no unset; the server treats an empty value as unset.
-      ...Object.fromEntries(SERVER_LOCATION_ENV.map((name) => [name, ""])),
+      ...Object.fromEntries(SERVER_OVERRIDE_ENV.map((name) => [name, ""])),
     },
     homeDir: options.homeDir,
     logPath: plan.logPath,
