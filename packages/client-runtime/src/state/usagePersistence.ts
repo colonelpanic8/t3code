@@ -14,11 +14,43 @@ const DAY_MS = 24 * HOUR_MS;
  * minute, so a stored summary is keyed by the window's shape, not its bounds.
  */
 function usageWindowShapeKey(input: UsageSummaryInput): string {
+  const hours = hourBounds(input);
   const span =
-    input.resolution === "hour" && input.sinceTime !== undefined && input.untilTime !== undefined
-      ? `${Math.round((Date.parse(input.untilTime) - Date.parse(input.sinceTime)) / HOUR_MS)}h`
-      : `${Math.round((Date.parse(input.untilDay) - Date.parse(input.sinceDay)) / DAY_MS) + 1}d`;
+    hours === null
+      ? `${Math.round((Date.parse(input.untilDay) - Date.parse(input.sinceDay)) / DAY_MS) + 1}d`
+      : `${Math.round((hours.until - hours.since) / HOUR_MS)}h`;
   return JSON.stringify(["usage-summary", input.timeZone, span]);
+}
+
+function hourBounds(input: UsageSummaryInput) {
+  return input.resolution === "hour" &&
+    input.sinceTime !== undefined &&
+    input.untilTime !== undefined
+    ? { since: Date.parse(input.sinceTime), until: Date.parse(input.untilTime) }
+    : null;
+}
+
+/**
+ * Judge a stored summary by the window it answered, not when it was saved. An hourly summary
+ * read before the window began says nothing about it; otherwise keep only the hours inside it.
+ * Session counts cover the whole window and cannot be clipped, acceptable for stale usage.
+ */
+function fitToWindow(summary: UsageSummary, input: UsageSummaryInput): Option.Option<UsageSummary> {
+  const hours = hourBounds(input);
+  if (hours === null) {
+    return summary.sinceDay === input.sinceDay && summary.untilDay === input.untilDay
+      ? Option.some(summary)
+      : Option.none();
+  }
+  if (Date.parse(summary.readAt) <= hours.since) return Option.none();
+  return Option.some({
+    ...summary,
+    buckets: summary.buckets.filter((bucket) => {
+      if (bucket.hourStart === undefined) return false;
+      const start = Date.parse(bucket.hourStart);
+      return start >= hours.since && start < hours.until;
+    }),
+  });
 }
 
 /**
@@ -39,24 +71,32 @@ export function persistUsageSummary(): QueryPersistence<UsageSummary> {
   const stored = UsageQueryStore.pipe(
     Effect.map((store) => (store === null ? shared : dedicated)),
   );
-  const shapeKey = (key: string) =>
-    Schema.decodeEffect(requestKey)(key).pipe(
-      Effect.map(([, input]) => usageWindowShapeKey(input)),
-    );
+  const requestInput = (key: string) =>
+    Schema.decodeEffect(requestKey)(key).pipe(Effect.map(([, input]) => input));
   return {
     load: (environmentId, key) =>
-      Effect.all([stored, shapeKey(key)]).pipe(
-        Effect.flatMap(([persistence, shape]) => persistence.load(environmentId, shape)),
-        Effect.map(
-          (summary) =>
-            Option.filter(summary, (value) => value.contractVersion === USAGE_CONTRACT_VERSION),
+      Effect.all([stored, requestInput(key)]).pipe(
+        Effect.flatMap(([persistence, input]) =>
+          persistence
+            .load(environmentId, usageWindowShapeKey(input))
+            .pipe(
+              Effect.map(
+                Option.flatMap((summary) =>
+                  summary.contractVersion === USAGE_CONTRACT_VERSION
+                    ? fitToWindow(summary, input)
+                    : Option.none(),
+                ),
+              ),
+            ),
         ),
         Effect.map(Option.map(withoutRefreshingSources)),
         Effect.orElseSucceed(() => Option.none()),
       ),
     save: (environmentId, key, summary) =>
-      Effect.all([stored, shapeKey(key)]).pipe(
-        Effect.flatMap(([persistence, shape]) => persistence.save(environmentId, shape, summary)),
+      Effect.all([stored, requestInput(key)]).pipe(
+        Effect.flatMap(([persistence, input]) =>
+          persistence.save(environmentId, usageWindowShapeKey(input), summary),
+        ),
         Effect.ignore,
       ),
   };
