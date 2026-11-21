@@ -130,6 +130,10 @@ Manage pairing links and active client sessions in **Settings → Sharing & acce
 
 Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same T3 home, **Open in** still works locally).
 
+## Group occasional machines
+
+Use [environment groups](./environment-groups.md) to declare which machines appear by default and show or hide a group for the current client session. Hidden environments stay connected.
+
 ## Troubleshooting
 
 See [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.
