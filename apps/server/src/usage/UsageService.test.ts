@@ -2185,7 +2185,10 @@ describe("UsageService", () => {
           layerService({
             prefix: "usage-service-cursor-large-account",
             home,
-            settings: withDefaultInstances(settings, "cursor"),
+            settings: {
+              ...withDefaultInstances(settings, "cursor"),
+              usageHistoryRetentionDays: 92,
+            },
             platform: "darwin",
             environment: {},
             secretStore: {
