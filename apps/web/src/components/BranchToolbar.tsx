@@ -889,6 +889,7 @@ export const BranchToolbar = memo(function BranchToolbar({
         {showWorkspaceRow ? <RunContextSelector {...runContextProps} mode="workspace" /> : null}
         {showBranchRow ? (
           <BranchToolbarBranchSelector
+            ref={branchSelectorRef}
             displayMode="panel"
             forceNewWorktree={forceNewWorktree}
             className="w-full"
