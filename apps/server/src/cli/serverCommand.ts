@@ -23,6 +23,7 @@ import { markServerRunning } from "./serverStop.ts";
 
 /** Every location flag is present once the command line is parsed. */
 type ServerCommandFlags = Required<CliServerFlags>;
+
 const encodeCommand = Schema.encodeEffect(Schema.fromJsonString(Schema.String));
 
 class IncompatibleDatabaseError extends Schema.TaggedError<IncompatibleDatabaseError>()(
