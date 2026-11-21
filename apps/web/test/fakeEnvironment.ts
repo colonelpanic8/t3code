@@ -554,6 +554,7 @@ const session: EnvironmentConnectionLease["session"] = {
   client: client as unknown as WsRpcProtocolClient,
   initialConfig: Effect.sync(serverConfig),
   subscribeServerConfig: subscribeConfig,
+  opened: Effect.void,
   ready: Effect.void,
   probe: Effect.void,
   inboundFrames: Effect.succeed(0),
