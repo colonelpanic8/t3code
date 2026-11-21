@@ -18,6 +18,7 @@ import { AppState } from "react-native";
 
 import * as MobileStorage from "../persistence/mobile-storage";
 import {
+  hasRetainedMobileCallActivity,
   observeMobileBackgroundActivitySubscription,
   onRetainedMobileBackgroundScopesChange,
   retainedMobileBackgroundScopes,
@@ -76,7 +77,11 @@ export const layerReporter = Layer.effectDiscard(
                 clientKind: "mobile",
                 visible: foreground,
                 focused: foreground,
-                recentlyInteracted: foreground,
+                // A Live Voice call is live interaction even while backgrounded. The
+                // client-local `call` scope cannot cross the wire until contracts grow a
+                // call variant, so this flag keeps the hosting server engaged.
+                recentlyInteracted:
+                  foreground || hasRetainedMobileCallActivity(environmentId as EnvironmentId),
                 appState: normalizeAppState(appState),
                 scopes: [
                   ...BASELINE_SCOPES,
