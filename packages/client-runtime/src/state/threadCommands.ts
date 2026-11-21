@@ -34,6 +34,7 @@ import {
   forkSideChat,
   forkThreadFromRun,
   markThreadUnread,
+  popOutThread,
   mergeThreadBack,
   promoteQueuedRun,
   reorderQueuedRun,
@@ -274,6 +275,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     reorderActive: threadCommand("reorder-active", reorderActiveThread),
     visit: threadCommand("visit", visitThread),
     markUnread: threadCommand("mark-unread", markThreadUnread),
+    popOut: threadCommand("pop-out", popOutThread),
     updateMetadata: threadCommand("update-metadata", updateThreadMetadata),
     linkPullRequest: threadCommand("link-pull-request", linkThreadPullRequest),
     unlinkPullRequest: threadCommand("unlink-pull-request", unlinkThreadPullRequest),
@@ -368,6 +370,7 @@ export function createThreadEnvironmentAtoms<R, E>(
   };
   const commands = {
     ...sent,
+    popOut: rowAction(sent.popOut),
     delete: rowAction(sent.delete),
     archive: rowAction(sent.archive),
     unarchive: rowAction(sent.unarchive),
