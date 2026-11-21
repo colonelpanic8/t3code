@@ -21,6 +21,8 @@ To free a default shortcut, choose **Unassign** from its row menu (**Reset to de
 | Pick workspace mode         | `mod+shift+x`     | `mod+shift+l` reuses the previous worktree directly.               |
 | Pick Git branch             | `mod+shift+g`     |                                                                    |
 
+Hold the modifiers of any of these shortcuts (`mod+shift` by default) for a moment to reveal each control's shortcut in a callout above it; the callouts hide once you press a shortcut. **Settings → Chat → Shortcut hints** can instead show them while you hold Alt (Option on macOS) alone, which suits Alt-based bindings, or turn them off.
+
 Configure whether `Enter` sends or requires `mod+Enter` in **Settings → Chat → Send shortcut** (`Shift+Enter` always inserts a newline).
 
 In the model picker, use `Left`/`Shift+Tab` to move to the provider list, `Right` to return to search or move into effort levels, and `Up`/`Down`/`Enter` to select.
