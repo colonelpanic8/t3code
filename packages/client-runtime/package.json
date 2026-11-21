@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./assembly-build": {
+      "types": "./src/assemblyBuild.ts",
+      "default": "./src/assemblyBuild.ts"
+    },
     "./navigation-entries": {
       "types": "./src/navigationEntries.ts",
       "default": "./src/navigationEntries.ts"
