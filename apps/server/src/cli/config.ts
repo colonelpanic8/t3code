@@ -6,7 +6,11 @@ import {
   type SignalExport,
 } from "@t3tools/shared/observability";
 import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
-import { parsePersistedServerObservabilitySettings } from "@t3tools/shared/serverSettings";
+import { fromLenientJson } from "@t3tools/shared/schemaJson";
+import {
+  type PersistedServerObservabilitySettings,
+  parsePersistedServerObservabilitySettings,
+} from "@t3tools/shared/serverSettings";
 import { DesktopBackendBootstrap } from "@t3tools/contracts";
 import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
@@ -30,7 +34,7 @@ import { isProcessAlive, readPersistedServerRuntimeState } from "../serverRuntim
 import { isServerOwnershipHeld } from "../serverOwnership.ts";
 import { resolveHostCliCommand } from "./invocation.ts";
 import { baseDirFlag, devUrlFlag } from "./serverFlags.ts";
-export { baseDirFlag, sharedServerCommandFlags } from "./serverFlags.ts";
+export { baseDirFlag, sharedServerCommandFlags, sharedSettingsFileFlag } from "./serverFlags.ts";
 
 export const traceFileConfig = Config.String("T3CODE_TRACE_FILE").pipe(
   Config.option,
@@ -111,6 +115,10 @@ const EnvServerConfig = Config.all({
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
+  sharedSettingsFile: Config.String("T3CODE_SERVER_SHARED_SETTINGS_FILE").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
   lan: Config.Boolean("T3CODE_LAN").pipe(Config.option, Config.map(Option.getOrUndefined)),
 });
 
@@ -147,12 +155,14 @@ export interface CliServerFlags {
   readonly logWebSocketEvents: Option.Option<boolean>;
   readonly tailscaleServeEnabled: Option.Option<boolean>;
   readonly tailscaleServePort: Option.Option<number>;
+  readonly sharedSettingsFile: Option.Option<string>;
   readonly lan: Option.Option<boolean>;
 }
 
 export interface CliAuthLocationFlags {
   readonly baseDir: Option.Option<string>;
   readonly devUrl?: Option.Option<URL>;
+  readonly sharedSettingsFile?: Option.Option<string>;
 }
 
 export const authLocationFlags = {
@@ -168,15 +178,39 @@ const resolveOptionPrecedence = <Value>(
   ...values: ReadonlyArray<Option.Option<Value>>
 ): Option.Option<Value> => Option.firstSomeOf(values);
 
-const loadPersistedObservabilitySettings = Effect.fn(function* (settingsPath: string) {
+const readSettingsFile = Effect.fn(function* (settingsPath: string) {
   const fs = yield* FileSystem.FileSystem;
   const exists = yield* fs.exists(settingsPath).pipe(Effect.orElseSucceed(() => false));
-  if (!exists) {
-    return { otlpTracesUrl: undefined, otlpMetricsUrl: undefined, otlpLogsUrl: undefined };
-  }
+  if (!exists) return "";
+  return yield* fs.readFileString(settingsPath).pipe(Effect.orElseSucceed(() => ""));
+});
 
-  const raw = yield* fs.readFileString(settingsPath).pipe(Effect.orElseSucceed(() => ""));
-  return parsePersistedServerObservabilitySettings(raw);
+const decodeObservabilityDocument = Schema.decodeUnknownOption(
+  fromLenientJson(Schema.Struct({ observability: Schema.Record(Schema.String, Schema.Unknown) })),
+);
+
+const loadPersistedObservabilitySettings = Effect.fn(function* (
+  settingsPath: string,
+  sharedSettingsPath: string | undefined,
+) {
+  const localRaw = yield* readSettingsFile(settingsPath);
+  const local = parsePersistedServerObservabilitySettings(localRaw);
+  if (sharedSettingsPath === undefined) return local;
+  const shared = parsePersistedServerObservabilitySettings(
+    yield* readSettingsFile(sharedSettingsPath),
+  );
+  // A key settings.json holds wins even when empty, which turns the export off.
+  const localKeys = Option.match(decodeObservabilityDocument(localRaw), {
+    onNone: () => ({}),
+    onSome: (document) => document.observability,
+  });
+  const pick = (key: keyof PersistedServerObservabilitySettings) =>
+    Object.hasOwn(localKeys, key) ? local[key] : shared[key];
+  return {
+    otlpTracesUrl: pick("otlpTracesUrl"),
+    otlpMetricsUrl: pick("otlpMetricsUrl"),
+    otlpLogsUrl: pick("otlpLogsUrl"),
+  } satisfies PersistedServerObservabilitySettings;
 });
 
 export const normalizeServerCwdArgument = Effect.fn("config.normalizeServerCwdArgument")(function* (
@@ -221,6 +255,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     logWebSocketEvents: flags.logWebSocketEvents ?? Option.none(),
     tailscaleServeEnabled: flags.tailscaleServeEnabled ?? Option.none(),
     tailscaleServePort: flags.tailscaleServePort ?? Option.none(),
+    sharedSettingsFile: flags.sharedSettingsFile ?? Option.none(),
     lan: flags.lan ?? Option.none(),
   } satisfies CliServerFlags;
   const bootstrapFd = Option.getOrUndefined(normalizedFlags.bootstrapFd) ?? env.bootstrapFd;
@@ -291,8 +326,19 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     yield* ServerConfig.ensureServerDirectories(derivedPaths);
     yield* fs.makeDirectory(path.dirname(serverTracePath), { recursive: true });
   }
+  const rawSharedSettingsFile = Option.getOrUndefined(
+    resolveOptionPrecedence(
+      normalizedFlags.sharedSettingsFile,
+      Option.fromUndefinedOr(env.sharedSettingsFile),
+    ).pipe(Option.filter((value) => value.trim().length > 0)),
+  );
+  const sharedSettingsPath =
+    rawSharedSettingsFile === undefined
+      ? undefined
+      : path.resolve(yield* expandHomePath(rawSharedSettingsFile.trim()));
   const persistedObservabilitySettings = yield* loadPersistedObservabilitySettings(
     derivedPaths.settingsPath,
+    sharedSettingsPath,
   );
   const startupPresentation = options?.startupPresentation ?? "browser";
   const isHeadlessStartup = startupPresentation === "headless";
@@ -477,6 +523,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     logWebSocketEvents,
     tailscaleServeEnabled,
     tailscaleServePort,
+    ...(sharedSettingsPath === undefined ? {} : { sharedSettingsPath }),
   };
 
   return config;
@@ -501,6 +548,7 @@ export const resolveCliAuthConfig = (
       logWebSocketEvents: Option.none(),
       tailscaleServeEnabled: Option.none(),
       tailscaleServePort: Option.none(),
+      sharedSettingsFile: flags.sharedSettingsFile ?? Option.none(),
       lan: Option.none(),
     },
     cliLogLevel,
