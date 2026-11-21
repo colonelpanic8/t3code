@@ -21884,6 +21884,8 @@
   "867635f7b1a0258b": "Heure",
   "1a0bf0162853daed": "Jour",
   "0aa37dcd9bafb7d8": "Répartition de l’utilisation dans le temps",
+  "fc2d533acaa3c986": " (les totaux incluent sa dernière utilisation signalée)",
+  "c6f8c3b8376b2b72": " (exclu des totaux)",
   "59e2cb8caa77614c": [
     "Compté une seule fois pour les environnements qui partagent un répertoire de transcriptions : ",
     ["sources"]
@@ -21914,6 +21916,7 @@
     ]
   ],
   "19ace67a44293eba": "Utilisation",
+  "060da3a692cb5eea": "L’utilisation n’est pas disponible pour les environnements sélectionnés. Vérifiez leur état de connexion ci-dessus ou actualisez.",
   "735721dc1728e03f": [
     "L’estimation API exclut ",
     {

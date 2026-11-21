@@ -21793,6 +21793,8 @@
   "867635f7b1a0258b": "Hora",
   "1a0bf0162853daed": "Dia",
   "0aa37dcd9bafb7d8": "Detalhamento do uso por tempo",
+  "fc2d533acaa3c986": " (os totais incluem o último uso informado)",
+  "c6f8c3b8376b2b72": " (excluído dos totais)",
   "59e2cb8caa77614c": [
     "Contado uma vez entre ambientes que compartilham um diretório de transcrições: ",
     ["sources"]
@@ -21823,6 +21825,7 @@
     ]
   ],
   "19ace67a44293eba": "Uso",
+  "060da3a692cb5eea": "O uso não está disponível para os ambientes selecionados. Verifique o status da conexão acima ou tente atualizar.",
   "735721dc1728e03f": [
     "A estimativa da API exclui ",
     {

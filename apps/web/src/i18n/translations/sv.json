@@ -21636,6 +21636,8 @@
   "867635f7b1a0258b": "Timme",
   "1a0bf0162853daed": "Dag",
   "0aa37dcd9bafb7d8": "Användningsfördelning över tid",
+  "fc2d533acaa3c986": " (totalerna inkluderar senast rapporterad användning)",
+  "c6f8c3b8376b2b72": " (utesluten från totalerna)",
   "59e2cb8caa77614c": ["Räknas en gång för miljöer som delar en transkriptkatalog: ", ["sources"]],
   "5758f87ffa26c1a3": [
     [
@@ -21663,6 +21665,7 @@
     ]
   ],
   "19ace67a44293eba": "Användning",
+  "060da3a692cb5eea": "Användning är inte tillgänglig för de valda miljöerna. Kontrollera deras anslutningsstatus ovan eller försök uppdatera.",
   "735721dc1728e03f": [
     "API-uppskattningen utesluter ",
     {

@@ -23387,6 +23387,8 @@
   "867635f7b1a0258b": "Godzina",
   "1a0bf0162853daed": "Dzień",
   "0aa37dcd9bafb7d8": "Podział użycia w czasie",
+  "fc2d533acaa3c986": " (sumy obejmują ostatnio zgłoszone użycie)",
+  "c6f8c3b8376b2b72": " (wykluczone z sum)",
   "59e2cb8caa77614c": [
     "Liczone raz w środowiskach współdzielących katalog transkrypcji: ",
     ["sources"]
@@ -23421,6 +23423,7 @@
     ]
   ],
   "19ace67a44293eba": "Użycie",
+  "060da3a692cb5eea": "Użycie jest niedostępne dla wybranych środowisk. Sprawdź powyżej ich stan połączenia lub spróbuj odświeżyć.",
   "735721dc1728e03f": [
     "Szacunek API wyklucza ",
     {

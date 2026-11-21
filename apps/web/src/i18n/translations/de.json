@@ -21851,6 +21851,8 @@
   "867635f7b1a0258b": "Stunde",
   "1a0bf0162853daed": "Tag",
   "0aa37dcd9bafb7d8": "Nutzungsaufschlüsselung nach Zeit",
+  "fc2d533acaa3c986": " (Summen enthalten die zuletzt gemeldete Nutzung)",
+  "c6f8c3b8376b2b72": " (nicht in den Summen enthalten)",
   "59e2cb8caa77614c": [
     "Einmal gezählt über Umgebungen mit gemeinsamem Transkriptverzeichnis: ",
     ["sources"]
@@ -21881,6 +21883,7 @@
     ]
   ],
   "19ace67a44293eba": "Nutzung",
+  "060da3a692cb5eea": "Für die ausgewählten Umgebungen ist keine Nutzung verfügbar. Prüfe oben ihren Verbindungsstatus oder aktualisiere.",
   "735721dc1728e03f": [
     "Die API-Schätzung schließt ",
     {
