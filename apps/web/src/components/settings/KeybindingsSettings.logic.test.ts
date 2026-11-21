@@ -36,6 +36,9 @@ describe("KeybindingsSettings.logic", () => {
         (row) => row.command,
       ),
     ).toEqual(["chat.new"]);
+    expect(
+      filterKeybindingRows(rows, "⌃⇧O", undefined, "Linux x86_64").map((row) => row.command),
+    ).toEqual(["chat.new"]);
   });
 
   it("finds an accented label from an unaccented or decomposed query", () => {
