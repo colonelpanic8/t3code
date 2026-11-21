@@ -9,9 +9,9 @@ import { discoverClaudeSkills as discoverSkills } from "./ClaudeSkills.ts";
 
 // Windows makes the managed directory fixture-controlled without reading host policy or skills.
 const discoverClaudeSkills = (
-  ...[config, cwd, environment = {}]: Parameters<typeof discoverSkills>
+  ...[config, cwd, environment = {}, profileSkillsDirectory]: Parameters<typeof discoverSkills>
 ) =>
-  discoverSkills(config, cwd, environment).pipe(
+  discoverSkills(config, cwd, environment, profileSkillsDirectory).pipe(
     Effect.provideService(HostProcess.Platform, "win32"),
   );
 
@@ -382,6 +382,32 @@ it.layer(NodeServices.layer)("discoverClaudeSkills", (it) => {
         '{"syncClaudeAiPlugins":false}',
       );
       assert.deepEqual(yield* discoverClaudeSkills({ homePath: configDir }, undefined, {}), []);
+    }),
+  );
+
+  it.effect("replaces the user's skills and plugins with an agent profile's skills", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const workspace = yield* fs.makeTempDirectoryScoped({ prefix: "t3-claude-skills-" });
+      const configDir = path.join(workspace, "config");
+      const profileSkills = path.join(workspace, "profile", ".claude", "skills");
+      yield* writeSkill(profileSkills, "focus", "# Focus");
+      yield* writeSkill(path.join(configDir, "skills"), "personal", "# Personal");
+      yield* writeSkill(path.join(workspace, ".claude", "skills"), "project", "# Project");
+      yield* writeSkill(path.join(workspace, "local", "skills"), "lint", "# Lint");
+      const config = { homePath: configDir, launchArgs: "--plugin-dir=local" };
+
+      assert.deepEqual(
+        (yield* discoverClaudeSkills(config, workspace)).map((skill) => skill.name),
+        ["personal", "project", "local:lint"],
+      );
+      assert.deepEqual(
+        (yield* discoverClaudeSkills(config, workspace, {}, profileSkills)).map(
+          (skill) => skill.name,
+        ),
+        ["focus", "project"],
+      );
     }),
   );
 
