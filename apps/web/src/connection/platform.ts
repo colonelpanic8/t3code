@@ -24,6 +24,7 @@ import { bootstrapRemoteBearerSession } from "@t3tools/client-runtime/authorizat
 import { fetchRemoteEnvironmentDescriptor } from "@t3tools/client-runtime/environment";
 import { managedRelayAccountChanges, managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
 import { clearIssueCommentDraftsEnvironment } from "@t3tools/client-runtime/state/issues";
+import { UsageQueryStore } from "@t3tools/client-runtime/state/query-persistence";
 import {
   AuthStandardClientScopes,
   type DesktopBridge,
@@ -56,6 +57,7 @@ import { isHostedStaticApp } from "../hostedPairing";
 import { isLocalEnvironmentDisabled } from "../localEnvironment";
 import { randomUUID } from "../lib/utils";
 import { appAtomRegistry } from "../rpc/atomRegistry";
+import { clearUsageSummaries, usageSummaryStore } from "../state/usageSummaryCache";
 import {
   desktopLocalConnectionId,
   readDesktopBootstrapsResult,
@@ -881,10 +883,13 @@ const layerEnvironmentOwnedDataCleanup = Layer.succeed(
         Effect.andThen(
           Effect.ignore(browserThreadTriageOutboxStore.clearEnvironment(environmentId)),
         ),
+        Effect.andThen(clearUsageSummaries(environmentId)),
       );
     }),
   }),
 );
+
+const layerUsageQueryStore = Layer.succeed(UsageQueryStore, usageSummaryStore);
 
 type ConnectionPlatformLayerSource =
   | typeof ConnectionStorage.layer
@@ -892,7 +897,8 @@ type ConnectionPlatformLayerSource =
   | typeof layerWakeups
   | typeof layerCapabilities
   | typeof layerPlatformConnectionSource
-  | typeof layerEnvironmentOwnedDataCleanup;
+  | typeof layerEnvironmentOwnedDataCleanup
+  | typeof layerUsageQueryStore;
 
 export const layer: Layer.Layer<
   Layer.Success<ConnectionPlatformLayerSource>,
@@ -905,4 +911,5 @@ export const layer: Layer.Layer<
   layerCapabilities,
   layerPlatformConnectionSource,
   layerEnvironmentOwnedDataCleanup,
+  layerUsageQueryStore,
 );
