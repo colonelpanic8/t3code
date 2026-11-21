@@ -29,6 +29,7 @@ import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import {
+  DEFAULT_WORKTREE_PATH_TEMPLATE,
   GitCommandError,
   type GitCommandFailureReason,
   T3_PROJECT_FILE_NAME,
@@ -75,6 +76,7 @@ import {
 import { makeIsServerInternalPath } from "../auth/serverInternalPaths.ts";
 import * as ServerConfig from "../config.ts";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
+import { resolveWorktreePathTemplate } from "./worktreePathTemplate.ts";
 
 const CHECKPOINT_REFS_PREFIX_SLASH = `${CHECKPOINT_REFS_PREFIX}/`;
 
@@ -8918,8 +8920,6 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     const targetBranch = input.newRefName ?? input.refName;
     const resolveWorktreePath = Effect.gen(function* () {
       if (input.path != null) return input.path;
-      // Resolve sub/.. before taking the basename.
-      const repoName = path.basename(path.resolve(input.cwd));
       const parentDir = resolveWorktreesDirectory(
         options?.worktreesDirectory ?? "",
         worktreesDir,
@@ -8942,7 +8942,28 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         if (Buffer.byteLength(prefix + character) > 23) break;
         prefix += character;
       }
-      const basePath = path.join(parentDir, repoName, `${prefix}-${Hex.encode(hash).slice(0, 16)}`);
+      const directoryName = `${prefix}-${Hex.encode(hash).slice(0, 16)}`;
+      const basePath = yield* fileSystem.realPath(path.resolve(input.cwd)).pipe(
+        Effect.map((resolvedRepoRoot) =>
+          resolveWorktreePathTemplate(path, {
+            cwd: input.cwd,
+            resolvedRepoRoot,
+            worktreesDir: parentDir,
+            template: options?.pathTemplate ?? DEFAULT_WORKTREE_PATH_TEMPLATE,
+            branch: directoryName,
+          }),
+        ),
+        Effect.mapError(
+          (cause) =>
+            new GitCommandError({
+              operation: "GitVcsDriver.createWorktree",
+              command: "git worktree add",
+              cwd: input.cwd,
+              detail: "Failed to resolve the repository root before creating a worktree.",
+              cause,
+            }),
+        ),
+      );
       return basePath;
     });
     const newRefName = input.newRefName;
