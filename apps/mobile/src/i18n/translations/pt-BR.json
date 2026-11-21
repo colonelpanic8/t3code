@@ -13209,6 +13209,8 @@
   "dffc5fdf9ef947ab": "Últimos 7 dias",
   "64b1023f84cd0e93": "Últimos 30 dias",
   "1517292c613e1db1": "Últimos 90 dias",
+  "59023a48d12ec0f1": "Tudo",
+  "3ab4f889a53e08cf": "Todo o período",
   "987fe73f83ddde4a": [["error"], " Mostrando os totais salvos."],
   "8307e928c5f662f2": "Desconectado · mostrando o uso salvo",
   "9fbfd08266c021d7": "Aguardando conexão…",
@@ -13216,10 +13218,6 @@
   "76e9afff0ee7238b": "Atualizando uso…",
   "ce252445ae0cc578": "Uso atualizado",
   "a271445be61b4592": "Filtrar ambientes do uso",
-  "f1c45cccbcfd7a51": "Custo por hora",
-  "68fe54fc4a6d82fb": "Tokens processados por hora",
-  "49d64133cd934a93": "Custo por dia",
-  "0c581a229e4b9f18": "Tokens processados por dia",
   "a9f93d88f46da966": [
     ["share"],
     " do custo · ",
@@ -13244,19 +13242,6 @@
       }
     ]
   ],
-  "cf2ff8847f78cd79": [
-    "sem taxas conhecidas · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokens"
-      }
-    ]
-  ],
   "6ae2efb2b48d3ff6": [
     "Contado uma vez entre ambientes que compartilham um diretório de transcrições:",
     " ",
@@ -13266,7 +13251,6 @@
     }
   ],
   "d1c32e217a2344a5": "Verificando as transcrições dos provedores…",
-  "49c4cd88ca4d260a": "Nenhuma atividade nesta janela.",
   "a3edb5a4f8bb2dce": "Dispensar erro da entrada de voz",
   "e530f384a0d19632": "Cancelar ditado",
   "f03e8cc5b9869a42": "Concluir ditado",
