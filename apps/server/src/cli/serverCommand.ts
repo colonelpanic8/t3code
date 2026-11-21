@@ -20,6 +20,8 @@ import {
   sharedServerCommandFlags,
 } from "./config.ts";
 
+/** Every location flag is present once the command line is parsed. */
+type ServerCommandFlags = Required<CliServerFlags>;
 const encodeCommand = Schema.encodeEffect(Schema.fromJsonString(Schema.String));
 
 class IncompatibleDatabaseError extends Schema.TaggedError<IncompatibleDatabaseError>()(
@@ -34,7 +36,7 @@ class IncompatibleDatabaseError extends Schema.TaggedError<IncompatibleDatabaseE
 
 // Untraced: a span that lasts the whole process would parent everything the server does.
 const runServerCommand = Effect.fnUntraced(function* (
-  flags: CliServerFlags,
+  flags: ServerCommandFlags,
   options?: {
     readonly startupPresentation?: ServerConfig.StartupPresentation;
     readonly forceAutoBootstrapProjectFromCwd?: boolean;
@@ -71,7 +73,7 @@ const runServerCommand = Effect.fnUntraced(function* (
   );
 });
 
-export const runDefaultServerCommand = Effect.fnUntraced(function* (flags: CliServerFlags) {
+export const runDefaultServerCommand = Effect.fnUntraced(function* (flags: ServerCommandFlags) {
   if (Option.isSome(flags.cwd)) {
     const cwd = yield* normalizeServerCwdArgument(flags.cwd.value);
     const fs = yield* FileSystem.FileSystem;

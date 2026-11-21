@@ -28,6 +28,30 @@ export const baseDirFlag = Flag.String("base-dir").pipe(
   ),
   Flag.optional,
 );
+const serverConfigDirFlag = Flag.String("server-config-dir").pipe(
+  Flag.withDescription(
+    "Directory for settings.json, keybindings.json, and themes (equivalent to T3CODE_SERVER_CONFIG_DIR). Defaults to the base dir's state directory.",
+  ),
+  Flag.optional,
+);
+const serverDataDirFlag = Flag.String("server-data-dir").pipe(
+  Flag.withDescription(
+    "Directory for the database, secrets, attachments, logs, and worktrees (equivalent to T3CODE_SERVER_DATA_DIR). Defaults to the base dir's state directory, with worktrees beside it.",
+  ),
+  Flag.optional,
+);
+const serverCacheDirFlag = Flag.String("server-cache-dir").pipe(
+  Flag.withDescription(
+    "Directory for provider status caches (equivalent to T3CODE_SERVER_CACHE_DIR). Defaults to the base dir's caches directory.",
+  ),
+  Flag.optional,
+);
+export const serverLocationFlags = {
+  baseDir: baseDirFlag,
+  serverConfigDir: serverConfigDirFlag,
+  serverDataDir: serverDataDirFlag,
+  serverCacheDir: serverCacheDirFlag,
+} as const;
 export const devUrlFlag = Flag.String("dev-url").pipe(
   Flag.withSchema(Schema.URLFromString),
   Flag.withDescription("Dev web URL to proxy/redirect to (equivalent to VITE_DEV_SERVER_URL)."),
@@ -77,7 +101,7 @@ export const sharedServerCommandFlags = {
   mode: modeFlag,
   port: portFlag,
   host: hostFlag,
-  baseDir: baseDirFlag,
+  ...serverLocationFlags,
   cwd: Argument.String("cwd").pipe(
     Argument.withDescription(
       "Working directory for provider sessions (defaults to the current directory).",
