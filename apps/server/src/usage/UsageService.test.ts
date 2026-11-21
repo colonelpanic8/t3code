@@ -1585,6 +1585,7 @@ describe("UsageService", () => {
                 [ProviderInstanceId.make("claude-work")]: {
                   driver: ProviderDriverKind.make("claudeAgent"),
                   enabled: false,
+                  displayName: "Work Claude",
                   environment: [{ name: "CLAUDE_CONFIG_DIR", value: claudeHome, sensitive: false }],
                 },
                 [ProviderInstanceId.make("codex-work")]: {
@@ -1626,6 +1627,16 @@ describe("UsageService", () => {
         ),
       );
       assert.deepStrictEqual(summary.accessRequests, []);
+      assert.deepStrictEqual(
+        summary.sources
+          .find(
+            (source) =>
+              source.fingerprint.resolvedHomePath === NodePath.join(codexHome, "sessions"),
+          )
+          ?.accounts?.map(({ id }) => id),
+        ["codex-work", "codex-alias", "codex-shadow"],
+      );
+
       yield* Effect.promise(() =>
         NodeFSP.rename(
           NodePath.join(codexHome, "sessions", "rollout.jsonl"),
