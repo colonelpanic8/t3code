@@ -227,6 +227,35 @@ describe("mobile background activity", () => {
     }),
   );
 
+  it.effect("keeps a backgrounded client interacting while it holds a call", () =>
+    Effect.gen(function* () {
+      reports.length = 0;
+      const appState = makeAppState();
+      const activity = makeActivity(appState);
+      const environmentId = EnvironmentId.make("environment-call-test");
+      const registry = EnvironmentRegistry.EnvironmentRegistry.of({
+        entries: yield* SubscriptionRef.make(new Map([[environmentId, {}]])),
+        run: () => Effect.void,
+      } as unknown as EnvironmentRegistry.EnvironmentRegistry["Service"]);
+      yield* Layer.build(
+        activity.layerReporter.pipe(
+          Layer.provide(Layer.succeed(EnvironmentRegistry.EnvironmentRegistry, registry)),
+        ),
+      );
+
+      const release = activity.retainCallActivity(environmentId);
+      appState.change("background");
+      yield* TestClock.adjust("1 second");
+      expect(reports.at(-1)).toMatchObject({ visible: false, recentlyInteracted: true });
+      expect(activity.retainedScopes(environmentId)).toEqual([]);
+
+      release();
+      release();
+      yield* TestClock.adjust("1 second");
+      expect(reports.at(-1)).toMatchObject({ visible: false, recentlyInteracted: false });
+    }),
+  );
+
   it.effect("defers options.clientId until the first activity report and caches it", () =>
     Effect.gen(function* () {
       reports.length = 0;
