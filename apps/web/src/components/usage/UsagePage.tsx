@@ -561,6 +561,20 @@ export function UsagePage() {
                   </p>
                 ))}
               </div>
+            ) : !showingKept &&
+              selectedEnvironments.every(
+                (environment) =>
+                  environment.summary === null ||
+                  merged.contractMismatches.some(
+                    (mismatch) => mismatch.environmentId === environment.environmentId,
+                  ),
+              ) ? (
+              <p role="status" className="py-12 text-center text-sm text-muted-foreground">
+                <T>
+                  Usage is unavailable for the selected environments. Check their connection status
+                  above or try refreshing.
+                </T>
+              </p>
             ) : (
               <UsageOverview
                 merged={merged}
@@ -1174,8 +1188,11 @@ function UsageCoverageNotice({
   return (
     <div className="flex flex-col gap-1 border-t border-border px-2 py-2 text-xs text-muted-foreground">
       {failed.map((environment) => (
-        <span key={environment.label}>
+        <span key={environment.environmentId}>
           {gt`${{ environment: environment.label }}: ${{ error: environment.error }}`}
+          {environment.summary !== null && !mismatchByEnvironment.has(environment.environmentId)
+            ? gt` (totals include its last reported usage)`
+            : gt` (excluded from totals)`}
         </span>
       ))}
       {incompatible.map(({ environment, mismatch }) => (
