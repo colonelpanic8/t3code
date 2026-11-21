@@ -151,6 +151,7 @@ import { registerSettleAndAdvance, registerSnoozeAndAdvance } from "../settleAnd
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
 import { readNewThreadProjectRef } from "../lib/newThreadProject";
 import { useClientSettings } from "../hooks/useSettings";
+import { useCopyThreadMarkdown } from "../hooks/useCopyThreadMarkdown";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import {
@@ -1095,6 +1096,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       );
     },
   });
+  const copyThreadMarkdown = useCopyThreadMarkdown();
   const { copyToClipboard: copyThreadIdToClipboard } = useCopyToClipboard<{ threadId: ThreadId }>({
     onError: (error) => {
       toastManager.add(
@@ -3576,6 +3578,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             void copyThreadReference(
               threadChipCopyTarget(threadRef, thread.title, configuredHostedAppUrl(), messages),
             );
+            return;
+          case "copy-thread-markdown":
+            await copyThreadMarkdown(threadRef);
             return;
           case "copy-thread-id":
             copyThreadIdToClipboard(thread.id, { threadId: thread.id });
