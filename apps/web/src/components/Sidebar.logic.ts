@@ -25,6 +25,7 @@ import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
 import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@t3tools/contracts/settings";
 import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
@@ -60,6 +61,33 @@ import {
   isRecentThreadSwitcherOpen,
   subscribeToRecentThreadSwitcherOpen,
 } from "./recentThreads/recentThreadVisitsStore";
+
+export function upcomingSidebarScheduledTasks(
+  environments: ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly tasks: ReadonlyArray<
+      Pick<
+        ScheduledTask,
+        "id" | "title" | "schedule" | "projectId" | "enabled" | "nextRunAt" | "blockedByPolicy"
+      >
+    >;
+  }>,
+  scopedProjectKeys: ReadonlySet<string> | null,
+) {
+  return environments
+    .flatMap(({ environmentId, tasks }) =>
+      tasks.flatMap((task) =>
+        task.schedule.type === "once" &&
+        task.enabled &&
+        task.nextRunAt !== null &&
+        task.blockedByPolicy === undefined &&
+        (scopedProjectKeys === null || scopedProjectKeys.has(`${environmentId}:${task.projectId}`))
+          ? [{ environmentId, id: task.id, title: task.title, runAt: task.nextRunAt }]
+          : [],
+      ),
+    )
+    .toSorted((a, b) => Date.parse(a.runAt) - Date.parse(b.runAt));
+}
 
 export function shouldNavigateAfterThreadPark(input: {
   readonly threadKey: string;
