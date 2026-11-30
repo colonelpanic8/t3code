@@ -197,7 +197,7 @@ describe("desktop app control server", () => {
       const layer = DesktopAppActivation.layer.pipe(
         Layer.provide(
           Layer.succeed(DesktopEnvironment.DesktopEnvironment, {
-            stateDir,
+            clientRoots: { stateDir },
             platform,
           } as unknown as DesktopEnvironment.DesktopEnvironment["Service"]),
         ),
