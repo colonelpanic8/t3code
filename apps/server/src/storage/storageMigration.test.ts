@@ -64,6 +64,9 @@ const makeFixture = Effect.fn(function* () {
   yield* fs.makeDirectory(path.join(home, ".t3", "worktrees"), {
     recursive: true,
   });
+  yield* fs.makeDirectory(path.join(home, ".t3", "workflows"), {
+    recursive: true,
+  });
   const database = new NodeSqlite.DatabaseSync(path.join(state, "statev2.sqlite"));
   database.exec("PRAGMA journal_mode = WAL");
   database.exec("CREATE TABLE threads (id TEXT); INSERT INTO threads VALUES ('a'), ('b'), ('c')");
@@ -225,6 +228,10 @@ describe("storage migration", () => {
       assert.deepInclude(plan.skipped, {
         path: path.join(state, "logs"),
         reason: "log history stays in the legacy tree",
+      });
+      assert.deepInclude(plan.skipped, {
+        path: path.join(input.legacyRoots.legacyBaseDir, "workflows"),
+        reason: `workflow definitions are read from ${path.join(split("config"), "workflows")} after migration; move them there`,
       });
       assert.isUndefined(plan.entries.find((entry) => entry.source.endsWith("bin")));
       const result = yield* runStorageMigration(input, {
