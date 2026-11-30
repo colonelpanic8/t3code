@@ -30,6 +30,7 @@ export interface EnvironmentUsageStatus {
   readonly label: string;
   readonly isPending: boolean;
   readonly isConnected: boolean;
+  readonly isConnecting: boolean;
   readonly canReadDiagnostics: boolean;
   /** Agents still waiting for a usage access answer that this session may save. */
   readonly accessRequests: readonly UsageAccessRequest[];
@@ -58,6 +59,7 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
           environmentId,
           label: presentation.entry.target.label,
           isConnected: presentation.connection.phase === "connected",
+          isConnecting: presentation.connection.phase === "connecting",
           ...access,
           accessRequests: [],
           summary: null,
@@ -79,6 +81,7 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
         label: presentation.entry.target.label,
         isPending: result.waiting,
         isConnected: presentation.connection.phase === "connected",
+        isConnecting: presentation.connection.phase === "connecting",
         canReadDiagnostics: true,
         accessRequests: unansweredUsageAccessRequests({
           canAnswer: sessionHasScope(sessionResult, AuthProvidersManageScope),
@@ -100,6 +103,7 @@ const usageEnvironmentsAtom = Atom.make((get): readonly EnvironmentUsageStatus[]
     label: presentation.entry.target.label,
     isPending: true,
     isConnected: presentation.connection.phase === "connected",
+    isConnecting: presentation.connection.phase === "connecting",
     canReadDiagnostics: false,
     accessRequests: [],
     error: null,
