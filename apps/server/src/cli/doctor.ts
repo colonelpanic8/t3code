@@ -13,7 +13,7 @@ import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as ServerOwnership from "../serverOwnership.ts";
 import { isProcessAlive, readPersistedServerRuntimeState } from "../serverRuntimeState.ts";
 import { readServerSettingsFileFailure } from "../serverSettings.ts";
-import { serverLocationFlags, resolveCliAuthConfig } from "./config.ts";
+import { serverLocationFlags, resolveCliAuthConfig, resolveInstallLocations } from "./config.ts";
 import * as CliService from "./service.ts";
 
 const formatBytes = DatabaseMaintenance.formatDatabaseBytes;
@@ -231,8 +231,9 @@ export const doctorCommand = Command.make("doctor", {
       yield* reportSettingsFile().pipe(
         Effect.provide(ManagedPolicy.layer.pipe(Layer.provideMerge(ServerConfig.layer(config)))),
       );
+      const serviceLocations = yield* resolveInstallLocations(flags);
       yield* runDoctor(config, { fix: flags.fix, dryRun: flags.dryRun }).pipe(
-        Effect.provide(Layer.merge(DatabaseMaintenance.layer, CliService.layer(config))),
+        Effect.provide(Layer.merge(DatabaseMaintenance.layer, CliService.layer(serviceLocations))),
       );
     }),
   ),
