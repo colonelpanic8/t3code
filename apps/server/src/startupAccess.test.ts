@@ -10,6 +10,7 @@ import type { ServerDirectEndpoint } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Path from "effect/Path";
 import * as Fiber from "effect/Fiber";
 import { HttpServer } from "effect/http";
 import * as Layer from "effect/Layer";
@@ -22,7 +23,6 @@ import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import * as ServerConfig from "./config.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
-import { resolveBaseDir } from "./os-jank.ts";
 import * as Sqlite from "./persistence/Sqlite.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
 import * as ServerSettings from "./serverSettings.ts";
@@ -387,7 +387,7 @@ describe("headlessServeOutput", () => {
   it.effect("prints the address and the pair command for the background service", () =>
     Effect.gen(function* () {
       const { text, issued, issuedCredentials } = yield* output(true, {
-        baseDir: yield* resolveBaseDir(undefined),
+        baseDir: (yield* Path.Path).join(yield* HostProcess.HomeDirectory, ".t3"),
       });
       expect(issued).toBe(0);
       expect(issuedCredentials).toEqual([]);
