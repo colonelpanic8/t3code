@@ -21,6 +21,10 @@ vi.mock(import("../state/assets"), () => ({
   refreshProjectFaviconUrl: () => state.refresh(),
 }));
 
+vi.mock(import("../assets/assetUrls"), () => ({
+  useProjectFaviconRefresh: () => () => {},
+}));
+
 function setup() {
   state.refresh = () => {};
   const activeResources = new Set<string>();
