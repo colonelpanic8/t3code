@@ -16,6 +16,7 @@ const userdataPaths = {
   environmentThemesDir: "/home/t3/userdata/themes",
   providerStatusCacheDir: "/home/t3/caches",
   worktreesDir: "/home/t3/worktrees",
+  workflowsDir: "/home/t3/workflows",
   worktreeCheckoutCacheDir: "/home/t3/caches/worktree-checkouts",
   attachmentsDir: "/home/t3/userdata/attachments",
   browserArtifactsDir: "/home/t3/userdata/browser-artifacts",
@@ -34,6 +35,7 @@ const configOverridePaths = {
   keybindingsConfigPath: "/etc/t3/keybindings.json",
   settingsPath: "/etc/t3/settings.json",
   environmentThemesDir: "/etc/t3/themes",
+  workflowsDir: "/etc/t3/workflows",
 };
 const dataOverridePaths = {
   dataDir: "/srv/t3",
@@ -81,6 +83,7 @@ describe("deriveServerPaths", () => {
         environmentThemesDir: "/home/t3/dev/themes",
         providerStatusCacheDir: "/home/t3/caches",
         worktreesDir: "/home/t3/worktrees",
+        workflowsDir: "/home/t3/workflows",
         worktreeCheckoutCacheDir: "/home/t3/caches/worktree-checkouts",
         attachmentsDir: "/home/t3/dev/attachments",
         browserArtifactsDir: "/home/t3/dev/browser-artifacts",
