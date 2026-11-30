@@ -96,6 +96,7 @@
     "./connectAuth": "./src/connectAuth.ts",
     "./symlink": "./src/symlink.ts",
     "./path": "./src/path.ts",
+    "./storagePaths": "./src/storagePaths.ts",
     "./keybindings": "./src/keybindings.ts",
     "./keyboardLayout": "./src/keyboardLayout.ts",
     "./keybindingMatching": "./src/keybindingMatching.ts",
