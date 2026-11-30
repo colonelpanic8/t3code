@@ -182,7 +182,8 @@ export const deriveServerPaths = Effect.fn(function* (
     providerStatusCacheDir: cacheDir,
     // Worktrees sit beside userdata by default, so they follow only an explicit data dir.
     worktreesDir: join(options.dataDir ?? baseDir, "worktrees"),
-    workflowsDir: join(baseDir, "workflows"),
+    // Workflow definitions are user-authored, so they follow only an explicit config dir.
+    workflowsDir: join(options.configDir ?? baseDir, "workflows"),
     worktreeCheckoutCacheDir: join(cacheDir, "worktree-checkouts"),
     attachmentsDir,
     browserArtifactsDir: join(dataDir, "browser-artifacts"),
