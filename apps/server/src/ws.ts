@@ -2485,6 +2485,20 @@ export const layerServerConfigWsRpc = (options: {
             otlpLogsEnabled: config.otlpLogsUrl !== undefined,
             ...telemetryObservability(yield* analytics.status),
           },
+          storage: {
+            layout: config.layout,
+            configDirectoryPath: config.configDir,
+            dataDirectoryPath: config.dataDir,
+            stateDirectoryPath: config.stateDir,
+            cacheDirectoryPath: config.cacheDir,
+            runtimeDirectoryPath: config.runtimeDir,
+            databaseFilePath: config.dbPath,
+            settingsFilePath: config.settingsPath,
+            keybindingsFilePath: config.keybindingsConfigPath,
+            worktreesDirectoryPath: config.worktreesDir,
+            attachmentsDirectoryPath: config.attachmentsDir,
+            ...(config.layout === "legacy" ? { legacyBaseDirectoryPath: config.baseDir } : {}),
+          },
           settings,
           ...(serverSettings.managedPolicy === undefined
             ? {}

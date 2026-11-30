@@ -52,6 +52,7 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
 import { m } from "../i18n/messages.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as WslImagePaste from "./WslImagePaste.ts";
+import * as DesktopWindowState from "./DesktopWindowState.ts";
 import { makeAltMenuTap } from "./AltMenuTap.ts";
 import { watchMacKeyHold } from "./MacKeyHold.ts";
 import * as DesktopWindowState from "./DesktopWindowState.ts";
