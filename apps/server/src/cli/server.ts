@@ -21,6 +21,7 @@ import {
 
 /** Every location flag is present once the command line is parsed. */
 type ServerCommandFlags = Required<CliServerFlags>;
+
 const encodeCommand = Schema.encodeEffect(Schema.fromJsonString(Schema.String));
 
 // Untraced: a span that lasts the whole process would parent everything the server does.
