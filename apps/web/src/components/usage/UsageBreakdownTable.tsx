@@ -177,8 +177,6 @@ interface UsageBreakdownTableProps {
   readonly environmentLabels: ReadonlyMap<EnvironmentId, string>;
   readonly timeZone: string;
   readonly hour12: boolean;
-  /** Providers whose figures are still coming in. */
-  readonly loadingProviders: ReadonlySet<UsageProviderKind>;
   readonly onOpenModel: (row: UsagePivotRow & { readonly model: string }) => void;
 }
 
@@ -209,7 +207,6 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
   environmentLabels,
   timeZone,
   hour12,
-  loadingProviders,
   onOpenModel,
 }: UsageBreakdownTableProps) {
   const [showAllRows, setShowAllRows] = useState(false);
@@ -222,9 +219,6 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
   );
   const truncated = !showAllRows && table.rowCount > MAX_VISIBLE_ROWS;
   const groups = truncated ? firstRows(table.groups, MAX_VISIBLE_ROWS) : table.groups;
-  const isRowLoading = (row: UsagePivotRow) =>
-    row.provider === undefined ? loadingProviders.size > 0 : loadingProviders.has(row.provider);
-
   const shareMetric = usageShareMetric(sort, metric);
   const shareOf = (totals: UsageTotals) => modelShare(totals, shareMetric);
 
@@ -307,7 +301,6 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
                     <UsageFigureCells
                       totals={group}
                       share={shareOf(group)}
-                      loading={group.rows.some(({ row }) => isRowLoading(row))}
                       className="pt-4 pb-2 font-medium"
                     />
                   </tr>
@@ -342,12 +335,7 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
                           </button>
                         )}
                       </td>
-                      <UsageFigureCells
-                        totals={row}
-                        share={shareOf(row)}
-                        loading={isRowLoading(row)}
-                        className="py-2.5"
-                      />
+                      <UsageFigureCells totals={row} share={shareOf(row)} className="py-2.5" />
                     </tr>
                   );
                 })}
@@ -389,15 +377,13 @@ function BreakdownNameView({ name }: { readonly name: BreakdownName }) {
 function UsageFigureCells({
   totals,
   share,
-  loading,
   className,
 }: {
   readonly totals: UsageTotals;
   readonly share: number | null;
-  readonly loading: boolean;
   readonly className: string;
 }) {
-  const figures = cn(className, "pl-6 transition-opacity", loading && "opacity-40 delay-150");
+  const figures = cn(className, "pl-6");
   return (
     <>
       <td className={cn(figures, "text-foreground")}>

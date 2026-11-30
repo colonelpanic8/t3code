@@ -47,7 +47,6 @@ describe("UsageBreakdownTable", () => {
       environmentLabels={new Map()}
       timeZone="UTC"
       hour12={true}
-      loadingProviders={new Set()}
       onOpenModel={() => {}}
     />
   );

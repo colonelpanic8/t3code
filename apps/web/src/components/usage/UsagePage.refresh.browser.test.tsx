@@ -1,6 +1,11 @@
 import { act, render, fakeTimers } from "../../../test/render";
 import { RegistryContext } from "@effect/atom-react";
-import { EnvironmentId, ProviderInstanceId, USAGE_CONTRACT_VERSION } from "@t3tools/contracts";
+import {
+  EnvironmentId,
+  ProviderInstanceId,
+  USAGE_CONTRACT_VERSION,
+  type UsageSummary,
+} from "@t3tools/contracts";
 import { mergeUsage } from "@t3tools/shared/usageMerge";
 import type { Atom } from "effect/reactivity";
 import { StrictMode } from "react";
@@ -11,6 +16,7 @@ type Presentations = ReadonlyMap<EnvironmentId, Record<string, unknown>>;
 const state = vi.hoisted(() => ({
   presentations: null as unknown as Atom.Writable<Presentations>,
   refreshProviders: vi.fn<(input: unknown) => Promise<undefined>>(),
+  useUsage: null as typeof import("../../state/usage").useUsage | null,
   windows: [] as Array<{
     readonly sinceDay: string;
     readonly untilDay: string;
@@ -61,13 +67,17 @@ vi.mock(import("../../state/usage"), async (original) => {
     isPending: false,
     canReadDiagnostics: true,
     accessRequests: [],
+    isConnected: true,
+    isConnecting: false,
     error: null,
     summary: null,
   };
+  const actual = await original();
   return {
-    ...(await original()),
-    useUsage: ((window: { readonly sinceDay: string; readonly untilDay: string }) => {
+    ...actual,
+    useUsage: ((window) => {
       state.windows.push(window);
+      if (state.useUsage !== null) return state.useUsage(window);
       return {
         merged: mergeUsage([], USAGE_CONTRACT_VERSION),
         environments: [environment],
@@ -77,7 +87,7 @@ vi.mock(import("../../state/usage"), async (original) => {
         isPartial: false,
         refresh: async () => undefined,
       };
-    }) as never,
+    }) satisfies typeof actual.useUsage,
   };
 });
 import { appAtomRegistry } from "~/rpc/atomRegistry";
@@ -163,6 +173,7 @@ async function setup() {
   return {
     [Symbol.dispose]() {
       now.mockRestore();
+      state.useUsage = null;
       if (previous === null) localStorage.removeItem(PREFERENCES_KEY);
       else localStorage.setItem(PREFERENCES_KEY, previous);
       appAtomRegistry.set(state.presentations, new Map());
@@ -193,4 +204,97 @@ it("asks for the new day's window when a page left open overnight comes back", a
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("keeps reported usage readable while another environment is scanning", async () => {
+  using _state = await setup();
+  localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ metric: "cost", windowDays: 30 }));
+  state.useUsage = (window) => {
+    const summary: UsageSummary = {
+      ...window,
+      contractVersion: USAGE_CONTRACT_VERSION,
+      readAt: "2026-09-11T12:00:00Z",
+      buckets: [
+        {
+          day: window.untilDay,
+          provider: "codex",
+          sourcePath: "/test/codex",
+          model: "gpt-5",
+          totals: {
+            uncachedInputTokens: 500,
+            cachedInputTokens: 0,
+            cacheCreationTokens: 0,
+            outputTokens: 100,
+            reasoningTokens: 0,
+          },
+          costUsd: 12.34,
+          cacheSavingsUsd: 0,
+          costSource: "modelPriced",
+          records: 1,
+          unpricedRecords: 0,
+          sessions: 1,
+        },
+      ],
+      sources: [
+        {
+          fingerprint: {
+            hostId: "local",
+            provider: "codex",
+            resolvedHomePath: "/test/codex",
+            volumeId: "test",
+          },
+          status: "ok",
+          scannedFiles: 1,
+          skippedFiles: 0,
+          malformedRecords: 0,
+          distinctSessions: 1,
+          message: null,
+        },
+      ],
+      pricing: { status: "fresh", source: "test", fetchedAt: null, knownModels: 1 },
+      scanDurationMs: 1,
+    };
+    const local = {
+      environmentId,
+      label: "Local",
+      isPending: false,
+      canReadDiagnostics: true,
+      accessRequests: [],
+      isConnected: true,
+      isConnecting: false,
+      error: null,
+      summary,
+    };
+    const slow = {
+      ...local,
+      environmentId: EnvironmentId.make("slow"),
+      label: "Slow host",
+      isPending: true,
+      summary: null,
+    };
+    const environments = [local, slow];
+    const merged = mergeUsage([local], USAGE_CONTRACT_VERSION);
+    return {
+      merged,
+      environments,
+      selectedEnvironments: environments,
+      isPending: false,
+      shown: { window, merged },
+      isPartial: true,
+      refresh: async () => undefined,
+    };
+  };
+  await using _screen = await renderPage();
+
+  const overview = page.getByRole("dialog", { name: "Usage" });
+  const total = overview.getByText("$12.34", { exact: true }).first();
+  expect(getComputedStyle(total.element()).opacity).toBe("1");
+  const breakdown = overview.getByRole("region", { name: "Usage breakdown" });
+  await expect
+    .element(breakdown.getByRole("cell", { name: "$12.34" }))
+    .toHaveStyle({ opacity: "1" });
+  const bar = overview.element().querySelector("svg g[fill]:has(> rect)");
+  expect(bar).not.toBeNull();
+  expect(getComputedStyle(bar!).opacity).toBe("1");
+  await expect.element(overview.getByRole("status")).toHaveTextContent("Updating Slow host…");
 });

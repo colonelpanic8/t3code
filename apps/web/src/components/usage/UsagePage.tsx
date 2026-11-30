@@ -21,6 +21,7 @@ import {
   updatingProvidersLabel,
   usageEnvironmentProgress,
   usageLoadingState,
+  usageProgress,
 } from "@t3tools/client-runtime/state/usage-progress";
 
 import { isCompatibleUsageContractVersion, type MergedUsage } from "@t3tools/shared/usageMerge";
@@ -124,15 +125,6 @@ const providerLabel = (provider: UsageProviderKind) => PROVIDER_PRESENTATION[pro
 /** A timer that fires a hair before midnight re-arms itself; the slack keeps that rare. */
 const DAY_ROLLOVER_SLACK_MS = 1000;
 
-/**
- * Takes the joined members so the compiler caches on a string and the set keeps its identity
- * while its members stay the same.
- */
-function providerSet(key: string): ReadonlySet<UsageProviderKind> {
-  const members = key.split(",");
-  return new Set(PROVIDER_ORDER.filter((provider) => members.includes(provider)));
-}
-
 function usageLoading(
   showingKept: boolean,
   selectedEnvironments: Parameters<typeof usageLoadingState>[0],
@@ -140,12 +132,11 @@ function usageLoading(
   hiddenProviders: ReadonlySet<UsageProviderKind>,
 ) {
   if (showingKept) {
-    return { partial: true, everyProvider: true, providers: new Set<UsageProviderKind>() };
+    return { everyProvider: true, providers: new Set<UsageProviderKind>() };
   }
   const state = usageLoadingState(selectedEnvironments, refreshingUsage);
   const providers = new Set([...state.providers].filter((p) => !hiddenProviders.has(p)));
   return {
-    partial: state.everyProvider || providers.size > 0,
     everyProvider: state.everyProvider,
     providers,
   };
@@ -771,13 +762,10 @@ function UsageOverview({
     ? ["hour"]
     : USAGE_DAY_GROUPINGS;
   const loading = usageLoading(showingKept, selectedEnvironments, refreshingUsage, hiddenProviders);
-  // Copy the primitive; JSX reads of loading.partial would merge all derivations into one compiler cache
-  // scope.
-  const loadingPartial = loading.partial === true;
-  const loadingProviders = providerSet(
-    PROVIDER_ORDER.filter(
-      (provider) => loading.everyProvider || loading.providers.has(provider),
-    ).join(","),
+  const { label: progressLabel } = usageProgress(
+    selectedEnvironments,
+    { refreshing: refreshingUsage, providerLabel },
+    m,
   );
   const providersWithData = new Set(providersWithUsage(merged.providers));
   // Only loading.providers excludes hidden providers without data. Filter a fresh array so the compiler can
@@ -785,8 +773,8 @@ function UsageOverview({
   const activeProviders = [...PROVIDER_ORDER].filter(
     (provider) => providersWithData.has(provider) || loading.providers.has(provider),
   );
-  const chartLoadingProviders = providerSet(
-    activeProviders.filter((provider) => loadingProviders.has(provider)).join(","),
+  const chartPending = activeProviders.some(
+    (provider) => loading.everyProvider || loading.providers.has(provider),
   );
   const sourceMessages = usageSourceMessages(
     selectedEnvironments.flatMap(
@@ -800,7 +788,7 @@ function UsageOverview({
   const rankedProviders = rankProvidersByMetric(activeProviders, merged.providers, metric);
 
   return (
-    <div aria-busy={loadingPartial} className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       {sourceMessages.map((message) => (
         <p key={message} className="mb-4 text-sm text-muted-foreground">
           {message}
@@ -809,24 +797,17 @@ function UsageOverview({
       <section className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-1">
-            <p
-              className={cn(
-                "text-4xl font-semibold text-foreground tabular-nums",
-                figureClass(loadingPartial),
-              )}
-            >
+            <p className="text-4xl font-semibold text-foreground tabular-nums">
               {metric === "cost"
                 ? formatUsd(merged.costUsd, locale)
                 : formatTokens(merged.totalTokens)}
             </p>
             <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <span>
-                <span className={figureClass(loadingPartial)}>
-                  {gt("{count, plural, one {{formatted} session} other {{formatted} sessions}}", {
-                    count: merged.sessions,
-                    formatted: formatCount(merged.sessions, locale),
-                  })}
-                </span>
+                {gt("{count, plural, one {{formatted} session} other {{formatted} sessions}}", {
+                  count: merged.sessions,
+                  formatted: formatCount(merged.sessions, locale),
+                })}
                 {metric === "cost" && ` · ${gt("API estimate")}`}
               </span>
               {metric === "cost" && merged.costQuality.unpricedShare > 0 && (
@@ -847,6 +828,9 @@ function UsageOverview({
                 </Popover>
               )}
             </p>
+            <div role="status" className="text-xs text-muted-foreground">
+              {progressLabel}
+            </div>
           </div>
 
           {showChatGptSharing ? (
@@ -866,8 +850,7 @@ function UsageOverview({
               "{count, plural, one {{formatted} session} other {{formatted} sessions}}",
               { count: providerSessions, formatted: formatCount(providerSessions, locale) },
             );
-            const providerLoading = loadingProviders.has(provider);
-            const awaitingData = providerLoading && !providersWithData.has(provider);
+            const awaitingData = !providersWithData.has(provider);
             const plotted = !chartHiddenProviders.has(provider);
             return (
               <button
@@ -895,7 +878,6 @@ function UsageOverview({
                       <span
                         className={cn(
                           "shrink-0 whitespace-nowrap text-2xs text-muted-foreground tabular-nums",
-                          figureClass(providerLoading),
                           awaitingData && "invisible",
                         )}
                       >
@@ -903,12 +885,7 @@ function UsageOverview({
                       </span>
                     </span>
                   </dt>
-                  <dd
-                    className={cn(
-                      "shrink-0 text-sm font-medium text-foreground tabular-nums",
-                      figureClass(providerLoading),
-                    )}
-                  >
+                  <dd className="shrink-0 text-sm font-medium text-foreground tabular-nums">
                     {awaitingData
                       ? "-"
                       : metric === "cost"
@@ -916,13 +893,7 @@ function UsageOverview({
                         : formatTokens(totals?.totalTokens ?? 0)}
                   </dd>
                 </dl>
-                <p
-                  className={cn(
-                    "text-xs text-muted-foreground",
-                    figureClass(providerLoading),
-                    awaitingData && "invisible",
-                  )}
-                >
+                <p className={cn("text-xs text-muted-foreground", awaitingData && "invisible")}>
                   {metric === "cost"
                     ? gt("{share} of cost · {tokens} tokens", {
                         share: formatPercent(share),
@@ -985,7 +956,7 @@ function UsageOverview({
             grouping={grouping}
             metric={metric}
             environmentLabels={environmentLabels}
-            loadingProviders={chartLoadingProviders}
+            pending={chartPending}
             referenceTime={shownWindow.untilTime}
             timeZone={shownWindow.timeZone}
             hour12={hour12}
@@ -998,28 +969,14 @@ function UsageOverview({
           <T>Totals</T>
         </h2>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-1 md:grid-cols-5">
+          <Metric label={gt("Processed tokens")} value={formatTokens(merged.totalTokens)} />
+          <Metric label={gt("Cached input")} value={formatTokens(merged.cachedInputTokens)} />
+          <Metric label={gt("Uncached input")} value={formatTokens(merged.uncachedInputTokens)} />
           <Metric
-            loading={loadingPartial}
-            label={gt("Processed tokens")}
-            value={formatTokens(merged.totalTokens)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt("Cached input")}
-            value={formatTokens(merged.cachedInputTokens)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt("Uncached input")}
-            value={formatTokens(merged.uncachedInputTokens)}
-          />
-          <Metric
-            loading={loadingPartial}
             label={gt("Output", { $context: "output tokens" })}
             value={formatTokens(merged.outputTokens)}
           />
           <Metric
-            loading={loadingPartial}
             label={gt("Cache savings")}
             value={formatUsd(merged.costQuality.cacheSavingsUsd, locale)}
           />
@@ -1027,9 +984,7 @@ function UsageOverview({
       </section>
 
       {merged.totalTokens > 0 ? (
-        <section
-          className={cn("grid gap-x-12 gap-y-8 lg:grid-cols-2", figureClass(loadingPartial))}
-        >
+        <section className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
           {metric === "tokens" ? (
             <UsageShareBar
               label={gt("Tokens by type")}
@@ -1066,34 +1021,17 @@ function UsageOverview({
         metric={metric}
         environmentLabels={environmentLabels}
         timeZone={shownWindow.timeZone}
-        loadingProviders={loadingProviders}
         onOpenModel={(row) => onSelectModel(`${row.provider}:${row.model}`)}
       />
     </div>
   );
 }
 
-function figureClass(loading: boolean) {
-  return cn("transition-opacity", loading && "opacity-40 delay-150");
-}
-
-function Metric({
-  label,
-  value,
-  loading,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly loading: boolean;
-}) {
+function Metric({ label, value }: { readonly label: string; readonly value: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd
-        className={cn("text-base font-medium text-foreground tabular-nums", figureClass(loading))}
-      >
-        {value}
-      </dd>
+      <dd className="text-base font-medium text-foreground tabular-nums">{value}</dd>
     </div>
   );
 }

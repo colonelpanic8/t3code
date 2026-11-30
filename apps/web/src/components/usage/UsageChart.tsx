@@ -1,9 +1,8 @@
-import type { EnvironmentId, UsageProviderKind } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
 import type { UsageStackedColumn, UsageTimeGrouping } from "@t3tools/shared/usagePivot";
-import { cn } from "~/lib/utils";
 import { observeResize } from "~/lib/observeResize";
 import {
   DIMENSION_NAMES,
@@ -19,7 +18,6 @@ const VIEW_WIDTH = 960;
 const VIEW_HEIGHT = 260;
 const TICK_COUNT = 4;
 const PLOT_TOP = 8;
-const NONE_LOADING: ReadonlySet<UsageProviderKind> = new Set();
 const NO_ENVIRONMENT_LABELS: ReadonlyMap<EnvironmentId, string> = new Map();
 
 export type UsageChartMetric = "tokens" | "cost";
@@ -29,8 +27,7 @@ interface UsageChartProps {
   readonly grouping: UsageTimeGrouping;
   readonly metric: UsageChartMetric;
   readonly environmentLabels?: ReadonlyMap<EnvironmentId, string>;
-  /** Providers whose figures are still coming in: their series are muted. */
-  readonly loadingProviders?: ReadonlySet<UsageProviderKind>;
+  readonly pending?: boolean;
   readonly referenceTime: string | undefined;
   readonly timeZone: string;
   readonly hour12: boolean;
@@ -91,7 +88,6 @@ interface ChartSeriesEntry {
   readonly key: string;
   readonly label: string;
   readonly color: string;
-  readonly loading: boolean;
 }
 
 function UsageChartTooltip({
@@ -99,14 +95,12 @@ function UsageChartTooltip({
   label,
   column,
   series,
-  partial,
   format,
 }: {
   readonly tooltipRef: React.Ref<HTMLDivElement>;
   readonly label: string;
   readonly column: UsageStackedColumn | undefined;
   readonly series: readonly ChartSeriesEntry[];
-  readonly partial: boolean;
   readonly format: (value: number) => string;
 }) {
   return (
@@ -133,22 +127,13 @@ function UsageChartTooltip({
               />
               <span className="truncate">{entry.label}</span>
             </span>
-            <span
-              className={cn(
-                "tabular-nums",
-                entry.loading ? "text-muted-foreground" : "text-foreground",
-              )}
-            >
-              {format(value)}
-            </span>
+            <span className="text-foreground tabular-nums">{format(value)}</span>
           </div>,
         ];
       })}
       <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-1">
         <span className="text-muted-foreground">Total</span>
-        <span className={cn("tabular-nums", partial ? "text-muted-foreground" : "text-foreground")}>
-          {format(column?.total ?? 0)}
-        </span>
+        <span className="text-foreground tabular-nums">{format(column?.total ?? 0)}</span>
       </div>
     </div>
   );
@@ -158,7 +143,6 @@ function UsageChartPlot({
   periods,
   columns,
   series,
-  partial,
   format,
   formatTooltipPeriod,
   children,
@@ -166,7 +150,6 @@ function UsageChartPlot({
   readonly periods: readonly string[];
   readonly columns: readonly UsageStackedColumn[];
   readonly series: readonly ChartSeriesEntry[];
-  readonly partial: boolean;
   readonly format: (value: number) => string;
   readonly formatTooltipPeriod: (period: string) => string;
   readonly children: React.ReactNode;
@@ -265,7 +248,6 @@ function UsageChartPlot({
           label={formatTooltipPeriod(hoveredPeriod)}
           column={columns[hoverIndex]}
           series={series}
-          partial={partial}
           format={format}
         />
       )}
@@ -278,13 +260,13 @@ export function UsageChart({
   grouping,
   metric,
   environmentLabels = NO_ENVIRONMENT_LABELS,
-  loadingProviders = NONE_LOADING,
+  pending = false,
   referenceTime,
   timeZone,
   hour12,
 }: UsageChartProps) {
   const { stack, colors, dimensions } = chartSeries;
-  const scale = chartScale(stack.peak, loadingProviders.size > 0);
+  const scale = chartScale(stack.peak, pending);
   const labels = usageSeriesLabels(stack.series, dimensions, {
     environmentLabels,
     grouping,
@@ -295,10 +277,6 @@ export function UsageChart({
     key: entry.key,
     label: labels[index] ?? "",
     color: colors.get(entry.key) ?? "",
-    loading:
-      entry.row?.provider === undefined
-        ? loadingProviders.size > 0
-        : loadingProviders.has(entry.row.provider),
   }));
   const columns = stack.columns;
   const boundaries = stackBoundaries(columns, series.length, scale.max);
@@ -323,12 +301,9 @@ export function UsageChart({
   const periods = columns.map((column) => column.period);
 
   const toY = (value: number) => valueToY(value, scale.max);
-  const seriesClassName = (loading: boolean) =>
-    cn("transition-opacity", loading && "opacity-40 delay-150");
   const format = metric === "tokens" ? formatTokens : formatUsd;
   const formatTooltipPeriod = (period: string) =>
     formatPeriod(period, grouping, timeZone, referenceTime, hour12);
-  const partial = loadingProviders.size > 0;
   const showLegend =
     series.length > 1 && !(dimensions.length === 1 && dimensions[0] === "provider");
   const chartLabel = `${GROUPING_ADJECTIVES[grouping]} ${metric === "tokens" ? "processed tokens" : "cost"}${
@@ -363,7 +338,6 @@ export function UsageChart({
           periods={periods}
           columns={columns}
           series={series}
-          partial={partial}
           format={format}
           formatTooltipPeriod={formatTooltipPeriod}
         >
@@ -384,8 +358,8 @@ export function UsageChart({
             );
           })}
 
-          {bars.map(({ key, loading, color, segments }) => (
-            <g key={key} className={seriesClassName(loading)} fill={color}>
+          {bars.map(({ key, color, segments }) => (
+            <g key={key} fill={color}>
               {segments.map((segment) => (
                 <rect
                   key={segment.period}
@@ -447,7 +421,7 @@ export function UsageChart({
             <li key={entry.key} className="flex min-w-0 max-w-full items-center gap-1.5">
               <span
                 aria-hidden
-                className={cn("size-2 shrink-0 rounded-full", seriesClassName(entry.loading))}
+                className="size-2 shrink-0 rounded-full"
                 style={{ backgroundColor: entry.color }}
               />
               <span className="truncate">{entry.label}</span>
