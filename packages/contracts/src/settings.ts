@@ -124,6 +124,7 @@ export type SidebarAutoSettleAfterDays = typeof SidebarAutoSettleAfterDays.Type;
 const DEFAULT_SIDEBAR_AUTO_SETTLE_AFTER_DAYS: SidebarAutoSettleAfterDays = 7;
 
 export const MAX_SNOOZE_PRESET_MINUTES = 30 * 24 * 60;
+export const MAX_SNOOZE_PRESET_DAYS = 30;
 export const MAX_SNOOZE_PRESETS = 8;
 export const SnoozePresetDay = Schema.Literals([
   "today",
@@ -137,7 +138,11 @@ export const SnoozePresetDay = Schema.Literals([
   "sunday",
 ]);
 export type SnoozePresetDay = typeof SnoozePresetDay.Type;
-/** `after` wakes a fixed time from now. `at` wakes at a local time; a weekday is its next occurrence after today. */
+const SnoozePresetTime = Schema.String.check(Schema.isPattern(/^([01]\d|2[0-3]):[0-5]\d$/));
+/**
+ * `after` wakes a fixed time from now. `at` wakes at a local time; a weekday is its next
+ * occurrence after today. `days` wakes at a local time that many calendar days from today.
+ */
 export const SnoozePresetSetting = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("after"),
@@ -146,7 +151,12 @@ export const SnoozePresetSetting = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("at"),
     day: SnoozePresetDay,
-    time: Schema.String.check(Schema.isPattern(/^([01]\d|2[0-3]):[0-5]\d$/)),
+    time: SnoozePresetTime,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("days"),
+    days: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: MAX_SNOOZE_PRESET_DAYS })),
+    time: SnoozePresetTime,
   }),
 ]);
 export type SnoozePresetSetting = typeof SnoozePresetSetting.Type;
@@ -159,6 +169,8 @@ export const DEFAULT_SNOOZE_PRESETS: ReadonlyArray<SnoozePresetSetting> = [
   { kind: "at", day: "today", time: "18:00" },
   { kind: "at", day: "tomorrow", time: "09:00" },
   { kind: "at", day: "monday", time: "09:00" },
+  { kind: "days", days: 2, time: "09:00" },
+  { kind: "days", days: 3, time: "09:00" },
 ];
 
 export const MIN_GLASS_OPACITY = 40;

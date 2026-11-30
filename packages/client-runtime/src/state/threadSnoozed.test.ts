@@ -486,6 +486,26 @@ describe("resolveSnoozePresets", () => {
       "In 3 hours 10:01",
       "This evening 18:00",
       "Tomorrow 9:00",
+      "In 2 days Tue 9:00",
+      "In 3 days Wed 9:00",
+    ]);
+  });
+
+  it("wakes a days preset that many calendar days out, across a DST change", () => {
+    // Saturday 23:30 before the US spring-forward Sunday, when 24-hour steps land a day late.
+    const presets = resolveSnoozePresets(localDate(2026, 3, 7, 23, 30), {
+      formatTime,
+      presets: [
+        { kind: "days", days: 2, time: "09:00" },
+        { kind: "days", days: 1, time: "09:00" },
+      ],
+    });
+    expect(
+      presets.map(({ id, label, whenLabel, snoozedUntil }) => [id, label, whenLabel, snoozedUntil]),
+    ).toEqual([
+      ["days:1:09:00", "Tomorrow", "9:00", localDate(2026, 3, 8, 9).toISOString()],
+      ["days:2:09:00", "In 2 days", "Mon 9:00", localDate(2026, 3, 9, 9).toISOString()],
+      ["indefinite", "Indefinitely", "", INDEFINITE_SNOOZE_UNTIL],
     ]);
   });
 
