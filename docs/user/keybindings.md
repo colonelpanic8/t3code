@@ -45,7 +45,7 @@ Remap under **Copy Link or Thread** and **Copy Number** in **Settings → Keybin
 
 ## Edit the configuration file
 
-Keybindings are stored on the environment's machine at `~/.t3/userdata/keybindings.json` as a JSON array:
+Keybindings are stored on the environment's machine as a JSON array, in `$XDG_CONFIG_HOME/t3code/keybindings.json` (normally `~/.config/t3code/keybindings.json`) for a new installation, or `~/.t3/userdata/keybindings.json` while using the legacy layout. **Settings → Maintenance → Diagnostics → Storage Locations** shows the active path:
 
 ```json
 [
