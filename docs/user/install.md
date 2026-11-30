@@ -44,12 +44,14 @@ home when unset, and none moves the others.
 
 | Files                                                                      | Flag                  | Environment variable       | Default          |
 | -------------------------------------------------------------------------- | --------------------- | -------------------------- | ---------------- |
-| `settings.json`, `keybindings.json`, `themes/`                             | `--server-config-dir` | `T3CODE_SERVER_CONFIG_DIR` | `~/.t3/userdata` |
+| `settings.json`, `keybindings.json`, `themes/`, `workflows/`               | `--server-config-dir` | `T3CODE_SERVER_CONFIG_DIR` | `~/.t3/userdata` |
 | Database, secrets, attachments, logs, `worktrees/`, and other server state | `--server-data-dir`   | `T3CODE_SERVER_DATA_DIR`   | `~/.t3/userdata` |
 | Provider status caches                                                     | `--server-cache-dir`  | `T3CODE_SERVER_CACHE_DIR`  | `~/.t3/caches`   |
 
 New worktrees go in `worktrees/` inside the data directory when you set one,
-and in `~/.t3/worktrees` otherwise. Model and usage caches live in the data
+and in `~/.t3/worktrees` otherwise. Likewise, workflow definitions live in
+`workflows/` inside the config directory when you set one, and in
+`~/.t3/workflows` otherwise. Model and usage caches live in the data
 directory too, so they move with it. Existing files are not moved for you: stop
 the server and move them yourself before pointing it at a new location.
 
