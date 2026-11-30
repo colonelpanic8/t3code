@@ -507,11 +507,13 @@ export const planStorageMigration = Effect.fn("storageMigration.plan")(function*
       reason:
         name === "worktrees"
           ? `threads reference these worktrees by path; new worktrees go to ${path.join(serverOverrides.dataDir ?? serverRoots.dataDir, "worktrees")}`
-          : name === "caches"
-            ? `regenerated under ${serverRoots.cacheDir}`
-            : name === "bin"
-              ? LAUNCHER_SKIP_REASON
-              : "not part of the userdata tree; left in place",
+          : name === "workflows"
+            ? `workflow definitions are read from ${path.join(serverOverrides.configDir ?? serverRoots.configDir, "workflows")} after migration; move them there`
+            : name === "caches"
+              ? `regenerated under ${serverRoots.cacheDir}`
+              : name === "bin"
+                ? LAUNCHER_SKIP_REASON
+                : "not part of the userdata tree; left in place",
     });
   }
 
