@@ -130,6 +130,18 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
     runUpdate({
       baseDir: "/unused",
       logsDir: "/unused",
+      storage: {
+        roots: {
+          layout: "legacy",
+          legacyBaseDir: "/unused",
+          configDir: "/unused",
+          dataDir: "/unused",
+          stateDir: "/unused",
+          cacheDir: "/unused",
+          runtimeDir: "/unused",
+        },
+        baseDirIsExplicit: true,
+      },
       databasePath: "/unused",
       serverRuntimeStatePath: "/unused",
       channel: input.channel,
@@ -547,6 +559,18 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
       const exit = yield* runUpdate({
         baseDir,
         logsDir: baseDir,
+        storage: {
+          roots: {
+            layout: "legacy",
+            legacyBaseDir: baseDir,
+            configDir: baseDir,
+            dataDir: baseDir,
+            stateDir: baseDir,
+            cacheDir: baseDir,
+            runtimeDir: baseDir,
+          },
+          baseDirIsExplicit: true,
+        },
         databasePath,
         serverRuntimeStatePath: path.join(baseDir, "server-runtime.json"),
         channel: undefined,
@@ -605,6 +629,18 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
       const error = yield* runUpdate({
         baseDir,
         logsDir: baseDir,
+        storage: {
+          roots: {
+            layout: "legacy",
+            legacyBaseDir: baseDir,
+            configDir: baseDir,
+            dataDir: baseDir,
+            stateDir: baseDir,
+            cacheDir: baseDir,
+            runtimeDir: baseDir,
+          },
+          baseDirIsExplicit: true,
+        },
         databasePath: path.join(baseDir, "userdata", "statev2.sqlite"),
         serverRuntimeStatePath: path.join(baseDir, "server-runtime.json"),
         channel: undefined,
