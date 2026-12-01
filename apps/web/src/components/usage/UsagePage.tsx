@@ -21,6 +21,7 @@ import {
   updatingProvidersLabel,
   usageEnvironmentProgress,
   usageLoadingState,
+  usageProgress,
 } from "@t3tools/client-runtime/state/usage-progress";
 
 import {
@@ -653,6 +654,11 @@ function UsageOverview({
   const m = useMessages();
   const [breakdown, setBreakdown] = useState<"model" | "time">("model");
   const shownHourly = shownWindow.resolution === "hour";
+  const { label: progressLabel } = usageProgress(
+    selectedEnvironments,
+    { refreshing: refreshingUsage, providerLabel },
+    m,
+  );
   const loading = usageLoading(showingKept, selectedEnvironments, refreshingUsage, hiddenProviders);
   // Copy the primitive; JSX reads of loading.partial would merge all derivations into one compiler cache
   // scope.
@@ -692,7 +698,7 @@ function UsageOverview({
   const rankedProviders = rankProvidersByMetric(activeProviders, merged.providers, metric);
 
   return (
-    <div aria-busy={loadingPartial} className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       {sourceMessages.map((message) => (
         <p key={message} className="mb-4 text-sm text-muted-foreground">
           {message}
@@ -739,6 +745,9 @@ function UsageOverview({
                 </Popover>
               )}
             </p>
+            <div role="status" className="text-xs text-muted-foreground">
+              {progressLabel}
+            </div>
           </div>
 
           {showChatGptSharing ? (
