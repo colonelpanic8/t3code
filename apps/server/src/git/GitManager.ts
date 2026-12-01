@@ -1091,6 +1091,7 @@ export const make = Effect.gen(function* () {
     Stream.runForEach(() => gitCore.clearWorktreeCheckoutCache),
     Effect.forkScoped,
   );
+  const readWorktreePathTemplate = ServerSettings.readWorktreePathTemplate(serverSettingsService);
   const createWorktree: GitManager["Service"]["createWorktree"] = Effect.fn(
     "GitManager.createWorktree",
   )(function* (input, options) {
@@ -1101,8 +1102,10 @@ export const make = Effect.gen(function* () {
             Effect.map(({ settings }) => settings.worktreeSubmodules),
             Effect.orElseSucceed(() => null),
           );
+    const pathTemplate = yield* readWorktreePathTemplate;
     const result = yield* gitCore.createWorktree(input, {
       ...(yield* readWorktreeCreationSettings),
+      pathTemplate,
       ...options,
       submodules,
     });
@@ -4249,6 +4252,7 @@ export const make = Effect.gen(function* () {
           {
             ...(onWorktreeClaimed ? { progress: { onWorktreeClaimed } } : {}),
             ...(yield* readWorktreeCreationSettings),
+            pathTemplate: yield* readWorktreePathTemplate,
             submodules: yield* projectSettingsFor(input).pipe(
               Effect.map(({ settings }) => settings.worktreeSubmodules),
               Effect.orElseSucceed(() => null),
