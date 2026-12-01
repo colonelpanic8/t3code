@@ -12,7 +12,7 @@ describe("chartScale", () => {
   });
 
   it("scales to the tallest stack, loading or not", () => {
-    expect(chartScale(40, true)).toMatchObject({ max: 40, labeled: true });
+    expect(chartScale(40, true, 0.01)).toMatchObject({ max: 40, labeled: true });
     expect(chartScale(0, false, 0.01)).toEqual({ max: 0, ticks: [0], labeled: true });
   });
 });
