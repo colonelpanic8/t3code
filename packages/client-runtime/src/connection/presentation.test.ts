@@ -6,15 +6,18 @@ import {
   BearerConnectionProfile,
   type ConnectionCatalogEntry,
   type ConnectionRoute,
+  SshConnectionProfile,
 } from "./catalog.ts";
 import {
   BearerConnectionTarget,
   ConnectionTransientError,
   PrimaryConnectionTarget,
   RelayConnectionTarget,
+  SshConnectionTarget,
   type SupervisorConnectionState,
 } from "./model.ts";
 import {
+  connectionCatalogDisplayUrl,
   connectionStatusText,
   connectionStatusTitle,
   environmentMcpUrl,
@@ -147,6 +150,32 @@ describe("connection presentation", () => {
       }),
     };
     expect(localEnvironmentMcpUrl({ entry: lan })).toBeNull();
+  });
+
+  it("formats SSH display information without a missing username and preserves the port", () => {
+    const target = new SshConnectionTarget({
+      environmentId: EnvironmentId.make("environment-ssh"),
+      label: "SSH environment",
+      connectionId: "connection-ssh",
+    });
+    const entry: ConnectionCatalogEntry = {
+      target,
+      profile: Option.some(
+        new SshConnectionProfile({
+          connectionId: target.connectionId,
+          environmentId: target.environmentId,
+          label: target.label,
+          target: {
+            alias: "devbox",
+            hostname: "devbox.example.test",
+            username: null,
+            port: 2222,
+          },
+        }),
+      ),
+      enabled: true,
+    };
+    expect(connectionCatalogDisplayUrl(entry)).toBe("devbox.example.test:2222");
   });
 
   it("distinguishes initial connection, reconnect, and retry errors", () => {
