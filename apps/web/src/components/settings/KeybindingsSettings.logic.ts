@@ -156,6 +156,7 @@ export function parseWhenExpressionDraft(
 export const KEYBINDING_SOURCE_LABELS = {
   Custom: msg("Custom", { $context: "keybinding source badge" }),
   Project: msg("Project", { $context: "keybinding source badge" }),
+  Managed: msg("Managed", { $context: "keybinding source badge" }),
 };
 
 function sourceForBinding(binding: ResolvedKeybindingRule): KeybindingSource {
