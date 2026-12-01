@@ -1,12 +1,8 @@
+import { enumerateHourStarts, formatHourShort, makeWindow } from "@t3tools/shared/usageFormat";
 import type { ModelTotals } from "@t3tools/shared/usageMerge";
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  cacheHitRate,
-  costPerMillionTokens,
-  modelShare,
-  sortModelsByTokens,
-} from "./usageBreakdown";
+import { breakdownHourLabel, cacheHitRate, costPerMillionTokens } from "./usageBreakdown";
 
 const model = (
   name: string,
@@ -33,43 +29,6 @@ const model = (
   ...overrides,
 });
 
-describe("sortModelsByTokens", () => {
-  it("sorts by tokens, breaks ties by cost, and leaves the input alone", () => {
-    const models = [
-      model("lower-cost", 100, 1),
-      model("more-tokens", 200, 2),
-      model("higher-cost", 100, 3),
-    ];
-
-    expect(sortModelsByTokens(models).map((item) => item.model)).toEqual([
-      "more-tokens",
-      "higher-cost",
-      "lower-cost",
-    ]);
-    expect(models.map((item) => item.model)).toEqual(["lower-cost", "more-tokens", "higher-cost"]);
-  });
-});
-
-describe("modelShare", () => {
-  it("follows the selected metric", () => {
-    const priced = model("priced", 100, 9, { costShare: 0.9, tokenShare: 0.25 });
-
-    expect(modelShare(priced, "cost")).toBe(0.9);
-    expect(modelShare(priced, "tokens")).toBe(0.25);
-  });
-
-  it("has no cost share for an unknown cost but keeps its token share", () => {
-    const unpriced = model("unpriced", 300, 0, {
-      unpricedRecords: 1,
-      unpricedTokens: 300,
-      tokenShare: 0.75,
-    });
-
-    expect(modelShare(unpriced, "cost")).toBeNull();
-    expect(modelShare(unpriced, "tokens")).toBe(0.75);
-  });
-});
-
 describe("model rates", () => {
   it("counts cache writes as misses and leaves unpriced tokens out of $/1M", () => {
     const mixed = model("mixed", 4_000_000, 6, {
@@ -88,5 +47,33 @@ describe("model rates", () => {
     expect(cacheHitRate(mixed)).toBe(0.25);
     expect(costPerMillionTokens(mixed)).toBe(2);
     expect(costPerMillionTokens({ ...mixed, unpricedRecords: 4 })).toBeNull();
+  });
+});
+
+describe("breakdownHourLabel", () => {
+  it("dates the repeated wall hour on either side of a spring-forward day", () => {
+    const window = {
+      ...makeWindow(1, new Date("2026-03-08T14:30:00Z"), "hour"),
+      timeZone: "America/New_York",
+    };
+    const hours = enumerateHourStarts(window.sinceTime ?? "", window.untilTime ?? "");
+    const first = hours[0] ?? "";
+    const last = hours.at(-1) ?? "";
+    expect([first, last]).toEqual(["2026-03-07T14:30:00.000Z", "2026-03-08T13:30:00.000Z"]);
+
+    expect(breakdownHourLabel(first, hours, window.timeZone, true)).toBe("Mar 7, 9 AM");
+    expect(breakdownHourLabel(last, hours, window.timeZone, true)).toBe("Mar 8, 9 AM");
+    expect(breakdownHourLabel(hours[1] ?? "", hours, window.timeZone, true)).toBe("10 AM");
+  });
+
+  it("keeps hour-only labels when the window's ends differ", () => {
+    const window = {
+      ...makeWindow(1, new Date("2026-03-10T14:30:00Z"), "hour"),
+      timeZone: "America/New_York",
+    };
+    const hours = enumerateHourStarts(window.sinceTime ?? "", window.untilTime ?? "");
+    expect(hours.map((hour) => breakdownHourLabel(hour, hours, window.timeZone, true))).toEqual(
+      hours.map((hour) => formatHourShort(hour, window.timeZone, true)),
+    );
   });
 });

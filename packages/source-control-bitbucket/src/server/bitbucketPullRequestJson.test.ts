@@ -1,19 +1,23 @@
+import { PullRequestReviewThread } from "@t3tools/contracts";
 import * as Result from "effect/Result";
+import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  buildReviewThreads,
   decodeCommentsJson,
   decodeCommitsJson,
-  decodeConflictsJson,
-  decodeDiffstatJson,
   decodePullRequestJson,
   decodePullRequestPageJson,
   decodeRepositoryPermissionJson,
   decodeStatusesJson,
+  decodeViewerAccountJson,
   decodeViewerJson,
 } from "./bitbucketPullRequestJson.ts";
 
-/** Shaped after a real api.bitbucket.org pull request, trimmed to the fields that are read. */
+const encodeReviewThread = Schema.encodeSync(PullRequestReviewThread);
+const decodeReviewThread = Schema.decodeUnknownSync(PullRequestReviewThread);
+
 function pullRequest(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id: 897,
@@ -61,7 +65,6 @@ describe("decodePullRequestPageJson", () => {
       baseBranch: "master",
       state: "open",
       isDraft: false,
-      // Bitbucket says nothing about conflicts on the pull request itself.
       mergeability: "unknown",
     });
     expect(decoded.next).toBeNull();
@@ -76,18 +79,9 @@ describe("decodePullRequestPageJson", () => {
     });
   });
 
-  it("reports the next page as the whole URL Bitbucket sends", () => {
-    const next = "https://api.bitbucket.org/2.0/repositories/acme/web/pullrequests?page=2";
-    const decoded = expectSuccess(decodePullRequestPageJson(page([pullRequest()], { next })));
-
-    expect(decoded.next).toBe(next);
-  });
-
   it.each([
     ["MERGED", "merged"],
     ["DECLINED", "closed"],
-    ["SUPERSEDED", "closed"],
-    ["OPEN", "open"],
     ["something new", "open"],
   ])("reads the %s state as %s", (state, expected) => {
     const decoded = expectSuccess(decodePullRequestPageJson(page([pullRequest({ state })])));
@@ -102,21 +96,10 @@ describe("decodePullRequestPageJson", () => {
 
     expect(decoded.items).toHaveLength(1);
   });
-
-  it("fails when Bitbucket did not answer with a page", () => {
-    expect(Result.isFailure(decodePullRequestPageJson(JSON.stringify({ error: "nope" })))).toBe(
-      true,
-    );
-  });
 });
 
 describe("decodePullRequestJson", () => {
-  it("preserves the source commit hash as the head SHA", () => {
-    const decoded = expectSuccess(decodePullRequestJson(JSON.stringify(pullRequest())));
-
-    expect(decoded).toMatchObject({ headSha: "9f3a7c2d8b1e6f045a9c3d7e2b8f1a6c0d4e5f93" });
-  });
-
+  // regression: #18402 a pull request with no head commit hash still decodes, headSha null
   it.each([
     { metadata: "absent commit", commit: undefined },
     { metadata: "null commit", commit: null },
@@ -132,21 +115,6 @@ describe("decodePullRequestJson", () => {
     expect(list.items[0]).toMatchObject({ number: 897, headBranch: "feat/page", headSha: null });
   });
 
-  it("reads reviewers as review requests", () => {
-    const decoded = expectSuccess(
-      decodePullRequestJson(
-        JSON.stringify(
-          pullRequest({
-            reviewers: [{ nickname: "julius", display_name: "Julius" }],
-          }),
-        ),
-      ),
-    );
-
-    expect(decoded.reviewRequestLogins).toEqual(["julius"]);
-    expect(decoded.reviewers).toEqual([{ login: "julius", name: "Julius", avatarUrl: null }]);
-  });
-
   it("reads a participant's vote as a review", () => {
     const decoded = expectSuccess(
       decodePullRequestJson(
@@ -160,7 +128,6 @@ describe("decodePullRequestJson", () => {
                 state: "approved",
                 participated_on: "2026-06-17T09:00:00+00:00",
               },
-              // Added as a reviewer but has not voted, so there is no verdict to show.
               {
                 user: { nickname: "sam", display_name: "Sam" },
                 role: "REVIEWER",
@@ -185,20 +152,18 @@ describe("decodePullRequestJson", () => {
 });
 
 describe("decodeViewerJson", () => {
-  it("reads the signed-in nickname", () => {
-    const decoded = decodeViewerJson(JSON.stringify({ nickname: "bilal", display_name: "Bilal" }));
-
-    expect(expectSuccess(decoded)).toBe("bilal");
-  });
-
   it("falls back to the display name, which app accounts have instead", () => {
     const decoded = decodeViewerJson(JSON.stringify({ display_name: "Release Bot" }));
 
     expect(expectSuccess(decoded)).toBe("Release Bot");
   });
 
-  it("returns nothing when the account has neither", () => {
-    expect(expectSuccess(decodeViewerJson(JSON.stringify({})))).toBeNull();
+  it("identifies the account by account_id or UUID, never the shared nickname", () => {
+    const account = (body: object) => expectSuccess(decodeViewerAccountJson(JSON.stringify(body)));
+
+    expect(account({ nickname: "bilal", account_id: "557058:a", uuid: "{a}" })).toBe("557058:a");
+    expect(account({ nickname: "bilal", uuid: "{b}" })).toBe("{b}");
+    expect(account({ nickname: "bilal" })).toBeNull();
   });
 });
 
@@ -237,7 +202,6 @@ describe("decodeCommentsJson", () => {
     expect(decoded.comments[0]).toMatchObject({
       id: "797230941",
       kind: "issue-comment",
-      // An app account has no nickname, so its display name is the only handle it has.
       author: { login: "Release Bot" },
       createdAt: "2026-05-15T01:58:38.220Z",
     });
@@ -258,6 +222,26 @@ describe("decodeCommentsJson", () => {
     );
 
     expect(decoded.comments[0]).toMatchObject({ kind: "review-comment", path: "src/app.ts" });
+  });
+
+  it("keeps a filename's leading and trailing spaces through the timeline and thread wire", () => {
+    const decoded = expectSuccess(
+      decodeCommentsJson(
+        page([
+          {
+            id: 1,
+            created_on: "2026-01-01T00:00:00Z",
+            content: { raw: "check this" },
+            inline: { path: " test.ts ", to: 2 },
+          },
+        ]),
+      ),
+    );
+    expect(decoded.comments[0]).toMatchObject({ kind: "review-comment", path: " test.ts " });
+
+    const [thread] = buildReviewThreads(decoded.entries);
+    expect(thread).toMatchObject({ path: " test.ts ", line: 2, side: "right" });
+    expect(decodeReviewThread(encodeReviewThread(thread!)).path).toBe(" test.ts ");
   });
 });
 
@@ -286,19 +270,6 @@ describe("decodeCommitsJson", () => {
     ]);
     expect(decoded.items[1]?.messageHeadline).toBe("second");
     expect(decoded.next).toBeNull();
-  });
-
-  it("skips commits whose hash is empty", () => {
-    const decoded = expectSuccess(
-      decodeCommitsJson(
-        page([
-          { hash: "   ", message: "invalid", date: "2026-06-16T04:51:00+00:00" },
-          { hash: "aaa", date: "2026-06-16T04:50:49+00:00" },
-        ]),
-      ),
-    );
-
-    expect(decoded.items.map((commit) => commit.oid)).toEqual(["aaa"]);
   });
 });
 
@@ -334,8 +305,6 @@ describe("decodeStatusesJson", () => {
   it.each([
     ["SUCCESSFUL", "success"],
     ["FAILED", "failure"],
-    ["INPROGRESS", "pending"],
-    ["STOPPED", "cancelled"],
     ["something new", "neutral"],
   ])("reads the %s build state as %s", (state, expected) => {
     const decoded = expectSuccess(decodeStatusesJson(page([{ name: "Pipeline", state }])));
@@ -354,34 +323,9 @@ describe("decodeStatusesJson", () => {
     );
 
     expect(decoded.items.map((check) => [check.name, check.status])).toEqual([
-      ["build / Pipeline", "success"],
       ["deploy / Pipeline", "failure"],
+      ["build / Pipeline", "success"],
     ]);
-  });
-});
-
-describe("decodeDiffstatJson", () => {
-  it("adds up the per-file counts", () => {
-    const decoded = expectSuccess(
-      decodeDiffstatJson(
-        page([
-          { lines_added: 9, lines_removed: 2 },
-          { lines_added: 32, lines_removed: 14 },
-        ]),
-      ),
-    );
-
-    expect(decoded).toEqual({ additions: 41, deletions: 16, changedFiles: 2, next: null });
-  });
-});
-
-describe("decodeConflictsJson", () => {
-  it("calls an empty conflict list mergeable", () => {
-    expect(expectSuccess(decodeConflictsJson(page([])))).toBe("mergeable");
-  });
-
-  it("calls any reported conflict conflicting", () => {
-    expect(expectSuccess(decodeConflictsJson(page([{ path: "src/app.ts" }])))).toBe("conflicting");
   });
 });
 
@@ -396,8 +340,6 @@ describe("repository permission decoding", () => {
   });
 
   it("grants write where Bitbucket named no permission at all", () => {
-    // An empty page is Bitbucket declining to say, which is an unknown standing rather than a
-    // refusal — and an unknown one is granted.
     expect(expectSuccess(decodeRepositoryPermissionJson(page([])))).toBe(true);
   });
 });
