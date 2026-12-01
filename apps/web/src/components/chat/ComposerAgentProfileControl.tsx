@@ -1,4 +1,5 @@
 import type { AgentProfileId } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 import { UserRoundCogIcon } from "lucide-react";
 import { memo } from "react";
 
@@ -8,8 +9,6 @@ import { ComposerControl, ComposerControlIcon, ComposerSelectControl } from "./C
 import { useComposerMenuProps } from "./composerEventScope";
 import { useComposerMenuState } from "./useComposerMenuState";
 
-const AGENT_PROFILE_DESCRIPTION =
-  "An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies.";
 // Select values must be strings; profile ids are never blank.
 const DEFAULT_PROFILE_VALUE = "";
 
@@ -33,13 +32,18 @@ export const ComposerAgentProfileControl = memo(function ComposerAgentProfileCon
     readonly hidden?: boolean | undefined;
   },
 ) {
+  const gt = useGT();
   const composerFloatingLayerProps = useComposerMenuProps();
   const [open, setOpen] = useComposerMenuState(props.hidden);
   if (!showsAgentProfileControl(props)) return null;
-  const label = props.agentProfile ?? "Default";
+  const defaultLabel = gt("Default", { $context: "agent profile option" });
+  const label = props.agentProfile ?? defaultLabel;
+  const tooltip = gt(
+    "Agent profile: {label}. An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies.",
+    { label },
+  );
 
   if (props.onAgentProfileChange === undefined) {
-    const tooltip = `Agent profile: ${label}. ${AGENT_PROFILE_DESCRIPTION}`;
     return (
       <Tooltip>
         <TooltipTrigger
@@ -79,7 +83,7 @@ export const ComposerAgentProfileControl = memo(function ComposerAgentProfileCon
         }
       >
         <TooltipTrigger
-          render={<ComposerSelectControl size={props.size} aria-label="Agent profile" />}
+          render={<ComposerSelectControl size={props.size} aria-label={gt("Agent profile")} />}
         >
           <ComposerControlIcon icon={UserRoundCogIcon} size={props.size} />
           {props.agentProfile === undefined ? null : (
@@ -88,7 +92,7 @@ export const ComposerAgentProfileControl = memo(function ComposerAgentProfileCon
         </TooltipTrigger>
         <SelectPopup alignItemWithTrigger={false} {...composerFloatingLayerProps}>
           <SelectItem value={DEFAULT_PROFILE_VALUE} hideIndicator className="min-w-48">
-            Default
+            {defaultLabel}
           </SelectItem>
           {props.agentProfiles.map((profile) => (
             <SelectItem key={profile} value={profile} hideIndicator className="min-w-48">
@@ -98,7 +102,7 @@ export const ComposerAgentProfileControl = memo(function ComposerAgentProfileCon
         </SelectPopup>
       </Select>
       <TooltipPopup side="top" className="max-w-72">
-        {`Agent profile: ${label}. ${AGENT_PROFILE_DESCRIPTION}`}
+        {tooltip}
       </TooltipPopup>
     </Tooltip>
   );
