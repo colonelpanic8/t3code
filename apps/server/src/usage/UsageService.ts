@@ -471,8 +471,8 @@ export const make = Effect.gen(function* () {
     );
     // The retired ACP driver still has transcripts on disk. Honor existing usage grants.
     const grokDirectories = yield* Effect.forEach(
-      Object.values(settings.providerInstances).filter(
-        (instance) =>
+      Object.entries(settings.providerInstances).filter(
+        ([, instance]) =>
           instance.driver === "grok" &&
           instance.usageAccess === "allowed" &&
           instance.enabled !== false &&
@@ -480,7 +480,7 @@ export const make = Effect.gen(function* () {
           (instance.enabled === true ||
             providerInstanceConfigEnabledFlag(instance.config) === true),
       ),
-      (instance) =>
+      ([id, instance]) =>
         Effect.gen(function* () {
           const environment = yield* mergeProviderInstanceEnvironment(
             instance.environment?.filter(({ name }) => name.toUpperCase() === "GROK_HOME"),
@@ -494,10 +494,9 @@ export const make = Effect.gen(function* () {
             ),
             fileName: "updates.jsonl",
             account: {
-              id: instance.instanceId,
-              label: instance.displayName ?? instance.instanceId,
+              id: ProviderInstanceId.make(id),
+              label: instance.displayName ?? id,
             },
-            refreshing: false,
           };
         }),
     );
