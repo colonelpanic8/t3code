@@ -33,6 +33,7 @@ import {
   antigravityLoginResponse,
   parseAntigravityAuthorizationUrl,
   prepareAntigravityProfile,
+  readAntigravityStoredEmail,
   resolveAntigravityInstanceDirectories,
 } from "./antigravityAuthSupport.ts";
 
@@ -859,5 +860,32 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
         expect(yield* fs.exists(profileDirectory)).toBe(false);
       }
     }),
+  );
+
+  it.effect(
+    "reads trimmed id_token_email from the profile token file and ignores invalid files",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const profileDirectory = yield* fs.makeTempDirectoryScoped();
+        const acpDirectory = path.join(profileDirectory, "antigravity-acp");
+        const tokenPath = path.join(acpDirectory, "antigravity-oauth-token");
+
+        expect(yield* readAntigravityStoredEmail(profileDirectory)).toBeUndefined();
+
+        yield* fs.makeDirectory(acpDirectory, { recursive: true });
+        yield* fs.writeFileString(
+          tokenPath,
+          JSON.stringify({ auth_method: "consumer", id_token_email: "  alice@example.com  " }),
+        );
+        expect(yield* readAntigravityStoredEmail(profileDirectory)).toBe("alice@example.com");
+
+        yield* fs.writeFileString(tokenPath, JSON.stringify({ id_token_email: "   " }));
+        expect(yield* readAntigravityStoredEmail(profileDirectory)).toBeUndefined();
+
+        yield* fs.writeFileString(tokenPath, "{not-valid-json");
+        expect(yield* readAntigravityStoredEmail(profileDirectory)).toBeUndefined();
+      }),
   );
 });
