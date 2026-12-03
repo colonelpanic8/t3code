@@ -1,17 +1,45 @@
-export const NAVIGATION_TAB_ORDER = ["threads", "inbox", "pullRequests", "usage"] as const;
-export type NavigationTab = (typeof NAVIGATION_TAB_ORDER)[number];
+import { msg, type Msg } from "gt-react-native";
+
+export const NAVIGATION_TAB_ORDER = [
+  "threads",
+  "inbox",
+  "pullRequests",
+  "issues",
+  "usage",
+] as const;
+/** Built, but left out of the tab bar while workflows are a soft launch on web. */
+type UnlistedTab = "workflows";
+export type NavigationTab = (typeof NAVIGATION_TAB_ORDER)[number] | UnlistedTab;
+
+const SHARED_SLOT_TABS = ["pullRequests", "issues"] as const;
+export type SharedSlotTab = (typeof SHARED_SLOT_TABS)[number];
+
+export function isSharedSlotTab(value: unknown): value is SharedSlotTab {
+  return SHARED_SLOT_TABS.some((tab) => tab === value);
+}
+
+/**
+ * Pull requests and issues share one slot in the tab bar. The open one holds it, or else the one
+ * opened last; this returns the other, which the bar leaves out.
+ */
+export function sharedSlotAbsentee(selected: NavigationTab, last: unknown): SharedSlotTab {
+  const holder = isSharedSlotTab(selected) ? selected : last === "issues" ? last : "pullRequests";
+  return holder === "issues" ? "pullRequests" : "issues";
+}
 
 export function navigationCustomizationAvailable(
-  registeredSections: number = NAVIGATION_TAB_ORDER.length,
+  registeredSections: number = NAVIGATION_TAB_ORDER.length - 1,
 ) {
   return registeredSections > 4;
 }
 
-export const NAVIGATION_TAB_LABELS: Readonly<Record<NavigationTab, string>> = {
-  threads: "Threads",
-  inbox: "Inbox",
-  pullRequests: "Pulls",
-  usage: "Usage",
+export const NAVIGATION_TAB_LABELS: Readonly<Record<NavigationTab, string | Msg>> = {
+  threads: msg({ context: "navigation tab, list of chat threads" })`Threads`,
+  inbox: msg({ context: "navigation tab, coordinator inbox" })`Inbox`,
+  pullRequests: msg({ context: "navigation tab, pull requests" })`Pulls`,
+  issues: msg({ context: "navigation tab, issues from an issue tracker" })`Issues`,
+  workflows: msg({ context: "navigation tab, durable workflow runs" })`Workflows`,
+  usage: msg({ context: "navigation tab, provider usage limits" })`Usage`,
 };
 
 function isNavigationTab(value: unknown): value is NavigationTab {
