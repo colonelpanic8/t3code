@@ -21650,6 +21650,8 @@
   "867635f7b1a0258b": "Hora",
   "1a0bf0162853daed": "Dia",
   "0aa37dcd9bafb7d8": "Detalhamento do uso por tempo",
+  "fc2d533acaa3c986": " (totals include its last reported usage)",
+  "c6f8c3b8376b2b72": " (excluded from totals)",
   "59e2cb8caa77614c": [
     "Contado uma vez entre ambientes que compartilham um diretório de transcrições: ",
     ["sources"]

@@ -23103,6 +23103,8 @@
   "867635f7b1a0258b": "Час",
   "1a0bf0162853daed": "День",
   "0aa37dcd9bafb7d8": "Разбивка использования по времени",
+  "fc2d533acaa3c986": " (totals include its last reported usage)",
+  "c6f8c3b8376b2b72": " (excluded from totals)",
   "59e2cb8caa77614c": [
     "Учитывается один раз для окружений с общей папкой расшифровок: ",
     ["sources"]

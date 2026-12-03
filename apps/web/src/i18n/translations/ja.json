@@ -20705,6 +20705,8 @@
   "867635f7b1a0258b": "時間",
   "1a0bf0162853daed": "日",
   "0aa37dcd9bafb7d8": "時間別の使用量の内訳",
+  "fc2d533acaa3c986": " (totals include its last reported usage)",
+  "c6f8c3b8376b2b72": " (excluded from totals)",
   "59e2cb8caa77614c": [
     "文字起こしディレクトリを共有する環境間では 1 回だけカウントされます: ",
     ["sources"]
