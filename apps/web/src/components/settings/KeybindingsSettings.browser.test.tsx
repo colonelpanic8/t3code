@@ -336,8 +336,8 @@ it.each([
       keys: ["⌃", "⌥", "["],
     },
     editQueued: {
-      ariaLabel: "Edit shortcut for Queue: Edit Last Queued Message: ⌥Up",
-      keys: ["⌥", "Up"],
+      ariaLabel: "Edit shortcut for Queue: Edit Last Queued Message: ⌥↑",
+      keys: ["⌥", "↑"],
     },
     focusNext: { ariaLabel: "Edit shortcut for Focus Next Workspace Area: F6", keys: ["F6"] },
   },
@@ -345,16 +345,16 @@ it.each([
     name: "Linux",
     platform: "Linux x86_64",
     terminalPreviousMac: {
-      ariaLabel: "Edit shortcut for Terminal: Previous: Shift+Meta+[",
-      keys: ["Shift", "Meta", "["],
+      ariaLabel: "Edit shortcut for Terminal: Previous: ⇧+Super+[",
+      keys: ["⇧", "Super", "["],
     },
     terminalPreviousCtrl: {
-      ariaLabel: "Edit shortcut for Terminal: Previous: Ctrl+Alt+[",
-      keys: ["Ctrl", "Alt", "["],
+      ariaLabel: "Edit shortcut for Terminal: Previous: ⌃⌥[",
+      keys: ["⌃", "⌥", "["],
     },
     editQueued: {
-      ariaLabel: "Edit shortcut for Queue: Edit Last Queued Message: Alt+Up",
-      keys: ["Alt", "Up"],
+      ariaLabel: "Edit shortcut for Queue: Edit Last Queued Message: ⌥↑",
+      keys: ["⌥", "↑"],
     },
     focusNext: { ariaLabel: "Edit shortcut for Focus Next Workspace Area: F6", keys: ["F6"] },
   },
