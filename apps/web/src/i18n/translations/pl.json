@@ -9845,6 +9845,7 @@
   "a77f3a8c8a54e566": "Przygotowywanie wątku pull requesta",
   "516ba3b741c07f77": "Nieprawidłowe dane wejściowe uruchomienia terminala",
   "49413c094f376c9d": "To środowisko nie mogło zgłosić użycia.",
+  "26c1b8861a284dc7": "This environment is not connected. Totals include its last reported usage.",
   "78a3c5c5e2ef4710": "To połączenie nie może zmieniać wątków ani projektów.",
   "6299380f954608f7": "Nie udało się dotrzeć do tego środowiska. Spróbuj ponownie.",
   "697606d455431465": "Ten link logowania jest niekompletny",
