@@ -8461,6 +8461,14 @@
   "890b662798f00182": "没有输出。",
   "346e42415ac6d374": "更早的输出未显示",
   "c1bd3baa29cca071": "更多输入框控件",
+  "699a3317c5eb67ea": "Profile",
+  "67db253ed852541e": "Default",
+  "00a20bbb481acee4": [
+    "Agent profile: ",
+    ["label"],
+    ". An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies."
+  ],
+  "f709b39c4a9f08ad": "Agent profile",
   "3276283a85b605cb": "图片附件",
   "2b42c1091a72572f": "草稿附件可能无法保留",
   "92628396c558d315": "正在准备",
