@@ -8775,6 +8775,14 @@
   "890b662798f00182": "出力はありません。",
   "346e42415ac6d374": "以前の出力は表示されていません",
   "c1bd3baa29cca071": "その他の入力欄のコントロール",
+  "699a3317c5eb67ea": "Profile",
+  "67db253ed852541e": "Default",
+  "00a20bbb481acee4": [
+    "Agent profile: ",
+    ["label"],
+    ". An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies."
+  ],
+  "f709b39c4a9f08ad": "Agent profile",
   "3276283a85b605cb": "画像の添付ファイル",
   "2b42c1091a72572f": "下書きの添付ファイルは保持されない可能性があります",
   "92628396c558d315": "準備中",
