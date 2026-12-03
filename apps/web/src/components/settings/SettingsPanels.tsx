@@ -649,7 +649,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`New worktrees start from remote`]
       : []),
     ...(settings.worktreePathTemplate !== DEFAULT_UNIFIED_SETTINGS.worktreePathTemplate
-      ? [gt("Worktree path")]
+      ? [gt`Worktree path`]
       : []),
     ...(settings.addProjectBaseDirectory !== DEFAULT_UNIFIED_SETTINGS.addProjectBaseDirectory
       ? [gt`Add project base directory`]
