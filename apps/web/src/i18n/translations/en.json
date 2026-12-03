@@ -8763,6 +8763,7 @@
   "a77f3a8c8a54e566": "Preparing pull request thread",
   "516ba3b741c07f77": "Invalid terminal launch input",
   "49413c094f376c9d": "This environment could not report usage.",
+  "26c1b8861a284dc7": "This environment is not connected. Totals include its last reported usage.",
   "78a3c5c5e2ef4710": "This connection cannot change threads or projects.",
   "6299380f954608f7": "Could not reach this environment. Try again.",
   "697606d455431465": "This sign-in link is incomplete",
