@@ -380,6 +380,7 @@ function BrowserViewportSetting({ disabled }: { readonly disabled: boolean }) {
 
   return (
     <SettingsRow
+      settingKeys={["browserDefaultViewport"]}
       {...searchableSetting("browser-default-viewport")}
       devicePreference
       description={gt`Tab size for you and agents. Fill fits the panel; other sizes show the device toolbar.`}
@@ -507,6 +508,7 @@ function BrowserZoomSetting({ disabled }: { readonly disabled: boolean }) {
 
   return (
     <SettingsRow
+      settingKeys={["browserDefaultZoomFactor"]}
       {...searchableSetting("browser-default-zoom")}
       devicePreference
       description={gt`Page zoom applied to new browser tabs.`}
@@ -554,6 +556,7 @@ function BrowserAppearanceSetting({ disabled }: { readonly disabled: boolean }) 
 
   return (
     <SettingsRow
+      settingKeys={["browserDefaultAppearance"]}
       {...searchableSetting("browser-default-appearance")}
       devicePreference
       description={gt`The color scheme pages are told to prefer. System follows your OS setting.`}
@@ -604,6 +607,7 @@ function BrowserRecordingInputSettings({ disabled }: { readonly disabled: boolea
   return (
     <>
       <SettingsRow
+        settingKeys={["browserRecordingShowKeyPresses"]}
         {...searchableSetting("browser-recording-key-presses")}
         devicePreference
         description={gt`Show pressed keys and shortcuts in new recordings. Password fields are excluded.`}
@@ -619,6 +623,7 @@ function BrowserRecordingInputSettings({ disabled }: { readonly disabled: boolea
         }
       />
       <SettingsRow
+        settingKeys={["browserRecordingShowMousePresses"]}
         {...searchableSetting("browser-recording-mouse-presses")}
         devicePreference
         description={gt`Highlight mouse presses and held buttons in new recordings.`}
@@ -645,6 +650,7 @@ function BrowserRecordingFrameRateSetting({ disabled }: { readonly disabled: boo
 
   return (
     <SettingsRow
+      settingKeys={["browserRecordingFrameRate"]}
       {...searchableSetting("browser-recording-frame-rate")}
       devicePreference
       description={gt`Maximum recording rate. 30 fps saves CPU and storage; 60 fps is smoother.`}
@@ -703,6 +709,7 @@ function BrowserLinkTargetSetting({ disabled }: { readonly disabled: boolean }) 
 
   return (
     <SettingsRow
+      settingKeys={["browserLinkTarget"]}
       {...searchableSetting("browser-link-target")}
       devicePreference
       description={gt`Where links in the chat and terminal open. Hold ⌘ or Ctrl while clicking a link to open it in your default browser either way.`}
@@ -1140,6 +1147,7 @@ function BrowserAutoShowFloatingPreviewSetting({ disabled }: { readonly disabled
 
   return (
     <SettingsRow
+      settingKeys={["browserAutoShowFloatingPreview"]}
       {...searchableSetting("browser-auto-show-floating-preview")}
       devicePreference
       description={gt`Show the floating preview when an agent opens a browser or device unless the agent says otherwise, and when you close the right panel.`}
@@ -1371,6 +1379,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
 
   return (
     <SettingsRow
+      settingKeys={["browserProfiles", "browserDefaultProfileId"]}
       {...searchableSetting("browser-profiles")}
       description={gt`Profiles separate cookies and logins. Incognito data is cleared when the app closes.`}
       control={
