@@ -222,7 +222,9 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
       grouping,
       timeZone,
       hour12,
-      ...(grouping === "hour" ? { hours: chartSeries.stack.columns.map(({ period }) => period) } : {}),
+      ...(grouping === "hour"
+        ? { hours: chartSeries.stack.columns.map(({ period }) => period) }
+        : {}),
     },
     chartSeries,
   );
