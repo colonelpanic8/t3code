@@ -1031,11 +1031,11 @@ export function GeneralSettingsPanel() {
         />
         <SettingsRow
           {...setting("large-project-icons")}
-          description={gt("Show larger project icons in sidebar thread rows.")}
+          description={gt`Show larger project icons in sidebar thread rows.`}
           resetAction={
             settings.sidebarV2LargeIcons ? (
               <SettingResetButton
-                ariaLabel={gt("Reset large project icons to default")}
+                ariaLabel={gt`Reset large project icons to default`}
                 onClick={() => updateSettings({ sidebarV2LargeIcons: false })}
               />
             ) : null
@@ -1046,7 +1046,7 @@ export function GeneralSettingsPanel() {
               onCheckedChange={(checked) =>
                 updateSettings({ sidebarV2LargeIcons: Boolean(checked) })
               }
-              aria-label={gt("Large project icons")}
+              aria-label={gt`Large project icons`}
             />
           }
         />
