@@ -36,7 +36,7 @@ import { expandHomePath } from "../os-jank.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import { readLiveServerRuntimeState } from "../serverRuntimeState.ts";
 import { unsetInheritedRepositoryEnv } from "../vcs/VcsProcess.ts";
-import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
+import { serverLocationFlags, resolveCliAuthConfig } from "./config.ts";
 
 /**
  * Short enough that a run which stops to ask the user something is noticed
@@ -953,7 +953,7 @@ const decodeThreadId = (value: string) =>
   );
 
 const threadListCommand = Command.make("list", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   project: Flag.String("project").pipe(
     Flag.withDescription("Project id or a path inside the project. Defaults to this directory."),
     Flag.withDefault("."),
@@ -991,7 +991,7 @@ const threadListCommand = Command.make("list", {
 );
 
 const threadStartCommand = Command.make("start", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   project: Argument.String("project").pipe(
     Argument.withDescription("Project id or a path inside the project, such as ."),
   ),
@@ -1078,7 +1078,7 @@ const threadStartCommand = Command.make("start", {
 );
 
 const threadSendCommand = Command.make("send", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   thread: threadArgument,
   message: messageArgument,
   outputSchema: outputSchemaFlag,
@@ -1121,7 +1121,7 @@ const threadSendCommand = Command.make("send", {
 );
 
 const threadShowCommand = Command.make("show", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   thread: threadArgument,
   messages: Flag.Int("messages").pipe(
     Flag.withSchema(NonNegativeInt),
