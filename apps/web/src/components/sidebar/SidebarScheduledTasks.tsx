@@ -34,7 +34,7 @@ export const SidebarScheduledTasks = memo(function SidebarScheduledTasks({
   );
   if (tasks.length === 0) return null;
 
-  const label = gt("Scheduled tasks");
+  const label = gt`Scheduled tasks`;
   return (
     <section aria-label={label} className="mb-2">
       <h2 className="px-2 py-1 text-xs font-medium text-sidebar-muted-foreground">{label}</h2>
