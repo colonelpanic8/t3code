@@ -70,19 +70,11 @@ function WorktreePathTemplateRow() {
       serverScoped
       settingKeys={["worktreePathTemplate"]}
       {...searchableSetting("worktree-path")}
-      description={gt(
-        "Template for new worktrees. Relative paths start at the repository root. Variables: {repoRoot}, {repoName}, {branch}, and {worktreesDir} (the worktree location).",
-        {
-          repoRoot: "{repoRoot}",
-          repoName: "{repoName}",
-          branch: "{branch}",
-          worktreesDir: "{worktreesDir}",
-        },
-      )}
+      description={gt`Template for new worktrees. Relative paths start at the repository root. Variables: ${{ repoRoot: "{repoRoot}" }}, ${{ repoName: "{repoName}" }}, ${{ branch: "{branch}" }}, and ${{ worktreesDir: "{worktreesDir}" }} (the worktree location).`}
       resetAction={
         settings.worktreePathTemplate !== DEFAULT_UNIFIED_SETTINGS.worktreePathTemplate ? (
           <SettingResetButton
-            ariaLabel={gt("Reset worktree path to default")}
+            ariaLabel={gt`Reset worktree path to default`}
             onClick={() =>
               updateSettings({
                 worktreePathTemplate: DEFAULT_UNIFIED_SETTINGS.worktreePathTemplate,
@@ -103,12 +95,12 @@ function WorktreePathTemplateRow() {
           }}
           placeholder={
             mixed
-              ? gt("Mixed", { $context: "values differ across targets" })
+              ? gt`Mixed`
               : // oxlint-disable-next-line t3code/no-untranslated-copy -- an example path template
                 "{repoRoot}/.worktrees/{branch}"
           }
           spellCheck={false}
-          aria-label={gt("Worktree path template")}
+          aria-label={gt`Worktree path template`}
         />
       }
     />
