@@ -2365,6 +2365,32 @@ it.layer(
         );
       });
 
+      it("preserves a newly discovered Google email across restart and drops saved auth on account switch", () => {
+        const merged = ProviderRegistry.mergeProviderSnapshot(signedIn, {
+          ...restartProbe,
+          auth: { status: "unknown", type: "oauth-personal", email: "alice@example.com" },
+        });
+        assert.deepStrictEqual(merged.auth, {
+          ...signedIn.auth,
+          email: "alice@example.com",
+        });
+        assert.equal(merged.status, "ready");
+
+        const switched = ProviderRegistry.mergeProviderSnapshot(
+          { ...signedIn, auth: { ...signedIn.auth, email: "alice@example.com" } },
+          {
+            ...restartProbe,
+            auth: { status: "unknown", type: "oauth-personal", email: "bob@example.com" },
+          },
+        );
+        assert.deepStrictEqual(switched.auth, {
+          status: "unknown",
+          type: "oauth-personal",
+          email: "bob@example.com",
+        });
+        assert.equal(switched.status, "warning");
+      });
+
       it("does not invent an account after sign-out, disable, uninstall, or for other providers", () => {
         const untouched = [
           { ...restartProbe, auth: { status: "unauthenticated" } },
