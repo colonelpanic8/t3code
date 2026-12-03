@@ -1101,9 +1101,7 @@ export async function recoverDraftThreadAfterBootstrap(
     return true;
   }
 
-  appAtomRegistry.refresh(
-    environmentThreadStateAtom(threadRef.environmentId, threadRef.threadId),
-  );
+  appAtomRegistry.refresh(environmentThreadStateAtom(threadRef.environmentId, threadRef.threadId));
   return false;
 }
 
