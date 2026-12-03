@@ -123,6 +123,28 @@ describe("usageProgress", () => {
 });
 
 describe("usageLoadingState", () => {
+  it("keeps reported totals readable while another environment is scanning", () => {
+    const scanning = environment("slow", { summary: null, isPending: true });
+    expect(usageLoadingState([scanning, environment("ready")])).toEqual({
+      partial: false,
+      everyProvider: false,
+      providers: new Set(),
+    });
+    expect(usageLoadingState([scanning]).everyProvider).toBe(true);
+  });
+
+  it("only dims identified providers while refreshing saved totals", () => {
+    const cached = environment("cached", { isPending: true });
+    expect(usageLoadingState([cached]).everyProvider).toBe(false);
+    expect(usageLoadingState([cached], true).everyProvider).toBe(false);
+    expect(
+      usageLoadingState([
+        cached,
+        environment("slow", { isPending: true, summary: summary(["cursor"]) }),
+      ]),
+    ).toEqual({ partial: true, everyProvider: false, providers: new Set(["cursor"]) });
+  });
+
   it("ignores environments that cannot answer and settles once all have", () => {
     const state = usageLoadingState([
       environment("a"),
