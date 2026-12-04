@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { DesktopSnapShotId } from "@t3tools/contracts";
+import { DesktopSnapShotId, PREVIEW_POPOUT_WINDOW_NAME } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
@@ -10,7 +10,7 @@ import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 
 import * as Electron from "electron";
-import { vi } from "vite-plus/test";
+import { expect, vi } from "vite-plus/test";
 
 vi.mock("electron", async (importOriginal) => ({
   ...(await importOriginal<typeof import("electron")>()),
@@ -91,6 +91,7 @@ function makeFakeBrowserWindow() {
       zoomLevel = level;
     }),
     isLoadingMainFrame: vi.fn(() => false),
+    mainFrame: {},
     navigationHistory: {
       canGoBack: vi.fn(() => true),
       canGoForward: vi.fn(() => true),
@@ -969,6 +970,59 @@ describe("DesktopWindow", () => {
           return callback.mock.lastCall?.[0];
         });
         assert.deepEqual(answers, [false, true]);
+      }).pipe(Effect.provide(layer));
+    }),
+  );
+
+  it.effect("opens the preview popout only for the app's own frame", () =>
+    Effect.gen(function* () {
+      const fakeWindow = makeFakeBrowserWindow();
+      const layer = layerTest({
+        window: fakeWindow.window,
+        createCount: yield* Ref.make(0),
+        mainWindow: yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none()),
+      });
+
+      yield* Effect.gen(function* () {
+        const desktopWindow = yield* DesktopWindow.DesktopWindow;
+        yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+
+        const openHandler = vi.mocked(fakeWindow.window.webContents.setWindowOpenHandler).mock
+          .lastCall?.[0];
+        const createdWindow = fakeWindow.webContentsListeners.get("did-create-window");
+        if (!openHandler || !createdWindow) {
+          return yield* Effect.die("popup handlers were not registered");
+        }
+        assert.equal(
+          openHandler({
+            url: "about:blank",
+            frameName: PREVIEW_POPOUT_WINDOW_NAME,
+          } as Electron.HandlerDetails).action,
+          "allow",
+        );
+        assert.deepEqual(
+          openHandler({
+            url: "https://example.com/",
+            frameName: PREVIEW_POPOUT_WINDOW_NAME,
+          } as Electron.HandlerDetails),
+          { action: "deny" },
+        );
+
+        const makePopout = (opener: unknown) => ({
+          destroy: vi.fn(),
+          setAlwaysOnTop: vi.fn(),
+          setVisibleOnAllWorkspaces: vi.fn(),
+          webContents: { opener, on: vi.fn(), setWindowOpenHandler: vi.fn() },
+        });
+        const details = { frameName: PREVIEW_POPOUT_WINDOW_NAME };
+        const fromApp = makePopout(fakeWindow.window.webContents.mainFrame);
+        const fromSubframe = makePopout({});
+        createdWindow(fromApp, details);
+        createdWindow(fromSubframe, details);
+
+        expect(fromApp.destroy).not.toHaveBeenCalled();
+        expect(fromApp.setAlwaysOnTop).toHaveBeenCalledWith(true, "floating");
+        expect(fromSubframe.destroy).toHaveBeenCalledOnce();
       }).pipe(Effect.provide(layer));
     }),
   );

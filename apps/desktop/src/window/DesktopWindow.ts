@@ -16,6 +16,7 @@ import {
   type DatabaseMigrationProgress,
   type DesktopSnapShotEvent,
   DEFAULT_CLIENT_SETTINGS,
+  PREVIEW_POPOUT_WINDOW_NAME,
 } from "@t3tools/contracts";
 
 import * as DesktopAssets from "../app/DesktopAssets.ts";
@@ -54,6 +55,9 @@ import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
 import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
+
+// Tiling window managers float Chromium's video pop-outs by this title; this window replaces one.
+const PREVIEW_POPOUT_LINUX_TITLE = "Picture in picture";
 
 const WINDOWS_TITLEBAR_HEIGHT = 40;
 
@@ -810,8 +814,9 @@ export const make = Effect.gen(function* () {
       void runPromise(previewManager.prepareWebview(contents));
     });
 
-    // Popups from every frame in this window arrive here without a caller, so only web links
-    // pass. The app opens editors and other applications over IPC.
+    // Popups from every frame in this window arrive here without a caller, so only web links,
+    // the preview popout and thread pop-outs pass; did-create-window closes a preview popout
+    // another frame opened. The app opens editors and other applications over IPC.
     const openWebLink = ({ url }: { readonly url: string }) => {
       if (Option.isSome(ElectronShell.parseWebExternalUrl(url))) {
         void runPromise(electronShell.openExternal(url));
@@ -819,6 +824,22 @@ export const make = Effect.gen(function* () {
       return { action: "deny" } as const;
     };
     window.webContents.setWindowOpenHandler((details) => {
+      if (details.url === "about:blank" && details.frameName === PREVIEW_POPOUT_WINDOW_NAME) {
+        return {
+          action: "allow",
+          overrideBrowserWindowOptions: {
+            minWidth: 240,
+            minHeight: 160,
+            alwaysOnTop: true,
+            autoHideMenuBar: true,
+            fullscreenable: false,
+            minimizable: false,
+            skipTaskbar: true,
+            ...(environment.platform === "darwin" ? { type: "panel" } : {}),
+            ...(environment.platform === "linux" ? { title: PREVIEW_POPOUT_LINUX_TITLE } : {}),
+          },
+        };
+      }
       if (details.url !== "about:blank" || !allowedThreadPopoutNames.delete(details.frameName)) {
         return openWebLink(details);
       }
@@ -837,6 +858,26 @@ export const make = Effect.gen(function* () {
           ...getWindowTitleBarOptions(shouldUseDarkColors, environment.platform),
         },
       };
+    });
+    window.webContents.on("did-create-window", (popout, { frameName }) => {
+      if (frameName !== PREVIEW_POPOUT_WINDOW_NAME) return;
+      if (popout.webContents.opener !== window.webContents.mainFrame) {
+        popout.destroy();
+        return;
+      }
+      popout.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+      popout.webContents.on("will-navigate", (event) => event.preventDefault());
+      if (environment.platform === "linux") {
+        popout.on("page-title-updated", (event) => event.preventDefault());
+      }
+      if (environment.platform === "darwin") {
+        popout.setAlwaysOnTop(true, "floating");
+        popout.setVisibleOnAllWorkspaces(true, {
+          visibleOnFullScreen: true,
+          // Electron's temporary UIElement transformation would remove the app from the Dock.
+          skipTransformProcessType: true,
+        });
+      }
     });
     // Chromium asks this before handing a navigation to an OS protocol handler, and grants it
     // when nothing answers. External links are opened through ElectronShell only.
@@ -893,6 +934,7 @@ export const make = Effect.gen(function* () {
       },
     });
     window.webContents.on("did-create-window", (popout, { frameName }) => {
+      if (frameName === PREVIEW_POPOUT_WINDOW_NAME) return;
       threadPopouts.set(frameName, popout);
       // The app runs in this window's page. A covered or minimized page stops its frames,
       // timers and resize observers, which would freeze every pop-out it draws.
