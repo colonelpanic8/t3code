@@ -38,6 +38,9 @@ export type HtmlPreviewTheme = typeof HtmlPreviewTheme.Type;
 export const PreviewTabId = TrimmedNonEmptyString.check(Schema.isMaxLength(128));
 export type PreviewTabId = typeof PreviewTabId.Type;
 
+/** `window.open` target the desktop shell turns into a floating window for a popped-out preview. */
+export const PREVIEW_POPOUT_WINDOW_NAME = "t3code-preview-popout";
+
 export const PREVIEW_VIEWPORT_MIN_DIMENSION = 240;
 export const PREVIEW_VIEWPORT_MAX_DIMENSION = 3840;
 export const PREVIEW_VIEWPORT_MAX_AREA = 3840 * 2160;
