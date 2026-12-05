@@ -30,6 +30,7 @@ const encodeStoredQueryEntry = Schema.encodeSync(Schema.fromJsonString(StoredQue
 export interface QueryStoreBackend {
   readonly readFile: (path: string) => Promise<string | undefined>;
   readonly writeFile: (path: string, contents: string) => Promise<void>;
+  readonly removeFile?: (path: string) => Promise<void>;
   readonly waitUntilIdle?: Effect.Effect<void>;
   readonly maxEntries?: number;
 }
@@ -101,6 +102,18 @@ export function createEnvironmentQueryStore(backend: QueryStoreBackend) {
             queryCachePath(environmentId, key),
             encodeStoredQueryEntry({ key, payload }),
           ),
+        catch: () => undefined,
+      }).pipe(Effect.ignore);
+    }),
+    remove: Effect.fn("NitroQueryCache.remove")(function* (
+      environmentId: EnvironmentId,
+      key: string,
+    ) {
+      memory.delete(cacheKey(environmentId, key));
+      const removeFile = backend.removeFile;
+      if (removeFile === undefined) return;
+      yield* Effect.tryPromise({
+        try: () => removeFile(queryCachePath(environmentId, key)),
         catch: () => undefined,
       }).pipe(Effect.ignore);
     }),
