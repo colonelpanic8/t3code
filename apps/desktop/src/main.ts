@@ -108,6 +108,9 @@ const layerDesktopEnvironment = Layer.unwrap(
       ...metadata,
     });
   }),
+).pipe(
+  // The Clerk layer builds this before Electron is ready, so its filesystem probes must not yield.
+  Layer.provide(DesktopPreReadyFileSystem.layer),
 );
 
 const layerDesktopSshEnvironment = Layer.unwrap(
