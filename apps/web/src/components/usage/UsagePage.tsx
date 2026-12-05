@@ -1232,7 +1232,7 @@ function UsageCoverageNotice({
       ))}
       {lastReported.map((environment) => (
         <span key={environment.environmentId}>
-          {environment.label}: Showing its last reported usage until it connects.
+          {gt`${{ environment: environment.label }}: Showing its last reported usage until it connects.`}
         </span>
       ))}
       {incompatible.map(({ environment, mismatch }) => (
