@@ -19405,6 +19405,14 @@
   "be82bbfef472ab44": "Keine Einstellungen gefunden",
   "6dc60d2bf74253b3": "Alle Navigationseinträge anzeigen",
   "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"],
+  "2603c7ecc76868c0": "Änderungen ansehen",
+  "44d279519247b6cd": "Ein neuerer Assembly-Build ist veröffentlicht. Zum Aktualisieren neu bauen.",
+  "733f39e0e4c7242e": [
+    "Assembly-Build ",
+    ["version"],
+    " ist veröffentlicht. Zum Aktualisieren neu bauen."
+  ],
+  "0d9a938937bb0477": "Ein neuerer Build ist veröffentlicht. Zum Aktualisieren neu bauen.",
   "e164e8883d084536": "Wähle die Links für die Seitenleiste. Einstellungen bleibt immer sichtbar. Auf diesem Gerät gespeichert.",
   "7d79f3ae32610465": [
     {
