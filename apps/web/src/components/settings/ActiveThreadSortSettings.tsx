@@ -1,4 +1,5 @@
 import { SidebarActiveSortKey, type SidebarActiveSortCriterion } from "@t3tools/contracts/settings";
+import { msg, useGT, useMessages } from "gt-react";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from "lucide-react";
 
 import { Button } from "../ui/button";
@@ -7,24 +8,35 @@ import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
+const FIRST = msg("First");
+const LAST = msg("Last");
+const NEWEST_FIRST = msg("Newest first");
+const OLDEST_FIRST = msg("Oldest first");
+
 const SORT_KEYS: Record<
   SidebarActiveSortKey,
   { readonly label: string; readonly forward: string; readonly reversed: string }
 > = {
-  needs_input: { label: "Needs your input", forward: "First", reversed: "Last" },
-  working: { label: "Working", forward: "First", reversed: "Last" },
-  unread: { label: "Unread result", forward: "First", reversed: "Last" },
+  needs_input: { label: msg("Needs your input"), forward: FIRST, reversed: LAST },
+  working: { label: msg("Working"), forward: FIRST, reversed: LAST },
+  unread: { label: msg("Unread result"), forward: FIRST, reversed: LAST },
   last_user_message: {
-    label: "Your last message",
-    forward: "Newest first",
-    reversed: "Oldest first",
+    label: msg("Your last message"),
+    forward: NEWEST_FIRST,
+    reversed: OLDEST_FIRST,
   },
-  last_activity: { label: "Last activity", forward: "Newest first", reversed: "Oldest first" },
-  created: { label: "Created", forward: "Newest first", reversed: "Oldest first" },
-  manual: { label: "Manual arrangement", forward: "As arranged", reversed: "Reversed" },
+  last_activity: { label: msg("Last activity"), forward: NEWEST_FIRST, reversed: OLDEST_FIRST },
+  created: { label: msg("Created"), forward: NEWEST_FIRST, reversed: OLDEST_FIRST },
+  manual: {
+    label: msg("Manual arrangement"),
+    forward: msg("As arranged"),
+    reversed: msg("Reversed"),
+  },
 };
 
 export function ActiveThreadSortRow() {
+  const gt = useGT();
+  const m = useMessages();
   const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -44,11 +56,11 @@ export function ActiveThreadSortRow() {
   return (
     <SettingsRow
       {...searchableSetting("active-thread-order")}
-      description="How the Active list is ordered. Each criterion only orders threads the ones above it consider equal. With none, the list keeps its built-in order. Dragging within Active works only while Manual arrangement is first."
+      description={gt`How the Active list is ordered. Each criterion breaks ties left by the ones above it; with none, the built-in order applies. Dragging in Active works only while Manual arrangement is first.`}
       resetAction={
         criteria.length === 0 ? null : (
           <SettingResetButton
-            ariaLabel="Reset active thread order to default"
+            ariaLabel={gt`Reset active thread order to default`}
             onClick={() => save([])}
           />
         )
@@ -56,12 +68,18 @@ export function ActiveThreadSortRow() {
     >
       <div className="flex flex-col gap-1.5 pt-3 pb-2">
         {criteria.map((criterion, index) => {
-          const labels = SORT_KEYS[criterion.key];
+          const keyLabels = SORT_KEYS[criterion.key];
+          const labels = {
+            label: m(keyLabels.label),
+            forward: m(keyLabels.forward),
+            reversed: m(keyLabels.reversed),
+          };
+          const position = index + 1;
           return (
             <div
               key={criterion.key}
               role="group"
-              aria-label={`Sort criterion ${index + 1}: ${labels.label}`}
+              aria-label={gt`Sort criterion ${{ position }}: ${{ label: labels.label }}`}
               className="flex flex-wrap items-center gap-2"
             >
               <span className="w-5 text-xs text-muted-foreground tabular-nums">{index + 1}.</span>
@@ -76,7 +94,11 @@ export function ActiveThreadSortRow() {
                   )
                 }
               >
-                <SelectTrigger size="sm" className="w-36" aria-label={`${labels.label} direction`}>
+                <SelectTrigger
+                  size="sm"
+                  className="w-36"
+                  aria-label={gt`${{ label: labels.label }} direction`}
+                >
                   <SelectValue>{criterion.reverse ? labels.reversed : labels.forward}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -92,7 +114,7 @@ export function ActiveThreadSortRow() {
                 <Button
                   variant="ghost-muted"
                   size="icon-sm"
-                  aria-label={`Move ${labels.label} up`}
+                  aria-label={gt`Move ${{ label: labels.label }} up`}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
                 >
@@ -101,7 +123,7 @@ export function ActiveThreadSortRow() {
                 <Button
                   variant="ghost-muted"
                   size="icon-sm"
-                  aria-label={`Move ${labels.label} down`}
+                  aria-label={gt`Move ${{ label: labels.label }} down`}
                   disabled={index === criteria.length - 1}
                   onClick={() => move(index, 1)}
                 >
@@ -110,7 +132,7 @@ export function ActiveThreadSortRow() {
                 <Button
                   variant="ghost-muted"
                   size="icon-sm"
-                  aria-label={`Remove ${labels.label}`}
+                  aria-label={gt`Remove ${{ label: labels.label }}`}
                   onClick={() => save(criteria.filter((_, at) => at !== index))}
                 >
                   <XIcon />
@@ -129,7 +151,7 @@ export function ActiveThreadSortRow() {
                 onClick={() => save([...criteria, { key, reverse: false }])}
               >
                 <PlusIcon />
-                {SORT_KEYS[key].label}
+                {m(SORT_KEYS[key].label)}
               </Button>
             ))}
           </div>
