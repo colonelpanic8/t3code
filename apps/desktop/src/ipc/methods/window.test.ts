@@ -23,6 +23,7 @@ vi.mock("electron", () => ({
 
 import * as DesktopEnvironment from "../../app/DesktopEnvironment.ts";
 import * as DesktopBackendConfiguration from "../../backend/DesktopBackendConfiguration.ts";
+import * as DesktopBackendMode from "../../app/DesktopBackendMode.ts";
 import * as DesktopBackendManager from "../../backend/DesktopBackendManager.ts";
 import * as DesktopBackendPool from "../../backend/DesktopBackendPool.ts";
 import * as DesktopAppSettings from "../../settings/DesktopAppSettings.ts";
@@ -37,6 +38,7 @@ import {
   getLocalEnvironmentBootstraps,
   installRelayTelemetryEnabled,
   pickFolder,
+  pickProjectFavicon,
   probeRemoteEditors,
   readMedia,
   syncHtmlFullscreen,
@@ -177,12 +179,16 @@ describe("pickFolder", () => {
           }),
           Layer.mock(ElectronWindow.ElectronWindow)({ focusedMainOrFirst: Effect.succeedNone }),
           DesktopBackendPool.layerTest(instances),
-          DesktopAppSettings.layerTest({
-            ...DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS,
-            localEnvironmentEnabled: true,
-            wslBackendEnabled: true,
-            wslOnly,
-          }),
+          DesktopBackendMode.layerTest().pipe(
+            Layer.provideMerge(
+              DesktopAppSettings.layerTest({
+                ...DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS,
+                localEnvironmentEnabled: true,
+                wslBackendEnabled: true,
+                wslOnly,
+              }),
+            ),
+          ),
           // Debian became the Windows default after wsl:default started on Ubuntu.
           DesktopWslEnvironment.layerTest({
             isAvailable: true,
@@ -422,6 +428,32 @@ describe("readMedia", () => {
       assert.isTrue(cancelled);
       // The stream pulls once to fill its queue before anyone reads.
       assert.isAtMost(pulls, 1);
+    }),
+  );
+});
+
+describe("pickProjectFavicon", () => {
+  it.effect("does not open a picker while this launch runs no local backend", () =>
+    Effect.gen(function* () {
+      const pickFiles = vi.fn(() => Effect.succeed(["/pictures/icon.png"]));
+      const result = yield* Effect.gen(function* () {
+        const backendMode = yield* DesktopBackendMode.DesktopBackendMode;
+        // The setting stays on; this launch attaches to an existing server.
+        yield* backendMode.decide(Effect.succeed(true));
+        return yield* pickProjectFavicon.handler("/project");
+      }).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            Layer.mock(ElectronDialog.ElectronDialog)({ pickFiles }),
+            Layer.mock(ElectronWindow.ElectronWindow)({
+              focusedMainOrFirst: Effect.succeedNone,
+            }),
+            DesktopBackendMode.layerTest().pipe(Layer.provideMerge(DesktopAppSettings.layerTest())),
+          ),
+        ),
+      );
+      assert.strictEqual(result, null);
+      assert.strictEqual(pickFiles.mock.calls.length, 0);
     }),
   );
 });
