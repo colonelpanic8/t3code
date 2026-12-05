@@ -80,7 +80,11 @@ export async function sendLinkedPromptToThread(
       createdAt: new Date().toISOString(),
     });
   } catch {
-    Dialog.alert("Could not send link prompt", "The prompt could not be queued. Try again.");
+    const m = await getMessages();
+    Dialog.alert(
+      m(msg("Could not send link prompt")),
+      m(msg("The prompt could not be queued. Try again.")),
+    );
   }
 }
 
