@@ -165,16 +165,19 @@ function NewTaskProjectRouteScreen({ route }: StaticScreenProps<NewTaskRoutePara
   const canAddProject =
     selectedEnvironment !== null &&
     canCreateProjectInEnvironment(selectedEnvironment.connectionState);
-  const projectEmptyState = deriveNewTaskProjectPickerEmptyState({
-    environment: selectedEnvironment,
-    networkOffline: workspace.state.networkStatus === "offline",
-    shellStatus: environmentShell.status,
-    shellError:
-      environmentShell.error === null
-        ? null
-        : EnvironmentShells.shellErrorText(environmentShell.error),
-    hasShellSnapshot: environmentShell.hasSnapshot,
-  });
+  const projectEmptyState = deriveNewTaskProjectPickerEmptyState(
+    {
+      environment: selectedEnvironment,
+      networkOffline: workspace.state.networkStatus === "offline",
+      shellStatus: environmentShell.status,
+      shellError:
+        environmentShell.error === null
+          ? null
+          : EnvironmentShells.shellErrorText(environmentShell.error, m),
+      hasShellSnapshot: environmentShell.hasSnapshot,
+    },
+    m,
+  );
   const emptyStateAction = deriveNewTaskProjectPickerAction({
     hasSelectedEnvironment: selectedEnvironment !== null,
     canAddProject: canAddProject && environmentShell.hasSnapshot,
