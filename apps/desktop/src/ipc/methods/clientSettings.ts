@@ -1,4 +1,5 @@
-import { ClientSettingsSchema } from "@t3tools/contracts/settings";
+import { KeybindingRule } from "@t3tools/contracts/keybindings";
+import { ClientSettingsPatch, ClientSettingsSchema } from "@t3tools/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -29,5 +30,24 @@ export const setClientSettings = DesktopIpc.makeIpcMethod({
     yield* clientSettings.set(settings);
     yield* snapShot.configure(settings);
     yield* applyLanguage(settings.language);
+  }),
+});
+export const getManagedClientSettings = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.GET_MANAGED_CLIENT_SETTINGS_CHANNEL,
+  payload: Schema.Void,
+  result: ClientSettingsPatch,
+  handler: Effect.fn("desktop.ipc.clientSettings.getManaged")(function* () {
+    const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
+    return yield* clientSettings.getManaged;
+  }),
+});
+
+export const getManagedKeybindings = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.GET_MANAGED_KEYBINDINGS_CHANNEL,
+  payload: Schema.Void,
+  result: Schema.Array(KeybindingRule),
+  handler: Effect.fn("desktop.ipc.clientSettings.getManagedKeybindings")(function* () {
+    const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
+    return yield* clientSettings.getManagedKeybindings;
   }),
 });
