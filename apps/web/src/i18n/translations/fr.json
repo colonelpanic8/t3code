@@ -21884,6 +21884,10 @@
   "867635f7b1a0258b": "Heure",
   "1a0bf0162853daed": "Jour",
   "0aa37dcd9bafb7d8": "Répartition de l’utilisation dans le temps",
+  "b8e822e8b45a7d19": [
+    ["environment"],
+    " : affichage de sa dernière utilisation signalée jusqu’à sa connexion."
+  ],
   "59e2cb8caa77614c": [
     "Compté une seule fois pour les environnements qui partagent un répertoire de transcriptions : ",
     ["sources"]

@@ -21636,6 +21636,10 @@
   "867635f7b1a0258b": "Timme",
   "1a0bf0162853daed": "Dag",
   "0aa37dcd9bafb7d8": "Användningsfördelning över tid",
+  "b8e822e8b45a7d19": [
+    ["environment"],
+    ": Visar senast rapporterad användning tills den ansluter."
+  ],
   "59e2cb8caa77614c": ["Räknas en gång för miljöer som delar en transkriptkatalog: ", ["sources"]],
   "5758f87ffa26c1a3": [
     [

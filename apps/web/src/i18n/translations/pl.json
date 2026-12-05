@@ -23387,6 +23387,10 @@
   "867635f7b1a0258b": "Godzina",
   "1a0bf0162853daed": "Dzień",
   "0aa37dcd9bafb7d8": "Podział użycia w czasie",
+  "b8e822e8b45a7d19": [
+    ["environment"],
+    ": wyświetlane jest ostatnio zgłoszone użycie do czasu połączenia."
+  ],
   "59e2cb8caa77614c": [
     "Liczone raz w środowiskach współdzielących katalog transkrypcji: ",
     ["sources"]
