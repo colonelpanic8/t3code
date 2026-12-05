@@ -558,7 +558,7 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.sidebarWorkingShelfEnabled !== DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled
       ? [gt`Working section`]
       : []),
-    ...(settings.sidebarActiveThreadSort.length > 0 ? ["Active thread order"] : []),
+    ...(settings.sidebarActiveThreadSort.length > 0 ? [gt`Active thread order`] : []),
     ...(settings.sidebarAutoSettleAfterDays !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays
       ? [gt`Auto-settle inactive threads`]
       : []),
