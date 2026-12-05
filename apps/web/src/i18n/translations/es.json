@@ -12073,6 +12073,10 @@
   "867635f7b1a0258b": "Hora",
   "1a0bf0162853daed": "Día",
   "0aa37dcd9bafb7d8": "Desglose de uso por tiempo",
+  "b8e822e8b45a7d19": [
+    ["environment"],
+    ": Se muestra su último uso informado hasta que se conecte."
+  ],
   "59e2cb8caa77614c": ["Contado una sola vez entre los entornos que comparten un directorio de transcripciones: ", ["sources"]],
   "5758f87ffa26c1a3": [["count", "plural", { "one": [["count"], " entorno"], "other": [["count"], " entornos"] }]],
   "6595ad358d877e28": "Filtrar entornos",

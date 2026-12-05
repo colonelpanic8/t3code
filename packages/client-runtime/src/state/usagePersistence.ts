@@ -68,9 +68,7 @@ export function persistUsageSummary(): QueryPersistence<UsageSummary> {
   const dedicated = persistQuery(UsageSummary, UsageQueryStore);
   const shared = persistQuery(UsageSummary);
   // Platforms without a dedicated usage store keep summaries with their other queries.
-  const stored = UsageQueryStore.pipe(
-    Effect.map((store) => (store === null ? shared : dedicated)),
-  );
+  const stored = UsageQueryStore.pipe(Effect.map((store) => (store === null ? shared : dedicated)));
   const requestInput = (key: string) =>
     Schema.decodeEffect(requestKey)(key).pipe(Effect.map(([, input]) => input));
   return {
