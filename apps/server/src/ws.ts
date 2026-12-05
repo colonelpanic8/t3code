@@ -2344,6 +2344,7 @@ export const layerServerConfigWsRpc = (options: {
           currentSettings,
           settingsClient,
         );
+        const managedSettingPaths = yield* serverSettings.managedSettingPaths;
         const discovery = yield* resolveOpenDiscoveryForConfig({
           editors: loadOptions.deferOpenDiscovery
             ? Effect.succeed([])
@@ -2417,6 +2418,7 @@ export const layerServerConfigWsRpc = (options: {
             ),
           },
           settings,
+          ...(managedSettingPaths.length > 0 ? { managedSettingPaths } : {}),
           ...(serverSettings.managedPolicy === undefined
             ? {}
             : { managedPolicy: serverSettings.managedPolicy }),
