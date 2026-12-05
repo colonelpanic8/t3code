@@ -555,9 +555,9 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "active-thread-order",
-    title: "Active thread order",
+    title: msg("Active thread order"),
     to: "/settings/general",
-    searchTerms: ["sort order inbox sidebar recent activity last message unread needs input"],
+    searchTerms: [msg("sort order inbox sidebar recent activity last message unread needs input")],
   },
   {
     id: "boring-sidebar",
