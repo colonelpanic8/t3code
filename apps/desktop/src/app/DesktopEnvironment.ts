@@ -7,6 +7,7 @@ import type {
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
@@ -52,6 +53,7 @@ export class DesktopEnvironment extends Context.Service<
     readonly desktopSettingsPath: string;
     readonly clientSettingsPath: string;
     readonly savedEnvironmentRegistryPath: string;
+    readonly managedConnectionsPath: Option.Option<string>;
     readonly serverSettingsPath: string;
     readonly logDir: string;
     readonly browserArtifactsDir: string;
@@ -146,8 +148,13 @@ function resolveDesktopRuntimeInfo(input: {
 
 const make = Effect.fn("desktop.environment.make")(function* (
   input: MakeDesktopEnvironmentInput,
-): Effect.fn.Return<DesktopEnvironment["Service"], Config.ConfigError, Path.Path> {
+): Effect.fn.Return<
+  DesktopEnvironment["Service"],
+  Config.ConfigError,
+  FileSystem.FileSystem | Path.Path
+> {
   const path = yield* Path.Path;
+  const fileSystem = yield* FileSystem.FileSystem;
   const config = yield* DesktopConfig.DesktopConfig;
   const homeDirectory = input.homeDirectory;
   const devServerUrl = config.devServerUrl;
@@ -186,6 +193,20 @@ const make = Effect.fn("desktop.environment.make")(function* (
     Option.getOrElse(config.xdgDataHome, () => path.join(homeDirectory, ".local", "share")),
     "applications",
   );
+  let managedConnectionsPath = config.managedConnectionsFile;
+  if (Option.isNone(managedConnectionsPath)) {
+    const defaultManagedConnectionsPath = path.join(
+      Option.getOrElse(config.xdgConfigHome, () => path.join(homeDirectory, ".config")),
+      "t3code",
+      "managed-connections.json",
+    );
+    const defaultManagedConnectionsExists = yield* fileSystem
+      .exists(defaultManagedConnectionsPath)
+      .pipe(Effect.orElseSucceed(() => false));
+    if (defaultManagedConnectionsExists) {
+      managedConnectionsPath = Option.some(defaultManagedConnectionsPath);
+    }
+  }
   const resourcesPath = input.resourcesPath;
 
   return DesktopEnvironment.of({
@@ -209,6 +230,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
     desktopSettingsPath: path.join(stateDir, "desktop-settings.json"),
     clientSettingsPath: path.join(stateDir, CLIENT_SETTINGS_FILE_NAME),
     savedEnvironmentRegistryPath: path.join(stateDir, "saved-environments.json"),
+    managedConnectionsPath,
     serverSettingsPath: path.join(stateDir, "settings.json"),
     logDir: path.join(stateDir, "logs"),
     browserArtifactsDir: path.join(stateDir, "browser-artifacts"),
