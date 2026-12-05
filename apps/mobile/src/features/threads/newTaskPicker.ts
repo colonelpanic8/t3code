@@ -6,7 +6,9 @@ import type {
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { buildProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { msg } from "gt-react-native";
 
+import { m, type MessageResolver } from "../../i18n/messages";
 import { scopedProjectKey } from "../../lib/scopedEntities";
 import type { WorkspaceState } from "../../state/workspaceModel";
 
@@ -27,16 +29,19 @@ export interface NewTaskProjectItem {
   readonly workspaceRoot: string;
 }
 
-export function deriveNewTaskProjectPickerEmptyState(input: {
-  readonly environment: {
-    readonly connectionState: EnvironmentConnectionPhase;
-    readonly connectionError: string | null;
-  } | null;
-  readonly networkOffline: boolean;
-  readonly shellStatus: EnvironmentShellStatus;
-  readonly shellError: string | null;
-  readonly hasShellSnapshot: boolean;
-}): {
+export function deriveNewTaskProjectPickerEmptyState(
+  input: {
+    readonly environment: {
+      readonly connectionState: EnvironmentConnectionPhase;
+      readonly connectionError: string | null;
+    } | null;
+    readonly networkOffline: boolean;
+    readonly shellStatus: EnvironmentShellStatus;
+    readonly shellError: string | null;
+    readonly hasShellSnapshot: boolean;
+  },
+  resolve: MessageResolver = m,
+): {
   readonly title: string;
   readonly detail: string;
   readonly loading: boolean;
@@ -53,22 +58,26 @@ export function deriveNewTaskProjectPickerEmptyState(input: {
     return {
       title:
         input.environment?.connectionState === "unsupported"
-          ? "Client not supported"
-          : "Environment unavailable",
+          ? resolve(msg("Client not supported"))
+          : resolve(msg("Environment unavailable")),
       detail:
         input.environment?.connectionError ??
         input.shellError ??
-        "The saved environment is offline. Check the URL or start the environment, then retry.",
+        resolve(
+          msg(
+            "The saved environment is offline. Check the URL or start the environment, then retry.",
+          ),
+        ),
       loading: false,
     };
   }
 
   if (input.shellError !== null && !input.hasShellSnapshot) {
     // The connection itself can stay healthy while the shell subscription
-    // fails. Without this branch the picker spins on "Loading projects" and
+    // fails. Without this branch the picker spins on resolve(msg("Loading projects")) and
     // never reports why no project ever arrives.
     return {
-      title: "Could not load projects",
+      title: resolve(msg("Could not load projects")),
       detail: input.shellError,
       loading: false,
     };
@@ -77,15 +86,17 @@ export function deriveNewTaskProjectPickerEmptyState(input: {
   if (!input.hasShellSnapshot) {
     return {
       title:
-        input.shellStatus === "synchronizing" ? "Loading projects" : "Connecting to environment",
-      detail: "Loading projects from the selected environment.",
+        input.shellStatus === "synchronizing"
+          ? resolve(msg("Loading projects"))
+          : resolve(msg("Connecting to environment")),
+      detail: resolve(msg("Loading projects from the selected environment.")),
       loading: true,
     };
   }
 
   return {
-    title: "No projects found",
-    detail: "The selected environment did not report any projects.",
+    title: resolve(msg("No projects found")),
+    detail: resolve(msg("The selected environment did not report any projects.")),
     loading: false,
   };
 }
@@ -109,23 +120,26 @@ export function deriveNewTaskProjectPickerAction(input: {
   return input.hasSelectedEnvironment ? "none" : "add-environment";
 }
 
-export function deriveNewTaskPickerEmptyState(catalogState: WorkspaceState): {
+export function deriveNewTaskPickerEmptyState(
+  catalogState: WorkspaceState,
+  resolve: MessageResolver = m,
+): {
   readonly title: string;
   readonly detail: string;
   readonly loading: boolean;
 } {
   if (catalogState.isLoadingConnections) {
     return {
-      title: "Loading environments",
-      detail: "Checking saved environments on this device.",
+      title: resolve(msg("Loading environments")),
+      detail: resolve(msg("Checking saved environments on this device.")),
       loading: true,
     };
   }
 
   if (!catalogState.hasConnections) {
     return {
-      title: "No environments connected",
-      detail: "Add an environment before creating a task.",
+      title: resolve(msg("No environments connected")),
+      detail: resolve(msg("Add an environment before creating a task.")),
       loading: false,
     };
   }
@@ -140,19 +154,23 @@ export function deriveNewTaskPickerEmptyState(catalogState: WorkspaceState): {
     return {
       title:
         catalogState.connectionState === "unsupported"
-          ? "Client not supported"
-          : "Environment unavailable",
+          ? resolve(msg("Client not supported"))
+          : resolve(msg("Environment unavailable")),
       detail:
         catalogState.connectionError ??
         catalogState.shellSnapshotError ??
-        "The saved environment is offline. Check the URL or start the environment, then retry.",
+        resolve(
+          msg(
+            "The saved environment is offline. Check the URL or start the environment, then retry.",
+          ),
+        ),
       loading: false,
     };
   }
 
   if (catalogState.shellSnapshotError !== null && !catalogState.hasLoadedShellSnapshot) {
     return {
-      title: "Could not load projects",
+      title: resolve(msg("Could not load projects")),
       detail: catalogState.shellSnapshotError,
       loading: false,
     };
@@ -166,16 +184,16 @@ export function deriveNewTaskPickerEmptyState(catalogState: WorkspaceState): {
   ) {
     return {
       title: catalogState.hasPendingShellSnapshot
-        ? "Loading projects"
-        : "Connecting to environment",
-      detail: "Loading projects from the saved environment.",
+        ? resolve(msg("Loading projects"))
+        : resolve(msg("Connecting to environment")),
+      detail: resolve(msg("Loading projects from the saved environment.")),
       loading: true,
     };
   }
 
   return {
-    title: "No projects found",
-    detail: "The connected environment did not report any projects.",
+    title: resolve(msg("No projects found")),
+    detail: resolve(msg("The connected environment did not report any projects.")),
     loading: false,
   };
 }
