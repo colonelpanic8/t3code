@@ -37,7 +37,7 @@ import { useOpenInPreferredEditor } from "../../editorPreferences";
 import { useRelativeTimeState } from "../../hooks/useRelativeTimeState";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
-import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
+import { namedClipboardTarget, useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { Button } from "../ui/button";
 import { ScrollArea } from "../ui/scroll-area";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -147,6 +147,35 @@ function StatsGrid({ children }: { children: ReactNode }) {
 
 function EmptyRows({ label }: { label: string }) {
   return <div className="px-4 py-4 text-xs text-muted-foreground sm:px-5">{label}</div>;
+}
+
+function StoragePathRow({ label, path }: { label: string; path: string }) {
+  const gt = useGT();
+  const { copyToClipboard, isCopied } = useCopyToClipboard({
+    target: namedClipboardTarget(path),
+    timeout: 1_200,
+  });
+  return (
+    <div className="relative grid min-w-0 gap-1 py-3 pr-12 pl-4 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-center sm:gap-3 sm:px-5">
+      <div className="text-2xs font-medium uppercase tracking-widest text-muted-foreground/70">
+        {label}
+      </div>
+      <code className="min-w-0 break-all text-xs text-foreground/90">{path}</code>
+      <SharedTooltipTrigger
+        render={
+          <button
+            type="button"
+            className="absolute right-4 mt-0.5 inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground sm:static sm:mt-0"
+            aria-label={gt`Copy ${{ label }} path`}
+            onClick={() => copyToClipboard(path)}
+          >
+            <CopyIcon className="size-3.5" />
+          </button>
+        }
+        label={isCopied ? gt`Copied` : gt`Copy path`}
+      />
+    </div>
+  );
 }
 
 function DiagnosticsTable({
@@ -763,6 +792,7 @@ function DiagnosticsSettingsBody() {
     m,
   );
   const canReadDiagnostics = diagnosticsAccess.canReadDiagnostics;
+  const storage = environment?.serverConfig?.storage;
   const signalServerProcess = useAtomCommand(serverEnvironment.signalProcess, {
     reportFailure: false,
   });
@@ -964,6 +994,68 @@ function DiagnosticsSettingsBody() {
   return (
     <SettingsPageContainer width="expanded" className="gap-10">
       <ResourceTelemetryDiagnostics environmentId={environmentId} />
+
+      <SettingsSection title={gt`Storage Locations`}>
+        {storage ? (
+          <>
+            <div className="border-b border-border/60 px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:px-5">
+              {storage.layout === "split"
+                ? gt`T3 Code is using separate configuration, data, state, cache, and runtime directories.`
+                : gt`T3 Code is using the legacy unified directory. No data has been moved or copied.`}
+            </div>
+            <div className="relative divide-y divide-border/60">
+              <StoragePathRow
+                label={gt({ context: "storage directory" })`Configuration`}
+                path={storage.configDirectoryPath}
+              />
+              <StoragePathRow
+                label={gt({ context: "storage directory" })`Data`}
+                path={storage.dataDirectoryPath}
+              />
+              <StoragePathRow
+                label={gt({ context: "storage directory" })`State`}
+                path={storage.stateDirectoryPath}
+              />
+              <StoragePathRow
+                label={gt({ context: "storage directory" })`Cache`}
+                path={storage.cacheDirectoryPath}
+              />
+              <StoragePathRow
+                label={gt({ context: "storage directory" })`Runtime`}
+                path={storage.runtimeDirectoryPath}
+              />
+              {storage.legacyBaseDirectoryPath ? (
+                <StoragePathRow
+                  label={gt({ context: "storage directory" })`Legacy root`}
+                  path={storage.legacyBaseDirectoryPath}
+                />
+              ) : null}
+              <StoragePathRow
+                label={gt({ context: "storage file" })`Database`}
+                path={storage.databaseFilePath}
+              />
+              <StoragePathRow
+                label={gt({ context: "storage file" })`Settings`}
+                path={storage.settingsFilePath}
+              />
+              <StoragePathRow
+                label={gt({ context: "storage file" })`Keybindings`}
+                path={storage.keybindingsFilePath}
+              />
+              <StoragePathRow
+                label={gt({ context: "storage directory" })`Worktrees`}
+                path={storage.worktreesDirectoryPath}
+              />
+              <StoragePathRow
+                label={gt({ context: "storage directory" })`Attachments`}
+                path={storage.attachmentsDirectoryPath}
+              />
+            </div>
+          </>
+        ) : (
+          <EmptyRows label={gt`Storage locations are unavailable from this server version.`} />
+        )}
+      </SettingsSection>
 
       <SettingsSection
         title={gt`Live Processes`}
