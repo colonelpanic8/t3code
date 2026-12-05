@@ -655,6 +655,10 @@ export const ClientSettingsSchema = Schema.Struct({
 });
 export type ClientSettings = typeof ClientSettingsSchema.Type;
 export type ClientSettingsPatch = Partial<ClientSettings>;
+/** Any subset of client settings, decoded without filling defaults (managed client settings files). */
+export const ClientSettingsPatch = Schema.Struct(
+  Struct.map(Struct.map(ClientSettingsSchema.fields, Schema.toType), Schema.optionalKey),
+);
 
 export const DEFAULT_CLIENT_SETTINGS: ClientSettings = Schema.decodeSync(ClientSettingsSchema)({});
 
@@ -2126,6 +2130,7 @@ export const ServerSettingsOperation = Schema.Literals([
   "write-secret-provider",
   "write-file",
   "prepare-directory",
+  "read-managed-file",
   "write-managed-setting",
   "use-disallowed-provider",
 ]);
@@ -2168,6 +2173,31 @@ export class ServerSettingsError extends Schema.TaggedError<ServerSettingsError>
         : ` and environment variable ${this.environmentVariable}`;
     return `Server settings ${this.operation} failed${provider}${variable} at ${this.settingsPath}.`;
   }
+}
+
+export class ManagedSettingWriteError extends Schema.TaggedError<ManagedSettingWriteError>()(
+  "ManagedSettingWriteError",
+  {
+    setting: Schema.String,
+  },
+) {
+  override get message(): string {
+    return `${this.setting} is managed by system configuration.`;
+  }
+}
+
+export const ManagedSettingPaths = Schema.Array(Schema.Array(Schema.String));
+export type ManagedSettingPaths = typeof ManagedSettingPaths.Type;
+
+export function isSettingPathManaged(
+  managedPaths: ManagedSettingPaths | undefined,
+  path: ReadonlyArray<string>,
+): boolean {
+  return (
+    managedPaths?.some((managed) =>
+      managed.slice(0, path.length).every((segment, index) => segment === path[index]),
+    ) ?? false
+  );
 }
 
 export type UnifiedSettings = Omit<ServerSettings, keyof ModelPreferences> & ClientSettings;
