@@ -15232,5 +15232,43 @@
   "88ce790ab2ad728f": "Uruchamia się przed każdym zaplanowanym uruchomieniem. Agent startuje tylko, gdy skrypt zakończy się kodem 0.",
   "b751a2090c6d9411": "Uruchamia się przed każdym zaplanowanym uruchomieniem. Agent startuje tylko, gdy skrypt zakończy się kodem 0.",
   "41c31c6ea26aba37": "Organizuj",
-  "cdba86ce40c29852": "Przekaż"
+  "cdba86ce40c29852": "Przekaż",
+  "c536501c7529372a": "Wybierz, gdzie uruchomić to, co udostępniono",
+  "801b4cddb8c18a40": "Wybierz, gdzie uruchomić udostępniony obraz",
+  "68f803ba99662b93": "Wybierz, gdzie uruchomić udostępniony plik",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Wybierz, gdzie uruchomić udostępnione obrazy (", ["count"], ")"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Wybierz, gdzie uruchomić udostępnione pliki (", ["count"], ")"]
+      }
+    ]
+  ],
+  "ae2c1e09f2e9ee3a": "Wybierz środowisko",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " projekt"],
+        "few": [["count"], " projekty"],
+        "many": [["count"], " projektów"],
+        "other": [["count"], " projektu"]
+      }
+    ]
+  ],
+  "2856eaec062492f4": "Nie udało się wczytać projektów",
+  "a20db2ec4e457672": "Wczytywanie projektów",
+  "2756cf9333ee6462": "Wczytywanie projektów z wybranego środowiska.",
+  "de173ba7c2adbf18": "Wybrane środowisko nie zgłosiło żadnych projektów."
 }

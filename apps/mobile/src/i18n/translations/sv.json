@@ -13982,5 +13982,41 @@
   "88ce790ab2ad728f": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0.",
   "b751a2090c6d9411": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0.",
   "41c31c6ea26aba37": "Organisera",
-  "cdba86ce40c29852": "Lämna över"
+  "cdba86ce40c29852": "Lämna över",
+  "c536501c7529372a": "Välj var det du delade ska köras",
+  "801b4cddb8c18a40": "Välj var bilden du delade ska köras",
+  "68f803ba99662b93": "Välj var filen du delade ska köras",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Välj var de ", ["count"], " bilderna du delade ska köras"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Välj var de ", ["count"], " filerna du delade ska köras"]
+      }
+    ]
+  ],
+  "ae2c1e09f2e9ee3a": "Välj miljö",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " projekt"],
+        "other": [["count"], " projekt"]
+      }
+    ]
+  ],
+  "2856eaec062492f4": "Det gick inte att läsa in projekt",
+  "a20db2ec4e457672": "Läser in projekt",
+  "2756cf9333ee6462": "Läser in projekt från den valda miljön.",
+  "de173ba7c2adbf18": "Den valda miljön rapporterade inga projekt."
 }
