@@ -22438,5 +22438,9 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Navigation entries: ", ["enabled"], " of ", ["total"], " on"]
+  "4ffc7bec32e0b867": ["Navigation entries: ", ["enabled"], " of ", ["total"], " on"],
+  "2603c7ecc76868c0": "View Changes",
+  "44d279519247b6cd": "A newer assembly build is published. Rebuild to update.",
+  "733f39e0e4c7242e": ["Assembly build ", ["version"], " is published. Rebuild to update."],
+  "0d9a938937bb0477": "A newer build is published. Rebuild to update."
 }

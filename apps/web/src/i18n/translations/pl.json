@@ -24367,5 +24367,13 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Elementy nawigacji: włączone ", ["enabled"], " z ", ["total"]]
+  "4ffc7bec32e0b867": ["Elementy nawigacji: włączone ", ["enabled"], " z ", ["total"]],
+  "2603c7ecc76868c0": "Zobacz zmiany",
+  "44d279519247b6cd": "Opublikowano nowszą kompilację zestawu. Przebuduj, aby zaktualizować.",
+  "733f39e0e4c7242e": [
+    "Opublikowano kompilację zestawu ",
+    ["version"],
+    ". Przebuduj, aby zaktualizować."
+  ],
+  "0d9a938937bb0477": "Opublikowano nowszą kompilację. Przebuduj, aby zaktualizować."
 }
