@@ -22583,5 +22583,7 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"]
+  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"],
+  "5fc83e63e028cfed": "Webbläsarförhandsvisning",
+  "60bd88de491547e1": "Det gick inte att öppna förhandsvisningsfönstret."
 }
