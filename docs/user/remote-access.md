@@ -60,6 +60,46 @@ On web and desktop with 2+ connected machines, enable **Settings → Environment
 
 T3 Code learns which machines stay online. A machine that is online less than 22 hours on most days, such as a laptop, counts as often offline after two days of use. While another machine is connected or connecting, mobile loads without waiting for it and does not report it as failing to connect. Load balancing picks it only when no other machine can take the thread, also while it is online. There is no setting.
 
+## Declarative desktop connections
+
+Managed desktop installations can provision a stable fleet without an interactive pairing step.
+Give each server a stable `T3CODE_ENVIRONMENT_ID` and set `T3CODE_MANAGED_ACCESS_TOKEN_FILE` to the
+path of a file holding the shared token. The server reads the file at startup and refuses to start
+if it is missing, unreadable, or empty. `T3CODE_MANAGED_ACCESS_TOKEN` still accepts the token
+inline, but set only one of the two. Then start the desktop app with
+`T3CODE_MANAGED_CONNECTIONS_FILE` pointing to a JSON file:
+
+```json
+{
+  "version": 1,
+  "connections": [
+    {
+      "environmentId": "fleet:build-host",
+      "label": "build-host",
+      "httpBaseUrl": "https://build-host.example.ts.net/",
+      "wsBaseUrl": "wss://build-host.example.ts.net/",
+      "token": { "$file": "/run/secrets/t3code-fleet-token" }
+    }
+  ]
+}
+```
+
+`token` is either `{ "$file": "/absolute/path" }` or the token itself. With `$file` the connections
+file holds no secret and can be generated and shared freely; the desktop reads the token file on
+every load, so a rotated token takes effect without editing the connections file. If any token
+file is missing, unreadable, empty, or uses a relative path, the desktop logs a warning and
+skips that connection while loading the others. It removes that connection’s stale credentials
+and retries the file on the next load. An inline token makes the connections file a secret:
+keep it mode `0600`.
+
+Each connection is on unless it sets `"enabled": false`. The file owns that state: the settings
+switch is locked for managed connections, and every load re-applies the declared value.
+
+The desktop catalog overlays these entries on its encrypted user-managed catalog and reconciles
+removed entries on the next load. Treat the token files and server token as secrets. Use this mode
+only over a trusted private network or authenticated HTTPS endpoint, and rotate the token on every
+server and client together.
+
 ## Desktop-managed SSH
 
 In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). T3 Code downloads its runtime to `~/.t3/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically.
