@@ -14150,5 +14150,41 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Remover da fila",
-  "a8edc9a3b31cf829": "Remover da fila?"
+  "a8edc9a3b31cf829": "Remover da fila?",
+  "c536501c7529372a": "Escolha onde executar o que você compartilhou",
+  "801b4cddb8c18a40": "Escolha onde executar a imagem que você compartilhou",
+  "68f803ba99662b93": "Escolha onde executar o arquivo que você compartilhou",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Escolha onde executar as ", ["count"], " imagens que você compartilhou"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Escolha onde executar os ", ["count"], " arquivos que você compartilhou"]
+      }
+    ]
+  ],
+  "ae2c1e09f2e9ee3a": "Escolher ambiente",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " projeto"],
+        "other": [["count"], " projetos"]
+      }
+    ]
+  ],
+  "2856eaec062492f4": "Não foi possível carregar os projetos",
+  "a20db2ec4e457672": "Carregando projetos",
+  "2756cf9333ee6462": "Carregando projetos do ambiente selecionado.",
+  "de173ba7c2adbf18": "O ambiente selecionado não informou nenhum projeto."
 }

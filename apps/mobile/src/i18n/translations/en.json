@@ -13939,5 +13939,41 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Remove from queue",
-  "a8edc9a3b31cf829": "Remove from queue?"
+  "a8edc9a3b31cf829": "Remove from queue?",
+  "c536501c7529372a": "Choose where to run what you shared",
+  "801b4cddb8c18a40": "Choose where to run the image you shared",
+  "68f803ba99662b93": "Choose where to run the file you shared",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Choose where to run the ", ["count"], " images you shared"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Choose where to run the ", ["count"], " files you shared"]
+      }
+    ]
+  ],
+  "ae2c1e09f2e9ee3a": "Choose environment",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " project"],
+        "other": [["count"], " projects"]
+      }
+    ]
+  ],
+  "2856eaec062492f4": "Could not load projects",
+  "a20db2ec4e457672": "Loading projects",
+  "2756cf9333ee6462": "Loading projects from the selected environment.",
+  "de173ba7c2adbf18": "The selected environment did not report any projects."
 }
