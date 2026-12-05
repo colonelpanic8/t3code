@@ -740,7 +740,8 @@ describe("DesktopUpdates", () => {
           );
           assert.equal(request?.headers["accept"], "application/vnd.github.sha");
           assert.equal(harness.checkCount(), 0);
-          assert.equal(harness.listenerCount(), 0);
+          // Only the power monitor's resume poller listens; no electron-updater events.
+          assert.equal(harness.listenerCount(), 1);
           assert.deepEqual(harness.feedUrls(), []);
         }),
       ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));

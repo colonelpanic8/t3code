@@ -128,7 +128,11 @@ export function getDesktopUpdateButtonTooltip(
     );
   }
   if (state.manualUpdate !== undefined && state.status === "available") {
-    return `Assembly build ${state.availableVersion ?? "update"} is published. Rebuild to update.`;
+    return state.availableVersion
+      ? resolve(
+          msg`Assembly build ${{ version: state.availableVersion }} is published. Rebuild to update.`,
+        )
+      : resolve(msg("A newer assembly build is published. Rebuild to update."));
   }
   if (
     (state.status === "available" || state.status === "error") &&
