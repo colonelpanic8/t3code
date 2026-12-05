@@ -75,9 +75,7 @@ export function promptLinkNotice(
       : resolve(msg("This prompt came from a link. Read it before you send.")),
     input.sendBlocked === "disabled"
       ? resolve(
-          msg(
-            "The link asked to send it, but sending from links is off in Settings > Thread behavior.",
-          ),
+          msg("The link asked to send it, but sending from links is off in Settings > General."),
         )
       : null,
     input.sendBlocked === "reopened"

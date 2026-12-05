@@ -13533,5 +13533,12 @@
   "1ab119761e56e578": "Define las apariencias clara y oscura",
   "24acaf6376f08666": ["Tema ", ["theme"]],
   "fc81bc22e1922b68": ["Apariencia ", ["mode"]],
-  "8d545d54c0a9e950": "Oculta los comandos, ediciones y búsquedas que ejecutan los agentes. Ocultar las correctas mantiene los fallos. Zen solo muestra las respuestas finales. Las aprobaciones, preguntas y errores siempre se muestran."
+  "8d545d54c0a9e950": "Oculta los comandos, ediciones y búsquedas que ejecutan los agentes. Ocultar las correctas mantiene los fallos. Zen solo muestra las respuestas finales. Las aprobaciones, preguntas y errores siempre se muestran.",
+  "101727ca6554ee74": "No se pudo poner el prompt en cola. Inténtalo de nuevo.",
+  "bf91caef99addf10": "Un enlace de hilo con send=1 envía su prompt de inmediato en lugar de dejarlo como borrador. Cualquier app de este dispositivo puede abrir un enlace así.",
+  "bd1b7dcaebc94718": "Enlaces",
+  "6720dfbe33d63bae": "No se pudo enviar el prompt del enlace",
+  "e27d961207f8bc59": "Enviar prompts desde enlaces",
+  "23cd28d5b8e852cb": "El enlace se volvió a abrir desde las apps recientes, así que no se envió otra vez.",
+  "b6f40503a22665f0": "El enlace pidió enviarlo, pero el envío desde enlaces está desactivado en Ajustes > General."
 }
