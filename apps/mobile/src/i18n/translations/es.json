@@ -1,6 +1,4 @@
 {
-  "20bcb51b72f81d18": "Cargar de todos modos",
-  "ff043b6f11a3c75e": "Este archivo es demasiado grande para la vista previa.",
   "1cddd78588e82fc5": "Chats",
   "b6bcd5a674924f68": "Pull requests",
   "fa6d4078ba835d1f": "Issues",
@@ -469,12 +467,13 @@
   "0510d67033913b3f": "No se pudo explorar este ZIP",
   "af8f2a96e9672196": [["error"], " Guarda el ZIP para abrirlo en otra app."],
   "7fcd2323ff2d0db8": "Puede estar incompleto o dañado. Guarda el ZIP para abrirlo en otra app.",
-  "c93f1b3dfbe58a92": "Demasiado grande para explorarlo aquí",
+  "ff043b6f11a3c75e": "Este archivo es demasiado grande para la vista previa.",
   "b401dc3c2f7e61bb": "No se pudo descargar este ZIP",
   "8c18fd07bd45995d": "Revisa la conexión con este entorno e inténtalo de nuevo.",
   "da7046455e7d4ecb": "Abriendo ZIP...",
   "ea130b171ebcb8cd": "Descarga cancelada",
   "bde787813659d239": "No se descargó el ZIP. Inténtalo de nuevo para listar sus archivos.",
+  "20bcb51b72f81d18": "Cargar de todos modos",
   "fecb660d5f347ef9": "Guardar ZIP",
   "1b3dad9b33723237": [
     [
@@ -501,6 +500,7 @@
     ]
   ],
   "dacf5e91681c0bf1": "Atrás",
+  "c93f1b3dfbe58a92": "Demasiado grande para explorarlo aquí",
   "e484739922d1e141": [
     "Las vistas previas llegan hasta ",
     ["size"],
@@ -3602,6 +3602,13 @@
   "26b95e1b582381ed": "Aprueba el acceso en tu navegador. Después abrirá una página que puede no cargar: copia la dirección de esa página y pégala aquí.",
   "08ace06c89b1257e": "Terminar de iniciar sesión",
   "702686f194689cec": "No volver a preguntar",
+  "59663bc2895bd020": "Hilo no encontrado",
+  "c7e754bdace59255": ["Puede estar eliminado o no estar en ", ["environment"], "."],
+  "9950fe1527269349": "Entorno no añadido",
+  "1ff116090cdf42cb": "Añádelo para abrir este hilo.",
+  "3751256d2cd6d469": "Copiar ruta completa",
+  "a8d56811af708de0": "Copiar ruta relativa",
+  "dc739255cb39d311": "Abrir en el visor de archivos",
   "9fe86c1eda93d28b": ["Imagen no disponible. ", ["detail"]],
   "b0869ddd3f0cf8c2": "Esta conexión no puede leer archivos del host. Vuelve a emparejar con un enlace nuevo para verlo.",
   "bd07c6957afd1119": "No se pudo cargar el trabajo del subagente.",
@@ -3887,6 +3894,7 @@
     "."
   ],
   "1879b8ed43369156": "Se alcanzó el límite de uso.",
+  "8657b4fbc05cc08e": "Verificar cuenta de Google",
   "6000c9d9d237a5f1": "Introduce una ruta del espacio de trabajo",
   "0cd7bc65f49511c7": "Plan guardado en el espacio de trabajo",
   "63dd1b5421a581ed": "No se pudo guardar el plan",
@@ -3983,6 +3991,7 @@
   "9740d4ee4eb5763d": "Cancelado",
   "efb476970bebe324": "Interrumpido",
   "9e54267112d61252": "Otros",
+  "47405be6479f2642": "Hilo",
   "4c363d865e9f082e": "Elige un proyecto",
   "5d3ec9d6b326fe06": "No se pudo iniciar el análisis",
   "38f9abb166d8185b": [["message"], " Ejecuta ", ["command"], " en una terminal de esa máquina."],
@@ -10563,12 +10572,8 @@
   ],
   "aa738d5fa6a52e05": "Esta conexión no puede cambiar los adjuntos.",
   "887ada5ce3e05577": "Quita los adjuntos del cuadro de mensaje antes de editar este mensaje.",
-  "47405be6479f2642": "Hilo",
   "3326a14ee3ac5341": "Añadir al chat",
-  "3751256d2cd6d469": "Copiar ruta completa",
-  "a8d56811af708de0": "Copiar ruta relativa",
   "e3c66e03f487e479": "Copiar URL",
-  "dc739255cb39d311": "Abrir en el visor de archivos",
   "bfea4e1c08096661": "Guardando vídeo…",
   "185e40f146327a75": "Guardando imagen…",
   "4a9289e77a1b2b26": "Abriendo la hoja para compartir…",
@@ -10907,6 +10912,7 @@
   "25ea9413fd563724": "No se pudo emparejar con el entorno.",
   "ba2b444c4aebc6ec": "Esta conexión no puede actualizar la rama del hilo.",
   "9ca21d8f7622f31a": "Los adjuntos no están listos",
+  "42e35a6d1296e101": "Demasiados adjuntos",
   "e8e508394f9ae7ab": "Espera a que terminen las subidas o reintenta las fallidas.",
   "7f900c33fec31cf9": [
     [
@@ -10933,7 +10939,6 @@
   "ee73f305272c8fa9": "No se pudo guardar el mensaje en cola",
   "023ea5007bca3f66": "Espera a que terminen los cambios del borrador antes de guardar.",
   "452f59906fb9d03b": "Añade un mensaje",
-  "42e35a6d1296e101": "Demasiados adjuntos",
   "84c79b5ed7054100": "Mensaje en cola no actualizado",
   "d73ffe0a484114e2": [
     "Un mensaje en cola no puede pasar a un chat lateral. Quita ",
@@ -12515,8 +12520,39 @@
     " no tiene ningún modelo disponible. Instala un proveedor o inicia sesión en uno allí para elegir uno."
   ],
   "3a3930717d8d73b4": "Tu borrador está guardado en este dispositivo. Conéctate a un entorno para elegir su primer modelo.",
-  "8110118e77641eb1": "Añade un entorno antes de crear una tarea.",
-  "bcac0eb9a240997a": "Cargando proyectos del entorno guardado.",
+  "c536501c7529372a": "Elige dónde ejecutar lo que compartiste",
+  "801b4cddb8c18a40": "Elige dónde ejecutar la imagen que compartiste",
+  "68f803ba99662b93": "Elige dónde ejecutar el archivo que compartiste",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Elige dónde ejecutar las ", ["count"], " imágenes que compartiste"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Elige dónde ejecutar los ", ["count"], " archivos que compartiste"]
+      }
+    ]
+  ],
+  "1543e498e4ea156e": "Iniciar una tarea",
+  "ae2c1e09f2e9ee3a": "Elegir entorno",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " proyecto"],
+        "other": [["count"], " proyectos"]
+      }
+    ]
+  ],
   "ead55509946ea5e7": "Elige un proyecto para lo que compartiste",
   "993aae06fd910ae5": "Elige un proyecto para la imagen que compartiste",
   "220234895929e582": "Elige un proyecto para el archivo que compartiste",
@@ -12540,7 +12576,6 @@
       }
     ]
   ],
-  "1543e498e4ea156e": "Iniciar una tarea",
   "c8167d85aa7c6334": "No se pudo cambiar de proyecto",
   "37f13f7bf80e0cb6": "No se pudo actualizar la reserva del contenido compartido.",
   "65981672e5826f72": "No se pudieron cargar los borradores guardados. Inténtalo de nuevo.",
@@ -12754,12 +12789,8 @@
   "62180f6d3648fd2f": "No hay mensajes esperando en esta cola.",
   "d506b798402041ab": "Enviar ahora",
   "93588122692ad0be": "Abriendo hilo…",
-  "9950fe1527269349": "Entorno no añadido",
-  "1ff116090cdf42cb": "Añádelo para abrir este hilo.",
   "8f8642c009bcb299": [["environment"], " está desactivado"],
-  "59663bc2895bd020": "Hilo no encontrado",
   "25d88defe97b83fd": "Actívalo para abrir este hilo.",
-  "c7e754bdace59255": ["Puede estar eliminado o no estar en ", ["environment"], "."],
   "3736b4f57bef5d72": "Activar",
   "867fcf71df86d4e0": ["Conectando con ", ["environment"]],
   "004a7c346792b455": ["No se puede acceder a ", ["environment"]],
@@ -12903,6 +12934,12 @@
   "3156e97be5954f86": "Worktree actual",
   "f7f2709e6c390635": "No se pudo cambiar de máquina",
   "432b9348e3be0d06": "El servidor no pudo preparar el triaje.",
+  "2856eaec062492f4": "No se pudieron cargar los proyectos",
+  "a20db2ec4e457672": "Cargando proyectos",
+  "2756cf9333ee6462": "Cargando proyectos del entorno seleccionado.",
+  "de173ba7c2adbf18": "El entorno seleccionado no informó ningún proyecto.",
+  "8110118e77641eb1": "Añade un entorno antes de crear una tarea.",
+  "bcac0eb9a240997a": "Cargando proyectos del entorno guardado.",
   "d709f5b9ca38b7d9": "Enviando…",
   "55122b5dbc32e6d1": "Falló la detección de proveedores.",
   "346e42415ac6d374": "No se muestra la salida anterior",
@@ -12981,7 +13018,6 @@
   "dcdf040dcbb09692": "Reintentar la preparación del espacio de trabajo",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
   "7d74a624fd65f8a2": "Mantén pulsado para copiar.",
-  "8657b4fbc05cc08e": "Verificar cuenta de Google",
   "5bc8a1e94c73fec7": [["preview"], ", falló la llamada a la herramienta"],
   "8c619cae0c6c6a08": [["preview"], ", sesión iniciada"],
   "366f45c9a43941f7": "Abre el hilo de este agente. Mantén pulsado para copiar.",
