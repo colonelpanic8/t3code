@@ -5,6 +5,7 @@ import {
   useNavigation,
   type StaticScreenProps,
 } from "@react-navigation/native";
+import { part, plural, useGT, useMessages } from "gt-react-native";
 import { availableScratchWorkspaceRoot } from "@t3tools/client-runtime/operations/projects";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { useEffect, useMemo, useRef } from "react";
@@ -37,6 +38,8 @@ type NewTaskEnvironmentRouteParams = {
 export function NewTaskEnvironmentRouteScreen({
   route,
 }: StaticScreenProps<NewTaskEnvironmentRouteParams | undefined>) {
+  const gt = useGT();
+  const m = useMessages();
   const projects = useProjects();
   const threads = useThreadShells();
   const serverConfigs = useServerConfigs();
@@ -78,7 +81,7 @@ export function NewTaskEnvironmentRouteScreen({
       }),
     [projects, serverConfigs, threads, workspace.environments],
   );
-  const emptyState = deriveNewTaskPickerEmptyState(workspace.state);
+  const emptyState = deriveNewTaskPickerEmptyState(workspace.state, m);
   const emptyStateAction = deriveNewTaskProjectPickerAction({
     // This is the environment picker: saved connections are choices, not a selection.
     hasSelectedEnvironment: false,
@@ -95,12 +98,26 @@ export function NewTaskEnvironmentRouteScreen({
     : null;
   const incomingShareSubtitle = incomingShare
     ? incomingShare.attachments.length === 0
-      ? "Choose where to run what you shared"
+      ? gt`Choose where to run what you shared`
       : incomingShare.attachments.length === 1
-        ? `Choose where to run the ${incomingShare.attachments[0]?.type === "image" ? "image" : "file"} you shared`
-        : `Choose where to run the ${incomingShare.attachments.length} ${incomingShare.attachments.every((attachment) => attachment.type === "image") ? "images" : "files"} you shared`
+        ? incomingShare.attachments[0]?.type === "image"
+          ? gt`Choose where to run the image you shared`
+          : gt`Choose where to run the file you shared`
+        : incomingShare.attachments.every((attachment) => attachment.type === "image")
+          ? gt`${plural(
+              { count: incomingShare.attachments.length },
+              {
+                other: part`Choose where to run the ${{ count: incomingShare.attachments.length }} images you shared`,
+              },
+            )}`
+          : gt`${plural(
+              { count: incomingShare.attachments.length },
+              {
+                other: part`Choose where to run the ${{ count: incomingShare.attachments.length }} files you shared`,
+              },
+            )}`
     : null;
-  const screenTitle = incomingShare ? "Start a task" : "Choose environment";
+  const screenTitle = incomingShare ? gt`Start a task` : gt`Choose environment`;
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- resumes a reserved share once its project syncs and this screen is focused
   useEffect(() => {
@@ -157,7 +174,7 @@ export function NewTaskEnvironmentRouteScreen({
           workspace.state.hasReadyEnvironment
             ? [
                 {
-                  accessibilityLabel: "Add project",
+                  accessibilityLabel: gt`Add project`,
                   icon: "plus",
                   onPress: addProject,
                 },
@@ -200,7 +217,9 @@ export function NewTaskEnvironmentRouteScreen({
               </Text>
               {emptyStateAction === "none" ? null : Platform.OS === "android" ? (
                 <Button
-                  label={emptyStateAction === "add-project" ? "Add new project" : "Add environment"}
+                  label={
+                    emptyStateAction === "add-project" ? gt`Add new project` : gt`Add environment`
+                  }
                   tone="primary"
                   onPress={() =>
                     emptyStateAction === "add-project"
@@ -218,7 +237,7 @@ export function NewTaskEnvironmentRouteScreen({
                   }
                 >
                   <Text className="text-sm font-t3-bold text-primary-foreground">
-                    {emptyStateAction === "add-project" ? "Add new project" : "Add environment"}
+                    {emptyStateAction === "add-project" ? gt`Add new project` : gt`Add environment`}
                   </Text>
                 </Pressable>
               )}
@@ -233,9 +252,13 @@ export function NewTaskEnvironmentRouteScreen({
               }
             >
               {environmentItems.map((item, index) => {
-                const projectCountLabel = `${item.projectCount} ${
-                  item.projectCount === 1 ? "project" : "projects"
-                }`;
+                const projectCountLabel = gt`${plural(
+                  { count: item.projectCount },
+                  {
+                    one: part`${{ count: item.projectCount }} project`,
+                    other: part`${{ count: item.projectCount }} projects`,
+                  },
+                )}`;
                 if (Platform.OS === "android") {
                   return (
                     <NavigationRow
