@@ -13269,8 +13269,6 @@
   "1517292c613e1db1": "Últimos 90 días",
   "59023a48d12ec0f1": "Todo",
   "3ab4f889a53e08cf": "Todo el tiempo",
-  "987fe73f83ddde4a": [["error"], " Se muestran los totales guardados."],
-  "8307e928c5f662f2": "Desconectado · se muestra el uso guardado",
   "9fbfd08266c021d7": "Esperando la conexión…",
   "ee01a488c3181a26": "Cargando el uso…",
   "76e9afff0ee7238b": "Actualizando el uso…",
@@ -13560,5 +13558,8 @@
   "6720dfbe33d63bae": "No se pudo enviar el prompt del enlace",
   "e27d961207f8bc59": "Enviar prompts desde enlaces",
   "23cd28d5b8e852cb": "El enlace se volvió a abrir desde las apps recientes, así que no se envió otra vez.",
-  "b6f40503a22665f0": "El enlace pidió enviarlo, pero el envío desde enlaces está desactivado en Ajustes > General."
+  "b6f40503a22665f0": "El enlace pidió enviarlo, pero el envío desde enlaces está desactivado en Ajustes > General.",
+  "d3e7e6004d77e15d": [["error"], " Se muestra el último uso informado."],
+  "02ed6086e8125829": "Conectando · se muestra el último uso informado",
+  "b131a0d3596c2755": "Reconectando · se muestra el último uso informado"
 }
