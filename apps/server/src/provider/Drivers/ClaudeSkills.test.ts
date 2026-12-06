@@ -400,7 +400,7 @@ it.layer(NodeServices.layer)("discoverClaudeSkills", (it) => {
 
       assert.deepEqual(
         (yield* discoverClaudeSkills(config, workspace)).map((skill) => skill.name),
-        ["personal", "project", "local:lint"],
+        ["local:lint", "personal", "project"],
       );
       assert.deepEqual(
         (yield* discoverClaudeSkills(config, workspace, {}, profileSkills)).map(
