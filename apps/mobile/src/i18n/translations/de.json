@@ -13304,8 +13304,6 @@
   "1517292c613e1db1": "Letzte 90 Tage",
   "59023a48d12ec0f1": "Alle",
   "3ab4f889a53e08cf": "Gesamter Zeitraum",
-  "987fe73f83ddde4a": [["error"], " Gespeicherte Summen werden angezeigt."],
-  "8307e928c5f662f2": "Getrennt · gespeicherte Nutzung wird angezeigt",
   "9fbfd08266c021d7": "Warte auf Verbindung…",
   "ee01a488c3181a26": "Nutzung wird geladen…",
   "76e9afff0ee7238b": "Nutzung wird aktualisiert…",
@@ -13598,5 +13596,8 @@
   "6720dfbe33d63bae": "Link-Prompt konnte nicht gesendet werden",
   "e27d961207f8bc59": "Prompts aus Links senden",
   "23cd28d5b8e852cb": "Der Link wurde aus den letzten Apps erneut geöffnet und deshalb nicht noch einmal gesendet.",
-  "b6f40503a22665f0": "Der Link wollte ihn senden, aber das Senden aus Links ist unter Einstellungen > Allgemein deaktiviert."
+  "b6f40503a22665f0": "Der Link wollte ihn senden, aber das Senden aus Links ist unter Einstellungen > Allgemein deaktiviert.",
+  "d3e7e6004d77e15d": [["error"], " Zuletzt gemeldete Nutzung wird angezeigt."],
+  "02ed6086e8125829": "Verbindet · zuletzt gemeldete Nutzung wird angezeigt",
+  "b131a0d3596c2755": "Verbindet erneut · zuletzt gemeldete Nutzung wird angezeigt"
 }
