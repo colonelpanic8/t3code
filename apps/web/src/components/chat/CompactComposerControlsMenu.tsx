@@ -68,7 +68,7 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
           <>
             {props.showPermissions ? <MenuDivider /> : null}
             <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
-              {gt("Profile", { $context: "agent profile menu section" })}
+              {gt({ context: "agent profile menu section" })`Profile`}
             </div>
             <MenuRadioGroup
               value={agentProfile.agentProfile ?? ""}
@@ -77,7 +77,7 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
               }
             >
               <MenuRadioItem value="" disabled={agentProfile.onAgentProfileChange === undefined}>
-                {gt("Default", { $context: "agent profile option" })}
+                {gt({ context: "agent profile option" })`Default`}
               </MenuRadioItem>
               {(agentProfile.onAgentProfileChange === undefined
                 ? [agentProfile.agentProfile!]
