@@ -14624,5 +14624,12 @@
   "1ab119761e56e578": "Ustawia zarówno jasny, jak i ciemny wygląd",
   "24acaf6376f08666": ["Motyw ", ["theme"]],
   "fc81bc22e1922b68": ["Wygląd ", ["mode"]],
-  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne."
+  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne.",
+  "101727ca6554ee74": "Nie udało się dodać promptu do kolejki. Spróbuj ponownie.",
+  "bf91caef99addf10": "Link do wątku z send=1 od razu wysyła swój prompt, zamiast zostawiać go jako szkic. Każda aplikacja na tym urządzeniu może otworzyć taki link.",
+  "bd1b7dcaebc94718": "Linki",
+  "6720dfbe33d63bae": "Nie udało się wysłać promptu z linku",
+  "e27d961207f8bc59": "Wysyłaj prompty z linków",
+  "23cd28d5b8e852cb": "Link został ponownie otwarty z ostatnich aplikacji, więc nie wysłano go ponownie.",
+  "b6f40503a22665f0": "Link prosił o wysłanie, ale wysyłanie z linków jest wyłączone w Ustawienia > Ogólne."
 }
