@@ -22841,5 +22841,13 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"]
+  "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"],
+  "699a3317c5eb67ea": "Profil",
+  "67db253ed852541e": "Par défaut",
+  "00a20bbb481acee4": [
+    "Profil d’agent : ",
+    ["label"],
+    ". Un profil d’agent remplace vos instructions, skills et configuration de fournisseur au niveau utilisateur par celles du profil. Le contexte du projet s’applique toujours."
+  ],
+  "f709b39c4a9f08ad": "Profil d’agent"
 }

@@ -22798,5 +22798,13 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"]
+  "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"],
+  "699a3317c5eb67ea": "Profil",
+  "67db253ed852541e": "Standard",
+  "00a20bbb481acee4": [
+    "Agentenprofil: ",
+    ["label"],
+    ". Ein Agentenprofil ersetzt deine Anweisungen, Skills und Anbieterkonfiguration auf Benutzerebene durch die eigenen des Profils. Projektkontext gilt weiterhin."
+  ],
+  "f709b39c4a9f08ad": "Agentenprofil"
 }
