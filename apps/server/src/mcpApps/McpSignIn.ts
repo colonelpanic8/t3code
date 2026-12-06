@@ -6,6 +6,7 @@ import {
   type McpGatewaySignInStartResult,
   type McpServerConfig,
   type McpServerTransport,
+  type ManagedSettingWriteError,
   type McpServerName,
   type ServerSettings as ServerSettingsValue,
   mcpServerTransportSummary,
@@ -89,7 +90,10 @@ export class McpSignIn extends Context.Service<
       readonly threadId: ThreadId | undefined;
       readonly name: McpServerName;
       readonly config: McpServerConfig | null;
-    }) => Effect.Effect<ServerSettingsValue, ServerSettingsError | ProviderMcpSignInError>;
+    }) => Effect.Effect<
+      ServerSettingsValue,
+      ServerSettingsError | ManagedSettingWriteError | ProviderMcpSignInError
+    >;
   }
 >()("t3/mcpApps/McpSignIn") {}
 
