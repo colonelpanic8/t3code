@@ -13614,5 +13614,12 @@
   "1ab119761e56e578": "Définit les apparences claire et sombre",
   "24acaf6376f08666": ["Thème ", ["theme"]],
   "fc81bc22e1922b68": ["Apparence ", ["mode"]],
-  "8d545d54c0a9e950": "Masque les commandes, modifications et recherches lancées par les agents. Masquer les réussis garde les échecs. Zen n’affiche que les réponses finales. Les approbations, questions et erreurs s’affichent toujours."
+  "8d545d54c0a9e950": "Masque les commandes, modifications et recherches lancées par les agents. Masquer les réussis garde les échecs. Zen n’affiche que les réponses finales. Les approbations, questions et erreurs s’affichent toujours.",
+  "101727ca6554ee74": "Le prompt n’a pas pu être mis en file d’attente. Réessayez.",
+  "bf91caef99addf10": "Un lien de fil avec send=1 envoie son prompt immédiatement au lieu de le laisser en brouillon. N’importe quelle app de cet appareil peut ouvrir un tel lien.",
+  "bd1b7dcaebc94718": "Liens",
+  "6720dfbe33d63bae": "Impossible d’envoyer le prompt du lien",
+  "e27d961207f8bc59": "Envoyer les prompts depuis les liens",
+  "23cd28d5b8e852cb": "Le lien a été rouvert depuis les apps récentes, il n’a donc pas été renvoyé.",
+  "b6f40503a22665f0": "Le lien demandait de l’envoyer, mais l’envoi depuis les liens est désactivé dans Réglages > Général."
 }

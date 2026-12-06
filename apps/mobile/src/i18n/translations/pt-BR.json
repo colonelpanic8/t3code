@@ -13557,5 +13557,12 @@
   "1ab119761e56e578": "Define as aparências clara e escura",
   "24acaf6376f08666": ["Tema ", ["theme"]],
   "fc81bc22e1922b68": ["Aparência ", ["mode"]],
-  "8d545d54c0a9e950": "Oculta os comandos, edições e pesquisas que os agentes executam. \"Ocultar bem-sucedidas\" mantém as falhas. Zen mostra só as respostas finais. Aprovações, perguntas e erros sempre aparecem."
+  "8d545d54c0a9e950": "Oculta os comandos, edições e pesquisas que os agentes executam. \"Ocultar bem-sucedidas\" mantém as falhas. Zen mostra só as respostas finais. Aprovações, perguntas e erros sempre aparecem.",
+  "101727ca6554ee74": "Não foi possível enfileirar o prompt. Tente novamente.",
+  "bf91caef99addf10": "Um link de conversa com send=1 envia o prompt imediatamente em vez de deixá-lo como rascunho. Qualquer app neste dispositivo pode abrir um link assim.",
+  "bd1b7dcaebc94718": "Links",
+  "6720dfbe33d63bae": "Não foi possível enviar o prompt do link",
+  "e27d961207f8bc59": "Enviar prompts a partir de links",
+  "23cd28d5b8e852cb": "O link foi reaberto pelos apps recentes, então não foi enviado de novo.",
+  "b6f40503a22665f0": "O link pediu para enviar, mas o envio a partir de links está desativado em Ajustes > Geral."
 }
