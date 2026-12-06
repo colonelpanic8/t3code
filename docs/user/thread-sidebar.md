@@ -80,6 +80,7 @@ The server automatically links open PRs matching an unsettled thread's branch. O
 
 - **Command palette** (`Cmd/Ctrl+K`): Searches threads across connected environments by title, branch, PR, project, and message contents (use `"exact phrase"` for exact matches). On mobile, use the thread list search (or `Cmd+K` on iPad with a keyboard).
 - **Copy reference**: Copies the linked PR URL if one exists, otherwise a thread link that pastes into any composer as a thread chip. Use **Copy → Thread** (or **Copy thread** on mobile) to force a thread link, or **Thread ID** for scripts and the `t3` CLI.
+- **Copy as Markdown**: **Copy → Thread as Markdown** (also in the command palette on web and desktop) copies the conversation as readable text for a ticket or PR: your messages and the agent's replies with their times, without tool work or reasoning.
 
 ## Usage limits, subagents, and thread details
 
