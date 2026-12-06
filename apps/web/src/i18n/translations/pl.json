@@ -20848,6 +20848,14 @@
   "be82bbfef472ab44": "Nie znaleziono ustawień",
   "6dc60d2bf74253b3": "Pokaż wszystkie elementy nawigacji",
   "4ffc7bec32e0b867": ["Elementy nawigacji: włączone ", ["enabled"], " z ", ["total"]],
+  "699a3317c5eb67ea": "Profil",
+  "67db253ed852541e": "Domyślny",
+  "00a20bbb481acee4": [
+    "Profil agenta: ",
+    ["label"],
+    ". Profil agenta zastępuje Twoje instrukcje, umiejętności i konfigurację dostawcy na poziomie użytkownika własnymi ustawieniami profilu. Kontekst projektu nadal obowiązuje."
+  ],
+  "f709b39c4a9f08ad": "Profil agenta",
   "e164e8883d084536": "Wybierz linki widoczne na pasku bocznym. Ustawienia są zawsze widoczne. Zapisano na tym urządzeniu.",
   "7d79f3ae32610465": [
     {
