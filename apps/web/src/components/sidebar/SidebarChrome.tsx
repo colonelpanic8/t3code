@@ -44,6 +44,9 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { shortCommit } from "@t3tools/client-runtime/assembly-build";
+import { APP_VERSION } from "../../branding";
+import { ASSEMBLY_BUILD } from "../settings/AboutAssemblyBuildSection";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -80,6 +83,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
       <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
         <div className="flex shrink-0 items-center gap-1">
           <SidebarBrand onBackdrop={backdropVariant !== null} />
+          <SidebarBuildCommit onBackdrop={backdropVariant !== null} />
           {isElectron ? (
             <div className="hidden items-center md:flex">
               <HistoryNavigationButton direction="back" onBackdrop={backdropVariant !== null} />
@@ -120,6 +124,11 @@ export function SidebarBrandWidthProbe({
     >
       <div className="ml-[var(--workspace-titlebar-content-left)] flex gap-1">
         <SidebarBrandMark onBackdrop={false} />
+        {ASSEMBLY_COMMIT ? (
+          <span className="px-1">
+            <SidebarBuildCommitLabel commit={ASSEMBLY_COMMIT} />
+          </span>
+        ) : null}
         {isElectron ? <div className="w-[calc(2*var(--workspace-titlebar-control-size))]" /> : null}
       </div>
     </div>
@@ -183,6 +192,37 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
     >
       <SidebarBrandMark onBackdrop={onBackdrop} />
     </Link>
+  );
+}
+
+const ASSEMBLY_COMMIT = ASSEMBLY_BUILD?.commit ?? null;
+
+function SidebarBuildCommitLabel({ commit }: { commit: string }) {
+  return <code className="font-mono text-xs">{shortCommit(commit).slice(0, 7)}</code>;
+}
+
+function SidebarBuildCommit({ onBackdrop }: { onBackdrop: boolean }) {
+  const gt = useGT();
+  if (!ASSEMBLY_COMMIT) return null;
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Link
+          aria-label={gt`About this build`}
+          className={cn(
+            "relative z-10 hidden h-7 shrink-0 items-center rounded-md px-1 outline-hidden ring-ring [-webkit-app-region:no-drag] hover:underline focus-visible:ring-2 focus-visible:ring-inset md:flex",
+            onBackdrop
+              ? "text-white/70 hover:text-white"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+          to="/settings/about"
+        />
+      }
+      label={APP_VERSION}
+      side="bottom"
+    >
+      <SidebarBuildCommitLabel commit={ASSEMBLY_COMMIT} />
+    </SharedTooltipTrigger>
   );
 }
 
