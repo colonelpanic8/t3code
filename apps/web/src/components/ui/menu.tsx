@@ -36,6 +36,7 @@ function MenuPopup({
   collisionAvoidance,
   anchor,
   keepMounted = false,
+  container,
   width = "default",
   ...props
 }: MenuPrimitive.Popup.Props & {
@@ -46,10 +47,11 @@ function MenuPopup({
   collisionAvoidance?: MenuPrimitive.Positioner.Props["collisionAvoidance"];
   anchor?: MenuPrimitive.Positioner.Props["anchor"];
   keepMounted?: boolean;
+  container?: MenuPrimitive.Portal.Props["container"];
   width?: "default" | "content";
 }) {
   return (
-    <MenuPrimitive.Portal keepMounted={keepMounted}>
+    <MenuPrimitive.Portal keepMounted={keepMounted} {...(container ? { container } : {})}>
       {/* A kept-mounted portal stays mounted while closed, so it cannot tell when it is open. */}
       {keepMounted ? null : <OpenPopupRegistration />}
       <MenuPrimitive.Positioner
