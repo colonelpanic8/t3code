@@ -14323,8 +14323,6 @@
   "1517292c613e1db1": "Ostatnie 90 dni",
   "59023a48d12ec0f1": "Całość",
   "3ab4f889a53e08cf": "Cały okres",
-  "987fe73f83ddde4a": [["error"], " Wyświetlam zapisane sumy."],
-  "8307e928c5f662f2": "Rozłączono · wyświetlanie zapisanego użycia",
   "9fbfd08266c021d7": "Oczekiwanie na połączenie…",
   "ee01a488c3181a26": "Ładowanie użycia…",
   "76e9afff0ee7238b": "Aktualizowanie użycia…",
@@ -14619,5 +14617,8 @@
   "6720dfbe33d63bae": "Nie udało się wysłać promptu z linku",
   "e27d961207f8bc59": "Wysyłaj prompty z linków",
   "23cd28d5b8e852cb": "Link został ponownie otwarty z ostatnich aplikacji, więc nie wysłano go ponownie.",
-  "b6f40503a22665f0": "Link prosił o wysłanie, ale wysyłanie z linków jest wyłączone w Ustawienia > Ogólne."
+  "b6f40503a22665f0": "Link prosił o wysłanie, ale wysyłanie z linków jest wyłączone w Ustawienia > Ogólne.",
+  "d3e7e6004d77e15d": [["error"], " Wyświetlane jest ostatnio zgłoszone użycie."],
+  "02ed6086e8125829": "Łączenie · wyświetlane jest ostatnio zgłoszone użycie",
+  "b131a0d3596c2755": "Ponowne łączenie · wyświetlane jest ostatnio zgłoszone użycie"
 }
