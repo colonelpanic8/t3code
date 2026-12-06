@@ -22842,5 +22842,13 @@
     ["label"],
     ". Ein Agentenprofil ersetzt deine Anweisungen, Skills und Anbieterkonfiguration auf Benutzerebene durch die eigenen des Profils. Projektkontext gilt weiterhin."
   ],
-  "f709b39c4a9f08ad": "Agentenprofil"
+  "f709b39c4a9f08ad": "Agentenprofil",
+  "2603c7ecc76868c0": "Änderungen ansehen",
+  "44d279519247b6cd": "Ein neuerer Assembly-Build ist veröffentlicht. Zum Aktualisieren neu bauen.",
+  "733f39e0e4c7242e": [
+    "Assembly-Build ",
+    ["version"],
+    " ist veröffentlicht. Zum Aktualisieren neu bauen."
+  ],
+  "0d9a938937bb0477": "Ein neuerer Build ist veröffentlicht. Zum Aktualisieren neu bauen."
 }
