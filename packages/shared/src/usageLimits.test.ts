@@ -317,6 +317,41 @@ describe("pools", () => {
     expect(collectLimitAccounts(input)).toHaveLength(1);
   });
 
+  it("merges Antigravity instances across linked environments that share a Google email", () => {
+    const antigravity = ProviderDriverKind.make("antigravity");
+    const older = provider({
+      driver: antigravity,
+      instanceId: ProviderInstanceId.make("antigravity"),
+      auth: { status: "unknown", email: "alice@example.com" },
+      usageLimits: {
+        checkedAt,
+        windows: [{ ...window, id: "gemini-5h", usedPercent: 20 }],
+      },
+    });
+    const fresher = provider({
+      driver: antigravity,
+      instanceId: ProviderInstanceId.make("antigravity"),
+      auth: { status: "authenticated", email: "ALICE@example.com" },
+      usageLimits: {
+        checkedAt: "2026-09-03T11:30:00.000Z",
+        windows: [{ ...window, id: "gemini-5h", usedPercent: 21 }],
+      },
+    });
+    const accounts = collectLimitAccounts(
+      new Map([
+        [EnvironmentId.make("env-a"), { ...laptop, serverConfig: { providers: [older] } }],
+        [
+          EnvironmentId.make("env-b"),
+          { entry: { target: { label: "Remote" } }, serverConfig: { providers: [fresher] } },
+        ],
+      ]),
+    );
+    expect(accounts).toHaveLength(1);
+    expect(accounts[0]?.email).toBe("alice@example.com");
+    expect(accounts[0]?.environments.map((entry) => entry.label)).toEqual(["Laptop", "Remote"]);
+    expect(accounts[0]?.limits.windows[0]?.usedPercent).toBe(21);
+  });
+
   it("takes windows from a fresher hub read but credits and redeem from the native instance", () => {
     const native = provider({
       driver: claude,
