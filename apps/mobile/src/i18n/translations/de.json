@@ -13605,5 +13605,13 @@
   "b6f40503a22665f0": "Der Link wollte ihn senden, aber das Senden aus Links ist unter Einstellungen > Allgemein deaktiviert.",
   "d3e7e6004d77e15d": [["error"], " Zuletzt gemeldete Nutzung wird angezeigt."],
   "02ed6086e8125829": "Verbindet · zuletzt gemeldete Nutzung wird angezeigt",
-  "b131a0d3596c2755": "Verbindet erneut · zuletzt gemeldete Nutzung wird angezeigt"
+  "b131a0d3596c2755": "Verbindet erneut · zuletzt gemeldete Nutzung wird angezeigt",
+  "c2dfef76d41696fa": "Auf oberste Ebene verschieben",
+  "74e2fcbb3d04bac2": "In einen normalen Thread umwandeln",
+  "4c844fe59e5dfa65": "Verschieben noch nicht möglich",
+  "78fea44597536f44": "Warte, bis er fertig ist, oder stoppe ihn zuerst.",
+  "d7276dd6dec78227": "Auf oberste Ebene verschieben?",
+  "a4487c61b3c7f372": "Er wird zu einem normalen Thread in deiner Liste und meldet keine Ergebnisse mehr an den Thread, der ihn gestartet hat.",
+  "41400da8e25200a4": "Verschieben",
+  "f043b62d904321fd": "Thread konnte nicht verschoben werden"
 }

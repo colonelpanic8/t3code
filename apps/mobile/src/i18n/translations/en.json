@@ -13351,5 +13351,13 @@
   "6720dfbe33d63bae": "Could not send link prompt",
   "e27d961207f8bc59": "Send prompts from links",
   "23cd28d5b8e852cb": "The link was reopened from recent apps, so it was not sent again.",
-  "b6f40503a22665f0": "The link asked to send it, but sending from links is off in Settings > General."
+  "b6f40503a22665f0": "The link asked to send it, but sending from links is off in Settings > General.",
+  "c2dfef76d41696fa": "Pop out to top level",
+  "74e2fcbb3d04bac2": "Make it an ordinary thread",
+  "4c844fe59e5dfa65": "Can't pop out yet",
+  "78fea44597536f44": "Wait for it to finish or stop it first.",
+  "d7276dd6dec78227": "Pop out to top level?",
+  "a4487c61b3c7f372": "It becomes an ordinary thread in your list and stops reporting to the thread that started it.",
+  "41400da8e25200a4": "Pop out",
+  "f043b62d904321fd": "Could not pop out thread"
 }
