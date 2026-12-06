@@ -7,6 +7,7 @@ import {
   type ServerConfigStreamEvent,
 } from "@t3tools/contracts";
 import { describe, expect, it } from "@effect/vitest";
+import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -18,6 +19,9 @@ import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as Tracer from "effect/Tracer";
 import * as TestClock from "effect/testing/TestClock";
+import { Atom, AtomRegistry } from "effect/reactivity";
+import { createEnvironmentCatalogAtoms } from "../state/connections.ts";
+import { EnvironmentGroupPreferences } from "../state/environmentGroups.ts";
 
 import * as ClientCapabilities from "../platform/capabilities.ts";
 import * as TokenStore from "../authorization/tokenStore.ts";
@@ -554,6 +558,64 @@ function awaitConnectionState(
 }
 
 describe("EnvironmentRegistry", () => {
+  it.effect(
+    "hides grouped machines from the client catalog without disconnecting or forgetting them",
+    () =>
+      Effect.gen(function* () {
+        const harness = yield* makeHarness(
+          [BEARER_TARGET],
+          [BEARER_PROFILE],
+          [[BEARER_TARGET.connectionId, BEARER_CREDENTIAL]],
+        );
+        const context = yield* Layer.build(harness.layer);
+        const connections = Context.get(context, EnvironmentRegistry.EnvironmentRegistry);
+        yield* connections.start;
+        yield* awaitConnectionState(
+          connections,
+          BEARER_TARGET.environmentId,
+          (state) => state.phase === "connected",
+        );
+        const definitions = {
+          family: {
+            label: "Family",
+            environmentIds: [BEARER_TARGET.environmentId],
+            defaultVisible: false,
+          },
+        };
+        const runtime = Atom.runtime(
+          Layer.mergeAll(
+            Layer.succeed(EnvironmentRegistry.EnvironmentRegistry, connections),
+            Layer.succeed(EnvironmentGroupPreferences, {
+              load: Effect.succeed(definitions),
+              save: () => Effect.die("Visibility must not save preferences"),
+            }),
+          ),
+        );
+        const atoms = createEnvironmentCatalogAtoms(runtime);
+        const atomRegistry = yield* Effect.acquireRelease(
+          Effect.sync(() => AtomRegistry.make()),
+          (registry) => Effect.sync(() => registry.dispose()),
+        );
+        yield* Effect.promise(async () => {
+          await expect.poll(() => atomRegistry.get(atoms.catalogValueAtom).isReady).toBe(true);
+          expect(atomRegistry.get(atoms.catalogValueAtom).entries.size).toBe(0);
+          expect(atomRegistry.get(atoms.unfilteredCatalogValueAtom).entries.size).toBe(1);
+        });
+        yield* atoms.groups.setVisible.run(atomRegistry, { groupId: "family", visible: true });
+        expect(
+          atomRegistry.get(atoms.catalogValueAtom).entries.has(BEARER_TARGET.environmentId),
+        ).toBe(true);
+        yield* atoms.groups.resetVisibility.run(atomRegistry, undefined);
+        expect(atomRegistry.get(atoms.catalogValueAtom).entries.size).toBe(0);
+        expect((yield* connections.state(BEARER_TARGET.environmentId)).phase).toBe("connected");
+        expect(yield* Ref.get(harness.releasedSessions)).toBe(0);
+        expect(yield* Ref.get(harness.storedDisabled)).toEqual(new Set());
+        expect(yield* Ref.get(harness.storedCredentials)).toEqual(
+          new Map([[BEARER_TARGET.connectionId, BEARER_CREDENTIAL]]),
+        );
+      }).pipe(Effect.scoped),
+  );
+
   it.effect("starts persisted environments independently", () =>
     Effect.gen(function* () {
       const bothLoadsStarted = yield* Deferred.make<void>();
