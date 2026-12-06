@@ -44,7 +44,11 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { shortCommit } from "@t3tools/client-runtime/assembly-build";
+import {
+  formatCommitDate,
+  formatShortCommitDate,
+  shortCommit,
+} from "@t3tools/client-runtime/assembly-build";
 import { APP_VERSION } from "../../branding";
 import { ASSEMBLY_BUILD } from "../settings/AboutAssemblyBuildSection";
 
@@ -90,6 +94,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
               <HistoryNavigationButton direction="forward" onBackdrop={backdropVariant !== null} />
             </div>
           ) : null}
+          <SidebarBuildDate onBackdrop={backdropVariant !== null} />
         </div>
         {pillLabel ? (
           <div className="ml-1 flex h-7 items-center">
@@ -130,6 +135,7 @@ export function SidebarBrandWidthProbe({
           </span>
         ) : null}
         {isElectron ? <div className="w-[calc(2*var(--workspace-titlebar-control-size))]" /> : null}
+        {ASSEMBLY_SHORT_DATE ? <span className="text-xs">{ASSEMBLY_SHORT_DATE}</span> : null}
       </div>
     </div>
   );
@@ -196,6 +202,28 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 }
 
 const ASSEMBLY_COMMIT = ASSEMBLY_BUILD?.commit ?? null;
+
+const ASSEMBLY_SHORT_DATE = formatShortCommitDate(ASSEMBLY_BUILD?.commitDate);
+
+function SidebarBuildDate({ onBackdrop }: { onBackdrop: boolean }) {
+  if (!ASSEMBLY_SHORT_DATE) return null;
+  return (
+    <SharedTooltipTrigger
+      render={
+        <span
+          className={cn(
+            "relative z-10 hidden shrink-0 text-xs md:inline",
+            onBackdrop ? "text-white/70" : "text-muted-foreground",
+          )}
+        />
+      }
+      label={formatCommitDate(ASSEMBLY_BUILD?.commitDate)}
+      side="bottom"
+    >
+      {ASSEMBLY_SHORT_DATE}
+    </SharedTooltipTrigger>
+  );
+}
 
 function SidebarBuildCommitLabel({ commit }: { commit: string }) {
   return <code className="font-mono text-xs">{shortCommit(commit).slice(0, 7)}</code>;
