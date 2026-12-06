@@ -14586,5 +14586,13 @@
   "1ab119761e56e578": "Ustawia zarówno jasny, jak i ciemny wygląd",
   "24acaf6376f08666": ["Motyw ", ["theme"]],
   "fc81bc22e1922b68": ["Wygląd ", ["mode"]],
-  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne."
+  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne.",
+  "c2dfef76d41696fa": "Wydziel na najwyższy poziom",
+  "74e2fcbb3d04bac2": "Zmień go w zwykły wątek",
+  "4c844fe59e5dfa65": "Nie można jeszcze wydzielić",
+  "78fea44597536f44": "Poczekaj, aż się zakończy, lub najpierw go zatrzymaj.",
+  "d7276dd6dec78227": "Wydzielić na najwyższy poziom?",
+  "a4487c61b3c7f372": "Stanie się zwykłym wątkiem na Twojej liście i przestanie raportować do wątku, który go uruchomił.",
+  "41400da8e25200a4": "Wydziel",
+  "f043b62d904321fd": "Nie można wydzielić wątku"
 }

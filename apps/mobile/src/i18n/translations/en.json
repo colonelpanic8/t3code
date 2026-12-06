@@ -13318,5 +13318,13 @@
   "1ab119761e56e578": "Sets both light and dark appearances",
   "24acaf6376f08666": [["theme"], " theme"],
   "fc81bc22e1922b68": [["mode"], " appearance"],
-  "8d545d54c0a9e950": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show."
+  "8d545d54c0a9e950": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show.",
+  "c2dfef76d41696fa": "Pop out to top level",
+  "74e2fcbb3d04bac2": "Make it an ordinary thread",
+  "4c844fe59e5dfa65": "Can't pop out yet",
+  "78fea44597536f44": "Wait for it to finish or stop it first.",
+  "d7276dd6dec78227": "Pop out to top level?",
+  "a4487c61b3c7f372": "It becomes an ordinary thread in your list and stops reporting to the thread that started it.",
+  "41400da8e25200a4": "Pop out",
+  "f043b62d904321fd": "Could not pop out thread"
 }

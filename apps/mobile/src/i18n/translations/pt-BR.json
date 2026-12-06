@@ -13521,5 +13521,13 @@
   "1ab119761e56e578": "Define as aparências clara e escura",
   "24acaf6376f08666": ["Tema ", ["theme"]],
   "fc81bc22e1922b68": ["Aparência ", ["mode"]],
-  "8d545d54c0a9e950": "Oculta os comandos, edições e pesquisas que os agentes executam. \"Ocultar bem-sucedidas\" mantém as falhas. Zen mostra só as respostas finais. Aprovações, perguntas e erros sempre aparecem."
+  "8d545d54c0a9e950": "Oculta os comandos, edições e pesquisas que os agentes executam. \"Ocultar bem-sucedidas\" mantém as falhas. Zen mostra só as respostas finais. Aprovações, perguntas e erros sempre aparecem.",
+  "c2dfef76d41696fa": "Mover para o nível superior",
+  "74e2fcbb3d04bac2": "Tornar uma conversa comum",
+  "4c844fe59e5dfa65": "Ainda não é possível mover",
+  "78fea44597536f44": "Espere terminar ou pare primeiro.",
+  "d7276dd6dec78227": "Mover para o nível superior?",
+  "a4487c61b3c7f372": "Ela se torna uma conversa comum na sua lista e deixa de enviar resultados à conversa que a iniciou.",
+  "41400da8e25200a4": "Mover",
+  "f043b62d904321fd": "Não foi possível mover a conversa"
 }

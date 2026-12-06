@@ -13391,5 +13391,13 @@
   "1ab119761e56e578": "Anger både ljust och mörkt utseende",
   "24acaf6376f08666": ["Temat ", ["theme"]],
   "fc81bc22e1922b68": ["Utseende ", ["mode"]],
-  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid."
+  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
+  "c2dfef76d41696fa": "Flytta till översta nivån",
+  "74e2fcbb3d04bac2": "Gör den till en vanlig tråd",
+  "4c844fe59e5dfa65": "Kan inte flytta ännu",
+  "78fea44597536f44": "Vänta tills den är klar eller stoppa den först.",
+  "d7276dd6dec78227": "Flytta till översta nivån?",
+  "a4487c61b3c7f372": "Den blir en vanlig tråd i listan och slutar rapportera till tråden som startade den.",
+  "41400da8e25200a4": "Flytta",
+  "f043b62d904321fd": "Kunde inte flytta tråden"
 }
