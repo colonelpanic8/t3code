@@ -24239,5 +24239,13 @@
   "d6bada3841dd692a": "Keybindings",
   "dddb022d1f02add1": "Worktrees",
   "5c0f6d82127713a4": "Attachments",
-  "12b0249af7a1ff20": "Storage locations are unavailable from this server version."
+  "12b0249af7a1ff20": "Storage locations are unavailable from this server version.",
+  "699a3317c5eb67ea": "Профиль",
+  "67db253ed852541e": "По умолчанию",
+  "00a20bbb481acee4": [
+    "Профиль агента: ",
+    ["label"],
+    ". Профиль агента заменяет ваши пользовательские инструкции, навыки и настройки провайдера собственными настройками профиля. Контекст проекта по-прежнему применяется."
+  ],
+  "f709b39c4a9f08ad": "Профиль агента"
 }
