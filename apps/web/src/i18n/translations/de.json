@@ -22878,5 +22878,7 @@
   "fa2776f385c68f3f": "Früherer übergeordneter Thread",
   "f043b62d904321fd": "Thread konnte nicht verschoben werden",
   "0445ef25c6ee2234": [["threadTitle"], " auf oberste Ebene verschieben"],
-  "10c414d7137575ec": "Auf oberste Ebene verschieben. Warte, bis er fertig ist, oder stoppe ihn zuerst."
+  "10c414d7137575ec": "Auf oberste Ebene verschieben. Warte, bis er fertig ist, oder stoppe ihn zuerst.",
+  "5fc83e63e028cfed": "Browservorschau",
+  "60bd88de491547e1": "Das Vorschaufenster konnte nicht geöffnet werden."
 }
