@@ -4,6 +4,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
+import { TestClock } from "effect/testing";
 
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 import * as ProjectFaviconResolver from "./ProjectFaviconResolver.ts";
@@ -42,6 +43,28 @@ const writeTextFile = Effect.fn("writeTextFile")(function* (
 
 it.layer(layerTest)("ProjectFaviconResolverLive", (it) => {
   describe("resolvePath", () => {
+    it.effect(
+      "revalidating skips a cached lookup so a newly added or preferred favicon is found",
+      () =>
+        Effect.gen(function* () {
+          const resolver = yield* ProjectFaviconResolver.ProjectFaviconResolver;
+          const path = yield* Path.Path;
+          const cwd = yield* makeTempDir;
+          expect(yield* resolver.resolvePath(cwd)).toBeNull();
+          yield* writeTextFile(cwd, "public/favicon.svg", "<svg>public</svg>");
+          expect(yield* resolver.resolvePath(cwd)).toBeNull();
+          expect(yield* resolver.resolvePath(cwd, undefined, { revalidate: true })).toBe(
+            path.join(cwd, "public", "favicon.svg"),
+          );
+
+          yield* writeTextFile(cwd, "favicon.svg", "<svg>root</svg>");
+          expect(yield* resolver.resolvePath(cwd)).toBe(path.join(cwd, "public", "favicon.svg"));
+          expect(yield* resolver.resolvePath(cwd, undefined, { revalidate: true })).toBe(
+            path.join(cwd, "favicon.svg"),
+          );
+        }).pipe(Effect.provide(TestClock.layer())),
+    );
+
     it.effect("prefers a t3.json iconPath over well-known files", () =>
       Effect.gen(function* () {
         const resolver = yield* ProjectFaviconResolver.ProjectFaviconResolver;
