@@ -22809,5 +22809,7 @@
   "fa2776f385c68f3f": "Hilo padre anterior",
   "f043b62d904321fd": "No se pudo mover el hilo",
   "0445ef25c6ee2234": ["Mover ", ["threadTitle"], " al nivel superior"],
-  "10c414d7137575ec": "Mover al nivel superior. Espera a que termine o detenlo primero."
+  "10c414d7137575ec": "Mover al nivel superior. Espera a que termine o detenlo primero.",
+  "5fc83e63e028cfed": "Vista previa del navegador",
+  "60bd88de491547e1": "No se pudo abrir la ventana de vista previa."
 }
