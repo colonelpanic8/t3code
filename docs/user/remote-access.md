@@ -110,6 +110,8 @@ Manage pairing links and active client sessions in **Settings → Sharing & acce
 
 Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same T3 home, **Open in** still works locally).
 
+If a server started with `t3 serve` already uses this computer's T3 home, the desktop app does not start a second one. Pair with it under **Available on this computer** in **Settings → Environments** (one-click pairing needs the same T3 Code version as the desktop app; otherwise run `t3 pair` and paste the link). To pick the mode for a single launch, start the desktop app with `--backend-mode=client-only` or `--backend-mode=managed`.
+
 ## Troubleshooting
 
 See [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.
