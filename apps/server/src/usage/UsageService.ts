@@ -89,6 +89,12 @@ const RATES_TTL_MS = 24 * 60 * 60 * 1000;
 
 const RATES_REFRESH_FLOOR_MS = 60 * 1000;
 
+/**
+ * A scan does not retry a failed load sooner, since each attempt can hold it
+ * for its timeouts. An explicit refresh only waits out the refresh floor.
+ */
+const RATES_RETRY_BACKOFF_MS = 5 * 60 * 1000;
+
 // mtime slack includes writes just before local midnight on the window's first day.
 const MTIME_SLACK_MS = 36 * 60 * 60 * 1000;
 const MAX_HOURLY_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -512,6 +518,8 @@ export const make = Effect.gen(function* () {
   let ratesLastFailedAtMs: number | null = null;
   let ratesStatus: UsagePricing["status"] = "unavailable";
   let backgroundRatesRefreshRunning = false;
+  const ratesBackingOff = (now: number, backoffMs = RATES_RETRY_BACKOFF_MS) =>
+    ratesLastFailedAtMs !== null && now - ratesLastFailedAtMs < backoffMs;
   const ratesLock = yield* Semaphore.make(1);
 
   const pricing = (): UsagePricing => ({
@@ -587,7 +595,8 @@ export const make = Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
     const maxAgeMs = force ? RATES_REFRESH_FLOOR_MS : RATES_TTL_MS;
     if (ratesFetchedAtMs !== null && now - ratesFetchedAtMs < maxAgeMs) return;
-    if (ratesLastFailedAtMs !== null && now - ratesLastFailedAtMs < RATES_REFRESH_FLOOR_MS) return;
+    const backoffMs = force ? RATES_REFRESH_FLOOR_MS : RATES_RETRY_BACKOFF_MS;
+    if (ratesBackingOff(now, backoffMs)) return;
 
     // When cached rates are already available, refresh stale tables in the background so a slow
     // GitHub fetch never stalls Usage tab loads; forced refreshes and cold starts still await.
@@ -604,12 +613,7 @@ export const make = Effect.gen(function* () {
                 if (ratesFetchedAtMs !== null && insideNow - ratesFetchedAtMs < RATES_TTL_MS) {
                   return;
                 }
-                if (
-                  ratesLastFailedAtMs !== null &&
-                  insideNow - ratesLastFailedAtMs < RATES_REFRESH_FLOOR_MS
-                ) {
-                  return;
-                }
+                if (ratesBackingOff(insideNow)) return;
                 yield* fetchAndSaveRates();
               }),
             )
@@ -631,16 +635,17 @@ export const make = Effect.gen(function* () {
       Effect.gen(function* () {
         const insideNow = yield* Clock.currentTimeMillis;
         if (ratesFetchedAtMs !== null && insideNow - ratesFetchedAtMs < maxAgeMs) return;
-        if (
-          ratesLastFailedAtMs !== null &&
-          insideNow - ratesLastFailedAtMs < RATES_REFRESH_FLOOR_MS
-        ) {
-          return;
-        }
+        if (ratesBackingOff(insideNow, backoffMs)) return;
         yield* fetchAndSaveRates();
       }),
     );
   });
+
+  // During backoff a scan skips the lock too, so it never waits on an explicit
+  // refresh that is likely to fail the same way.
+  const ensureScanRates = Effect.flatMap(Clock.currentTimeMillis, (now) =>
+    ratesBackingOff(now) ? Effect.void : ensureRates(false),
+  );
 
   // Rates are kept for RATES_TTL_MS, so a model released after the table was fetched would stay unpriced
   // that long. A scan that meets a model the table does not list refetches early: once per model against
@@ -649,6 +654,7 @@ export const make = Effect.gen(function* () {
   const refreshForUnlistedModels = Effect.fn("UsageService.refreshForUnlistedModels")(function* (
     models: ReadonlySet<string>,
   ) {
+    if (ratesBackingOff(yield* Clock.currentTimeMillis)) return;
     const unlisted = [...models].filter(
       (model) => !checkedUnlistedModels.has(model) && isUnlistedModel(rates, model),
     );
@@ -1748,7 +1754,7 @@ export const make = Effect.gen(function* () {
         );
       const [, collected] = yield* Effect.all(
         [
-          fromMemory ? loadSavedRates : provisional ? ensureRates(false) : Effect.void,
+          fromMemory ? loadSavedRates : provisional ? ensureScanRates : Effect.void,
           collectDirs(
             resolved,
             windowStartMs,
@@ -1770,7 +1776,7 @@ export const make = Effect.gen(function* () {
       };
     });
     const [{ scannedDirs, effectiveScannedAtMs, fromMemory }] = yield* Effect.all(
-      [collect, provisional ? Effect.void : ensureRates(false)],
+      [collect, provisional ? Effect.void : ensureScanRates],
       { concurrency: 2 },
     );
 
