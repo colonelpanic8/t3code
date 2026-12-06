@@ -21658,6 +21658,10 @@
   "75c9bfc379dc7215": "Ej cachad indata",
   "4d2f2a8680252882": "Utdata",
   "3871b65032981a52": "Cachebesparingar",
+  "b8e822e8b45a7d19": [
+    ["environment"],
+    ": Visar senast rapporterad användning tills den ansluter."
+  ],
   "59e2cb8caa77614c": ["Räknas en gång för miljöer som delar en transkriptkatalog: ", ["sources"]],
   "fc2d533acaa3c986": " (totalerna inkluderar senast rapporterad användning)",
   "c6f8c3b8376b2b72": " (utesluten från totalerna)",
