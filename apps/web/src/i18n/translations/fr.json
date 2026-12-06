@@ -22910,5 +22910,13 @@
     ["version"],
     " est publié. Recompilez pour mettre à jour."
   ],
-  "0d9a938937bb0477": "Un build plus récent est publié. Recompilez pour mettre à jour."
+  "0d9a938937bb0477": "Un build plus récent est publié. Recompilez pour mettre à jour.",
+  "bc3081622d754cb0": "Attendez la fin ou arrêtez-le d'abord",
+  "c2dfef76d41696fa": "Déplacer au premier niveau",
+  "822c9bd1468ccea8": "Impossible de déplacer le fil",
+  "ea5212bf93f90549": "Déplacé",
+  "fa2776f385c68f3f": "Ancien fil parent",
+  "f043b62d904321fd": "Impossible de déplacer le fil",
+  "0445ef25c6ee2234": ["Déplacer ", ["threadTitle"], " au premier niveau"],
+  "10c414d7137575ec": "Déplacer au premier niveau. Attendez la fin ou arrêtez-le d'abord."
 }

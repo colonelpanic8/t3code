@@ -13606,5 +13606,13 @@
   "b6f40503a22665f0": "Le lien demandait de l’envoyer, mais l’envoi depuis les liens est désactivé dans Réglages > Général.",
   "d3e7e6004d77e15d": [["error"], " Affichage de la dernière utilisation signalée."],
   "02ed6086e8125829": "Connexion · affichage de la dernière utilisation signalée",
-  "b131a0d3596c2755": "Reconnexion · affichage de la dernière utilisation signalée"
+  "b131a0d3596c2755": "Reconnexion · affichage de la dernière utilisation signalée",
+  "c2dfef76d41696fa": "Déplacer au premier niveau",
+  "74e2fcbb3d04bac2": "En faire un fil ordinaire",
+  "4c844fe59e5dfa65": "Déplacement encore impossible",
+  "78fea44597536f44": "Attendez la fin ou arrêtez-le d'abord.",
+  "d7276dd6dec78227": "Déplacer au premier niveau ?",
+  "a4487c61b3c7f372": "Il devient un fil ordinaire dans votre liste et ne transmet plus ses résultats au fil qui l'a lancé.",
+  "41400da8e25200a4": "Déplacer",
+  "f043b62d904321fd": "Impossible de déplacer le fil"
 }
