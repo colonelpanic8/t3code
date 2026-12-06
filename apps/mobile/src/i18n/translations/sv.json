@@ -13431,5 +13431,13 @@
   "b6f40503a22665f0": "Länken bad om att skicka, men att skicka från länkar är avstängt i Inställningar > Allmänt.",
   "d3e7e6004d77e15d": [["error"], " Visar senast rapporterad användning."],
   "02ed6086e8125829": "Ansluter · visar senast rapporterad användning",
-  "b131a0d3596c2755": "Återansluter · visar senast rapporterad användning"
+  "b131a0d3596c2755": "Återansluter · visar senast rapporterad användning",
+  "c2dfef76d41696fa": "Flytta till översta nivån",
+  "74e2fcbb3d04bac2": "Gör den till en vanlig tråd",
+  "4c844fe59e5dfa65": "Kan inte flytta ännu",
+  "78fea44597536f44": "Vänta tills den är klar eller stoppa den först.",
+  "d7276dd6dec78227": "Flytta till översta nivån?",
+  "a4487c61b3c7f372": "Den blir en vanlig tråd i listan och slutar rapportera till tråden som startade den.",
+  "41400da8e25200a4": "Flytta",
+  "f043b62d904321fd": "Kunde inte flytta tråden"
 }

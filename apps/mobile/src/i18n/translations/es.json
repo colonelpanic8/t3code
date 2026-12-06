@@ -13561,5 +13561,13 @@
   "b6f40503a22665f0": "El enlace pidió enviarlo, pero el envío desde enlaces está desactivado en Ajustes > General.",
   "d3e7e6004d77e15d": [["error"], " Se muestra el último uso informado."],
   "02ed6086e8125829": "Conectando · se muestra el último uso informado",
-  "b131a0d3596c2755": "Reconectando · se muestra el último uso informado"
+  "b131a0d3596c2755": "Reconectando · se muestra el último uso informado",
+  "c2dfef76d41696fa": "Mover al nivel superior",
+  "74e2fcbb3d04bac2": "Convertir en un hilo normal",
+  "4c844fe59e5dfa65": "Aún no se puede mover",
+  "78fea44597536f44": "Espera a que termine o detenlo primero.",
+  "d7276dd6dec78227": "¿Mover al nivel superior?",
+  "a4487c61b3c7f372": "Se convierte en un hilo normal de tu lista y deja de enviar resultados al hilo que lo inició.",
+  "41400da8e25200a4": "Mover",
+  "f043b62d904321fd": "No se pudo mover el hilo"
 }
