@@ -2,7 +2,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { UsageSource } from "@t3tools/contracts";
 
-import { makeWindow, usageSourceMessages } from "./usageFormat.ts";
+import {
+  USAGE_ALL_TIME_DAYS,
+  makeWindow,
+  usageSourceMessages,
+  usageWindowDays,
+} from "./usageFormat.ts";
 
 function malformedSource(count: number, overrides: Partial<UsageSource> = {}): UsageSource {
   return {
@@ -42,5 +47,33 @@ describe("hourly usage formatting", () => {
     expect(window.resolution).toBe("hour");
     expect(window.sinceTime).toBe("2026-08-10T12:37:00.000Z");
     expect(window.untilTime).toBe("2026-08-11T12:37:00.000Z");
+  });
+});
+
+describe("usageWindowDays", () => {
+  const now = new Date("2026-11-07T12:00:00Z");
+
+  it("keeps every day of a bounded window, empty or not", () => {
+    const window = makeWindow(7, now);
+    expect(usageWindowDays(window, ["2026-11-06"])).toEqual([
+      "2026-11-01",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-07",
+    ]);
+  });
+
+  it("starts an all-time window at its first day with usage", () => {
+    const window = makeWindow(USAGE_ALL_TIME_DAYS, now);
+    expect(usageWindowDays(window, ["2026-11-06", "2026-11-04", "2026-11-05"])).toEqual([
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-07",
+    ]);
+    expect(usageWindowDays(window, [])).toEqual(["2026-11-07"]);
   });
 });
