@@ -22774,5 +22774,13 @@
     ["label"],
     ". Un perfil de agente reemplaza tus instrucciones, skills y configuración de proveedor a nivel de usuario por las del perfil. El contexto del proyecto sigue aplicándose."
   ],
-  "f709b39c4a9f08ad": "Perfil de agente"
+  "f709b39c4a9f08ad": "Perfil de agente",
+  "2603c7ecc76868c0": "Ver cambios",
+  "44d279519247b6cd": "Se publicó una compilación de ensamblaje más reciente. Vuelve a compilar para actualizar.",
+  "733f39e0e4c7242e": [
+    "Se publicó la compilación de ensamblaje ",
+    ["version"],
+    ". Vuelve a compilar para actualizar."
+  ],
+  "0d9a938937bb0477": "Se publicó una compilación más reciente. Vuelve a compilar para actualizar."
 }
