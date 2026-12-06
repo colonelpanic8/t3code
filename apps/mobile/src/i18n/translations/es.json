@@ -13575,5 +13575,12 @@
   "83eb023509d8d7e6": "Los videos de más de 50 MB no se pueden compartir directamente. Guárdalo en Fotos o comparte un enlace temporal (los destinatarios deben poder acceder a este servidor).",
   "9c628cb3fde9da73": "Los videos de más de 50 MB no se pueden compartir directamente. Guárdalo en tu dispositivo o comparte un enlace temporal (los destinatarios deben poder acceder a este servidor).",
   "c8e72948aaef7156": "Guardado",
-  "d7607321ec3bd1a8": "Guardar"
+  "d7607321ec3bd1a8": "Guardar",
+  "101727ca6554ee74": "No se pudo poner el prompt en cola. Inténtalo de nuevo.",
+  "bf91caef99addf10": "Un enlace de hilo con send=1 envía su prompt de inmediato en lugar de dejarlo como borrador. Cualquier app de este dispositivo puede abrir un enlace así.",
+  "bd1b7dcaebc94718": "Enlaces",
+  "6720dfbe33d63bae": "No se pudo enviar el prompt del enlace",
+  "e27d961207f8bc59": "Enviar prompts desde enlaces",
+  "23cd28d5b8e852cb": "El enlace se volvió a abrir desde las apps recientes, así que no se envió otra vez.",
+  "b6f40503a22665f0": "El enlace pidió enviarlo, pero el envío desde enlaces está desactivado en Ajustes > General."
 }
