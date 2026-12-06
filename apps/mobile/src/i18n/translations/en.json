@@ -13354,5 +13354,12 @@
   "1ab119761e56e578": "Sets both light and dark appearances",
   "24acaf6376f08666": [["theme"], " theme"],
   "fc81bc22e1922b68": [["mode"], " appearance"],
-  "8d545d54c0a9e950": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show."
+  "8d545d54c0a9e950": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show.",
+  "101727ca6554ee74": "The prompt could not be queued. Try again.",
+  "bf91caef99addf10": "A thread link with send=1 sends its prompt right away instead of leaving it as a draft. Any app on this device can open such a link.",
+  "bd1b7dcaebc94718": "Links",
+  "6720dfbe33d63bae": "Could not send link prompt",
+  "e27d961207f8bc59": "Send prompts from links",
+  "23cd28d5b8e852cb": "The link was reopened from recent apps, so it was not sent again.",
+  "b6f40503a22665f0": "The link asked to send it, but sending from links is off in Settings > General."
 }

@@ -13427,5 +13427,12 @@
   "1ab119761e56e578": "Anger både ljust och mörkt utseende",
   "24acaf6376f08666": ["Temat ", ["theme"]],
   "fc81bc22e1922b68": ["Utseende ", ["mode"]],
-  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid."
+  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
+  "101727ca6554ee74": "Prompten kunde inte köas. Försök igen.",
+  "bf91caef99addf10": "En trådlänk med send=1 skickar sin prompt direkt i stället för att lämna den som utkast. Vilken app som helst på den här enheten kan öppna en sådan länk.",
+  "bd1b7dcaebc94718": "Länkar",
+  "6720dfbe33d63bae": "Det gick inte att skicka länkens prompt",
+  "e27d961207f8bc59": "Skicka prompter från länkar",
+  "23cd28d5b8e852cb": "Länken öppnades igen från senaste appar, så den skickades inte igen.",
+  "b6f40503a22665f0": "Länken bad om att skicka, men att skicka från länkar är avstängt i Inställningar > Allmänt."
 }
