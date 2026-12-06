@@ -24411,5 +24411,13 @@
     ["label"],
     ". Profil agenta zastępuje Twoje instrukcje, umiejętności i konfigurację dostawcy na poziomie użytkownika własnymi ustawieniami profilu. Kontekst projektu nadal obowiązuje."
   ],
-  "f709b39c4a9f08ad": "Profil agenta"
+  "f709b39c4a9f08ad": "Profil agenta",
+  "2603c7ecc76868c0": "Zobacz zmiany",
+  "44d279519247b6cd": "Opublikowano nowszą kompilację zestawu. Przebuduj, aby zaktualizować.",
+  "733f39e0e4c7242e": [
+    "Opublikowano kompilację zestawu ",
+    ["version"],
+    ". Przebuduj, aby zaktualizować."
+  ],
+  "0d9a938937bb0477": "Opublikowano nowszą kompilację. Przebuduj, aby zaktualizować."
 }
