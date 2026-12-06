@@ -22,7 +22,6 @@ import {
   type ServerSelfUpdateResult,
   resolveProviderInstanceEnabled,
   shouldRecommendDatabaseCompaction,
-  USAGE_CONTRACT_VERSION,
   UsageSummary,
   type WorkflowRunsSnapshot,
   WS_METHODS,
@@ -58,7 +57,6 @@ import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import { safeErrorLogAttributes } from "../errors/safeLog.ts";
 import * as Persistence from "../platform/persistence.ts";
 import { runCachePersistence } from "./cachePersistence.ts";
-import { persistQuery, type QueryPersistence } from "./queryPersistence.ts";
 import { workflowRunRefreshKey } from "../workflows.ts";
 import {
   currentSession,
@@ -74,6 +72,7 @@ import {
 } from "../rpc/client.ts";
 import type { RpcSession } from "../rpc/session.ts";
 import { followStreamInEnvironment } from "./runtime.ts";
+import { persistUsageSummary } from "./usagePersistence.ts";
 import {
   applyServerConfigProjection,
   expandServerConfigStreamEvent,
@@ -1013,25 +1012,6 @@ const USAGE_STALE_TIME_MS = 2 * 60_000;
 const USAGE_IDLE_TTL_MS = 30 * 60_000;
 const USAGE_MAX_STALE_MS = 60_000;
 
-const baseUsageSummaryPersistence = persistQuery(UsageSummary);
-const isHourlyUsagePersistenceKey = (key: string) => key.includes('"resolution":"hour"');
-const usageSummaryPersistence: QueryPersistence<UsageSummary> = {
-  load: (environmentId, key) =>
-    isHourlyUsagePersistenceKey(key)
-      ? Effect.succeedNone
-      : baseUsageSummaryPersistence
-          .load(environmentId, key)
-          .pipe(
-            Effect.map(
-              Option.filter((summary) => summary.contractVersion === USAGE_CONTRACT_VERSION),
-            ),
-          ),
-  save: (environmentId, key, value) =>
-    isHourlyUsagePersistenceKey(key) || value.sources.some((source) => source.refreshing === true)
-      ? Effect.void
-      : baseUsageSummaryPersistence.save(environmentId, key, value),
-};
-
 export function createServerEnvironmentAtoms<R, E>(
   runtime: Atom.AtomRuntime<
     EnvironmentRegistry.EnvironmentRegistry | Persistence.EnvironmentCacheStore | R,
@@ -1868,7 +1848,7 @@ export function createServerEnvironmentAtoms<R, E>(
     usageSummary: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:usage-summary",
       tag: WS_METHODS.serverGetUsageSummary,
-      persistence: usageSummaryPersistence,
+      persistence: persistUsageSummary(),
       staleTimeMs: USAGE_STALE_TIME_MS,
       idleTtlMs: USAGE_IDLE_TTL_MS,
       refreshTrigger: ({ environmentId }) => usageScanSettingsAtom(environmentId),
