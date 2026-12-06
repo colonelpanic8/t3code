@@ -22471,5 +22471,13 @@
   "d6bada3841dd692a": "Keybindings",
   "dddb022d1f02add1": "Worktrees",
   "5c0f6d82127713a4": "Attachments",
-  "12b0249af7a1ff20": "Storage locations are unavailable from this server version."
+  "12b0249af7a1ff20": "Storage locations are unavailable from this server version.",
+  "699a3317c5eb67ea": "Profile",
+  "67db253ed852541e": "Default",
+  "00a20bbb481acee4": [
+    "Agent profile: ",
+    ["label"],
+    ". An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies."
+  ],
+  "f709b39c4a9f08ad": "Agent profile"
 }
