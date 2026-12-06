@@ -36,12 +36,9 @@ export const ComposerAgentProfileControl = memo(function ComposerAgentProfileCon
   const composerFloatingLayerProps = useComposerMenuProps();
   const [open, setOpen] = useComposerMenuState(props.hidden);
   if (!showsAgentProfileControl(props)) return null;
-  const defaultLabel = gt("Default", { $context: "agent profile option" });
+  const defaultLabel = gt({ context: "agent profile option" })`Default`;
   const label = props.agentProfile ?? defaultLabel;
-  const tooltip = gt(
-    "Agent profile: {label}. An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies.",
-    { label },
-  );
+  const tooltip = gt`Agent profile: ${{ label }}. An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies.`;
 
   if (props.onAgentProfileChange === undefined) {
     return (
@@ -83,7 +80,7 @@ export const ComposerAgentProfileControl = memo(function ComposerAgentProfileCon
         }
       >
         <TooltipTrigger
-          render={<ComposerSelectControl size={props.size} aria-label={gt("Agent profile")} />}
+          render={<ComposerSelectControl size={props.size} aria-label={gt`Agent profile`} />}
         >
           <ComposerControlIcon icon={UserRoundCogIcon} size={props.size} />
           {props.agentProfile === undefined ? null : (
