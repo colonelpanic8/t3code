@@ -21604,5 +21604,13 @@
   "d6bada3841dd692a": "Keybindings",
   "dddb022d1f02add1": "Worktrees",
   "5c0f6d82127713a4": "Attachments",
-  "12b0249af7a1ff20": "Storage locations are unavailable from this server version."
+  "12b0249af7a1ff20": "Storage locations are unavailable from this server version.",
+  "699a3317c5eb67ea": "프로필",
+  "67db253ed852541e": "기본값",
+  "00a20bbb481acee4": [
+    "에이전트 프로필: ",
+    ["label"],
+    ". 에이전트 프로필은 사용자 수준의 지침, 스킬, 공급자 구성을 프로필 자체의 것으로 대체합니다. 프로젝트 컨텍스트는 계속 적용됩니다."
+  ],
+  "f709b39c4a9f08ad": "에이전트 프로필"
 }
