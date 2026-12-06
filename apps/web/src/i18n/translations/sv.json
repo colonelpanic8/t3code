@@ -22583,5 +22583,13 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"]
+  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"],
+  "699a3317c5eb67ea": "Profil",
+  "67db253ed852541e": "Standard",
+  "00a20bbb481acee4": [
+    "Agentprofil: ",
+    ["label"],
+    ". En agentprofil ersätter dina instruktioner, färdigheter och leverantörsinställningar på användarnivå med profilens egna. Projektkontexten gäller fortfarande."
+  ],
+  "f709b39c4a9f08ad": "Agentprofil"
 }
