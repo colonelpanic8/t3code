@@ -22822,5 +22822,7 @@
   "fa2776f385c68f3f": "Conversa principal anterior",
   "f043b62d904321fd": "Não foi possível mover a conversa",
   "0445ef25c6ee2234": ["Mover ", ["threadTitle"], " para o nível superior"],
-  "10c414d7137575ec": "Mover para o nível superior. Espere terminar ou pare primeiro."
+  "10c414d7137575ec": "Mover para o nível superior. Espere terminar ou pare primeiro.",
+  "5fc83e63e028cfed": "Pré-visualização do navegador",
+  "60bd88de491547e1": "Não foi possível abrir a janela de pré-visualização."
 }
