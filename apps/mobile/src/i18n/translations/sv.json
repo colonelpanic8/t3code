@@ -13152,8 +13152,6 @@
   "1517292c613e1db1": "Senaste 90 dagarna",
   "59023a48d12ec0f1": "Allt",
   "3ab4f889a53e08cf": "All tid",
-  "987fe73f83ddde4a": [["error"], " Visar sparade summor."],
-  "8307e928c5f662f2": "Frånkopplad · visar sparad användning",
   "9fbfd08266c021d7": "Väntar på anslutning…",
   "ee01a488c3181a26": "Läser in användning…",
   "76e9afff0ee7238b": "Uppdaterar användning…",
@@ -13430,5 +13428,8 @@
   "6720dfbe33d63bae": "Det gick inte att skicka länkens prompt",
   "e27d961207f8bc59": "Skicka prompter från länkar",
   "23cd28d5b8e852cb": "Länken öppnades igen från senaste appar, så den skickades inte igen.",
-  "b6f40503a22665f0": "Länken bad om att skicka, men att skicka från länkar är avstängt i Inställningar > Allmänt."
+  "b6f40503a22665f0": "Länken bad om att skicka, men att skicka från länkar är avstängt i Inställningar > Allmänt.",
+  "d3e7e6004d77e15d": [["error"], " Visar senast rapporterad användning."],
+  "02ed6086e8125829": "Ansluter · visar senast rapporterad användning",
+  "b131a0d3596c2755": "Återansluter · visar senast rapporterad användning"
 }
