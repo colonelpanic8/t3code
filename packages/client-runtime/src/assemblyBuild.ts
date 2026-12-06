@@ -87,13 +87,22 @@ export function assemblyEntryRemote(
   return entry.remote ?? build.fork?.remote ?? null;
 }
 
-export function formatCommitDate(date: string | null | undefined): string | null {
+function formatDate(
+  date: string | null | undefined,
+  options: Intl.DateTimeFormatOptions,
+): string | null {
   if (!date) return null;
   return Option.getOrNull(
-    Option.map(DateTime.make(date), (parsed) =>
-      DateTime.formatLocal(parsed, { dateStyle: "medium", timeStyle: "short" }),
-    ),
+    Option.map(DateTime.make(date), (parsed) => DateTime.formatLocal(parsed, options)),
   );
+}
+
+export function formatCommitDate(date: string | null | undefined): string | null {
+  return formatDate(date, { dateStyle: "medium", timeStyle: "short" });
+}
+
+export function formatShortCommitDate(date: string | null | undefined): string | null {
+  return formatDate(date, { month: "short", day: "numeric" });
 }
 
 export function shortCommit(commit: string): string {
