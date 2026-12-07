@@ -820,6 +820,7 @@ export const BranchToolbar = memo(function BranchToolbar({
         ) : null}
         {panelSection !== "workspace" ? (
           <BranchToolbarBranchSelector
+            ref={branchSelectorRef}
             displayMode="panel"
             forceNewWorktree={forceNewWorktree}
             className="w-full"
