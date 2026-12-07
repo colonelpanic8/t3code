@@ -179,7 +179,7 @@ describe("t3 app", () => {
               const expectedUserId =
                 unsafe === "missing owner" ? undefined : unsafe === "owner" ? userId + 1 : userId;
               const desktop = yield* fakeDesktop({
-                stateDir: splitStateDir(root, "t3code"),
+                stateDir: splitStateDir(root, "t3code-client"),
               }).pipe(Effect.provideService(HostProcess.UserId, expectedUserId));
               const directory = desktop.directory;
               assert(directory !== null);
