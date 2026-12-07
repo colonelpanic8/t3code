@@ -19452,6 +19452,14 @@
   "be82bbfef472ab44": "Aucun paramètre trouvé",
   "6dc60d2bf74253b3": "Afficher tous les éléments de navigation",
   "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"],
+  "2603c7ecc76868c0": "Voir les modifications",
+  "44d279519247b6cd": "Un build d’assemblage plus récent est publié. Recompilez pour mettre à jour.",
+  "733f39e0e4c7242e": [
+    "Le build d’assemblage ",
+    ["version"],
+    " est publié. Recompilez pour mettre à jour."
+  ],
+  "0d9a938937bb0477": "Un build plus récent est publié. Recompilez pour mettre à jour.",
   "699a3317c5eb67ea": "Profil",
   "67db253ed852541e": "Par défaut",
   "00a20bbb481acee4": [
