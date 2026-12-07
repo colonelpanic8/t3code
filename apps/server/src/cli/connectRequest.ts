@@ -14,7 +14,7 @@ import * as BootService from "../cloud/bootService.ts";
 import * as EnvironmentKeys from "../cloud/environmentKeys.ts";
 import * as HostEnrollment from "../cloud/HostEnrollment.ts";
 import { hasCloudPublicConfig, relayUrlConfig } from "../cloud/publicConfig.ts";
-import { projectLocationFlags } from "./config.ts";
+import { serverLocationFlags } from "./config.ts";
 import { acquireRelayClientForLink, requireConnectAllowed, runCloudCommand } from "./connect.ts";
 import { resolveHostCliHint } from "./invocation.ts";
 import * as CliService from "./service.ts";
@@ -175,7 +175,7 @@ const describeStatus = (record: HostEnrollment.LocalHostRequest) => {
 };
 
 const requestStatusCommand = Command.make("status", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   json: jsonFlag,
 }).pipe(
   Command.withDescription("Show this machine's T3 Connect request."),
@@ -206,7 +206,7 @@ const requestStatusCommand = Command.make("status", {
 );
 
 const requestCancelCommand = Command.make("cancel", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   json: jsonFlag,
 }).pipe(
   Command.withDescription("Cancel this machine's T3 Connect request."),
