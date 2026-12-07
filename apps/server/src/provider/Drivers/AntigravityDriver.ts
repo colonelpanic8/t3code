@@ -62,6 +62,7 @@ import {
   buildAntigravityAcpSpawnInput,
   isAntigravitySignInRequiredError,
   prepareAntigravityProfile,
+  readAntigravityStoredEmail,
   resolveAntigravityInstanceDirectories,
   type AntigravityAuthConfig,
 } from "../antigravityAuthSupport.ts";
@@ -1110,6 +1111,14 @@ export const AntigravityDriver: ProviderDriver<
       probeUsage: usage.probe,
       usageAccess,
       clearUsage: usage.clear,
+      ...(antigravityAuthUsesBrowser(auth.authMethod)
+        ? {
+            readAccountEmail: readAntigravityStoredEmail(profileDirectory).pipe(
+              Effect.provideService(FileSystem.FileSystem, fileSystem),
+              Effect.provideService(Path.Path, path),
+            ),
+          }
+        : {}),
       auth: { type: auth.authMethod, label: antigravityAuthLabel(auth.authMethod) },
       ...(rememberedRuntimeModes ? { rememberedRuntimeModes } : {}),
       rememberRuntimeModes: (modes) =>
