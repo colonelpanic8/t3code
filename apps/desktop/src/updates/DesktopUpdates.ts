@@ -27,6 +27,7 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
+import { HttpClient } from "effect/http";
 
 import * as DesktopBackendManager from "../backend/DesktopBackendManager.ts";
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
@@ -47,6 +48,7 @@ import {
 } from "./releaseNotes.ts";
 import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
 import { compareSemverVersions } from "@t3tools/shared/semver";
+import { fetchPublishedCommit, resolveDesktopUpdateNotice } from "./updateNotice.ts";
 import {
   createInitialDesktopUpdateState,
   reduceDesktopUpdateStateOnCheckFailure,
@@ -67,6 +69,8 @@ const CHANNEL_CHANGE_RETRIES = 30;
 const AUTO_UPDATE_STARTUP_DELAY = "15 seconds";
 const AUTO_UPDATE_POLL_INTERVAL = "1 hour";
 const AUTO_UPDATE_RETRY_DELAY = "2 minutes";
+// Unauthenticated GitHub API calls share 60 requests per hour across every machine on one IP.
+const UPDATE_NOTICE_POLL_INTERVAL = "30 minutes";
 const UPDATE_CHECK_WAIT = Duration.seconds(90);
 
 type UpdateAction = "check" | "download" | "install" | "install-recovery" | "channel";
@@ -399,6 +403,7 @@ export const make = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const fileSystem = yield* FileSystem.FileSystem;
   const desktopSettings = yield* DesktopAppSettings.DesktopAppSettings;
+  const httpClient = yield* HttpClient.HttpClient;
   const policy = yield* DesktopUpdatePolicy.DesktopUpdatePolicy;
   // Any user can set the mock flag, so it never replaces an administrator's update source.
   const mockUpdates = config.mockUpdates && policy.message === null;
@@ -490,6 +495,10 @@ export const make = Effect.gen(function* () {
   );
 
   const resolveDisabledReason = Effect.gen(function* () {
+    // A published-build notice installs nothing, so only a managed policy that turns updates off stops it.
+    if (Option.isSome(config.updateNoticeFeed) && policy.mode !== "off") {
+      return Option.none<string>();
+    }
     const hasFeedConfig = yield* hasUpdateFeedConfig;
     return Option.fromNullishOr(
       getAutoUpdateDisabledReason({
@@ -881,6 +890,7 @@ export const make = Effect.gen(function* () {
           onNone: () => ({}),
           onSome: (version) => ({ notAppliedVersion: version }),
         }),
+        ...(Option.isSome(config.updateNoticeFeed) ? { manualUpdate: { url: null } } : {}),
       })),
     );
 
@@ -1124,21 +1134,78 @@ export const make = Effect.gen(function* () {
     };
   });
 
+  const checkUpdateNotice = Effect.fn("desktop.updates.checkUpdateNotice")(function* (
+    feed: DesktopConfig.DesktopUpdateNoticeFeed,
+    reason: string,
+  ) {
+    yield* Effect.annotateCurrentSpan({ reason });
+    if (yield* Ref.get(desktopState.quitting)) return false;
+    if ((yield* Ref.get(updateStateRef)).status === "disabled") return false;
+    if (!(yield* tryStartUpdateAction("check"))) return false;
+
+    const state = yield* Ref.get(updateStateRef);
+    return yield* Effect.gen(function* () {
+      yield* setState({
+        ...reduceDesktopUpdateStateOnCheckStart(state, yield* currentIsoTimestamp),
+        manualUpdate: { url: null },
+      });
+      yield* logUpdaterInfo("checking for a newer published build", { reason });
+      const notice = yield* fetchPublishedCommit(feed).pipe(
+        Effect.provideService(HttpClient.HttpClient, httpClient),
+        Effect.map((publishedCommit) => resolveDesktopUpdateNotice(feed, publishedCommit)),
+      );
+      const checkedAt = yield* currentIsoTimestamp;
+      yield* updateState((current) =>
+        notice._tag === "available"
+          ? {
+              ...reduceDesktopUpdateStateOnUpdateAvailable(current, notice.version, checkedAt),
+              manualUpdate: { url: notice.url },
+            }
+          : reduceDesktopUpdateStateOnNoUpdate(current, checkedAt),
+      );
+      yield* logUpdaterInfo(
+        notice._tag === "available" ? "newer build published" : "no newer build published",
+        notice._tag === "available" ? { version: notice.version } : {},
+      );
+      return true;
+    }).pipe(
+      Effect.catchTags({
+        DesktopUpdateNoticeCheckError: Effect.fn("desktop.updates.handleUpdateNoticeFailure")(
+          function* (error) {
+            const failedAt = yield* currentIsoTimestamp;
+            yield* updateState((current) =>
+              reduceDesktopUpdateStateOnCheckFailure(current, error.message, failedAt),
+            );
+            yield* logUpdaterError(error.message, {
+              errorTag: error._tag,
+              cause: describeUpdateErrorCause(error.cause),
+            });
+            return true;
+          },
+        ),
+      }),
+      Effect.onInterrupt(() => setState(state)),
+      Effect.ensuring(finishUpdateAction("check")),
+    );
+  });
+
   // A check can fire before the network is back, as right after a wake. It gets one retry.
   const pollForUpdates = Effect.fn("desktop.updates.pollForUpdates")(function* (
+    check: (reason: string) => Effect.Effect<boolean>,
     poller: DesktopUpdatePollerError["poller"],
   ) {
-    if (!(yield* checkForUpdates(poller))) return;
+    if (!(yield* check(poller))) return;
     if (!(yield* Ref.get(lastCheckFailedRef))) return;
     yield* Effect.sleep(AUTO_UPDATE_RETRY_DELAY);
-    if (yield* Ref.get(lastCheckFailedRef)) yield* checkForUpdates(`${poller}-retry`);
+    if (yield* Ref.get(lastCheckFailedRef)) yield* check(`${poller}-retry`);
   });
 
   const forkPoller = (
+    check: (reason: string) => Effect.Effect<boolean>,
     poller: DesktopUpdatePollerError["poller"],
     schedule: (poll: Effect.Effect<void>) => Effect.Effect<unknown>,
   ) =>
-    schedule(pollForUpdates(poller)).pipe(
+    schedule(pollForUpdates(check, poller)).pipe(
       Effect.catchCause((cause) => {
         if (Cause.hasInterruptsOnly(cause)) {
           return Effect.void;
@@ -1153,26 +1220,29 @@ export const make = Effect.gen(function* () {
       Effect.forkScoped,
     );
 
-  const startUpdatePollers: Effect.Effect<void, never, Scope.Scope> = Effect.gen(function* () {
-    yield* forkPoller("startup", (poll) =>
+  const startUpdatePollers = Effect.fn("desktop.updates.startPollers")(function* (
+    check: (reason: string) => Effect.Effect<boolean>,
+    pollInterval: Duration.Input,
+  ) {
+    yield* forkPoller(check, "startup", (poll) =>
       Effect.sleep(AUTO_UPDATE_STARTUP_DELAY).pipe(Effect.andThen(poll)),
     );
-    yield* forkPoller("poll", (poll) =>
-      Effect.sleep(AUTO_UPDATE_POLL_INTERVAL).pipe(Effect.andThen(poll), Effect.forever),
+    yield* forkPoller(check, "poll", (poll) =>
+      Effect.sleep(pollInterval).pipe(Effect.andThen(poll), Effect.forever),
     );
     // A machine that slept through releases checks when it wakes, not at the next interval.
     const resumes = yield* Queue.sliding<void>(1);
     yield* powerMonitor.onSimpleEvent("resume", () => {
       Queue.offerUnsafe(resumes, undefined);
     });
-    yield* forkPoller("resume", (poll) =>
+    yield* forkPoller(check, "resume", (poll) =>
       Queue.take(resumes).pipe(
         Effect.andThen(Effect.sleep(AUTO_UPDATE_STARTUP_DELAY)),
         Effect.andThen(poll),
         Effect.forever,
       ),
     );
-  }).pipe(Effect.withSpan("desktop.updates.startPollers"));
+  });
 
   const handleUpdateAvailable = Effect.fn("desktop.updates.handleUpdateAvailable")(function* (
     raw: unknown,
@@ -1379,6 +1449,23 @@ export const make = Effect.gen(function* () {
         void Effect.runPromiseWith(context)(effect);
       };
 
+      if (Option.isSome(config.updateNoticeFeed)) {
+        const feed = config.updateNoticeFeed.value;
+        const settings = yield* desktopSettings.get;
+        const disabledReason = yield* resolveDisabledReason;
+        yield* setState(yield* baseUpdateState(settings.updateChannel, disabledReason));
+        if (Option.isSome(disabledReason)) return;
+        yield* logUpdaterInfo("electron-updater is off; checking a git branch for newer builds", {
+          repository: feed.repository,
+          branch: feed.branch,
+        });
+        yield* startUpdatePollers(
+          (reason) => checkUpdateNotice(feed, reason),
+          UPDATE_NOTICE_POLL_INTERVAL,
+        );
+        return;
+      }
+
       const appUpdateYmlConfig = yield* readAppUpdateYml;
       yield* Ref.set(appUpdateYmlConfigRef, appUpdateYmlConfig);
 
@@ -1455,7 +1542,7 @@ export const make = Effect.gen(function* () {
         runEffect(handleUpdateDownloaded(info));
       });
 
-      yield* startUpdatePollers;
+      yield* startUpdatePollers(checkForUpdates, AUTO_UPDATE_POLL_INTERVAL);
     }).pipe(Effect.withSpan("desktop.updates.configure")),
     setChannel: Effect.fn("desktop.updates.setChannel")(function* (
       nextChannel: DesktopUpdateChannel,
@@ -1529,6 +1616,12 @@ export const make = Effect.gen(function* () {
       options?: { readonly allowDowngrade?: boolean },
     ) {
       yield* Effect.annotateCurrentSpan({ reason });
+      if (Option.isSome(config.updateNoticeFeed)) {
+        return {
+          checked: yield* checkUpdateNotice(config.updateNoticeFeed.value, reason),
+          state: yield* Ref.get(updateStateRef),
+        };
+      }
       if (!(yield* Ref.get(updaterConfiguredRef))) {
         return {
           checked: false,
