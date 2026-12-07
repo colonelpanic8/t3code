@@ -19352,6 +19352,14 @@
   "be82bbfef472ab44": "No se encontraron ajustes",
   "6dc60d2bf74253b3": "Mostrar todos los elementos de navegación",
   "4ffc7bec32e0b867": ["Elementos de navegación: ", ["enabled"], " de ", ["total"], " activados"],
+  "699a3317c5eb67ea": "Perfil",
+  "67db253ed852541e": "Predeterminado",
+  "00a20bbb481acee4": [
+    "Perfil de agente: ",
+    ["label"],
+    ". Un perfil de agente reemplaza tus instrucciones, skills y configuración de proveedor a nivel de usuario por las del perfil. El contexto del proyecto sigue aplicándose."
+  ],
+  "f709b39c4a9f08ad": "Perfil de agente",
   "23bb20e0decc5fe6": ["Copy ", ["label"], " path"],
   "187936078e7375f3": "Storage Locations",
   "d89a8c1d15b134f9": "T3 Code is using separate configuration, data, state, cache, and runtime directories.",
