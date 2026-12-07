@@ -21795,6 +21795,7 @@
   "75c9bfc379dc7215": "Uncached input",
   "4d2f2a8680252882": "Output",
   "3871b65032981a52": "Cache savings",
+  "b8e822e8b45a7d19": [["environment"], ": Showing its last reported usage until it connects."],
   "59e2cb8caa77614c": [
     "Counted once across environments sharing a transcript directory: ",
     ["sources"]
