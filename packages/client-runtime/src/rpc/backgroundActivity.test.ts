@@ -240,7 +240,7 @@ describe("mobile background activity", () => {
       const activity = makeActivity(appState);
       const environmentId = EnvironmentId.make("environment-call-test");
       const registry = EnvironmentRegistry.EnvironmentRegistry.of({
-        entries: yield* SubscriptionRef.make(new Map([[environmentId, {}]])),
+        entries: yield* SubscriptionRef.make(new Map([[environmentId, { enabled: true }]])),
         run: () => Effect.void,
       } as unknown as EnvironmentRegistry.EnvironmentRegistry["Service"]);
       yield* Layer.build(
