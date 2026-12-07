@@ -28,6 +28,7 @@ export interface EnvironmentUsageStatus {
   readonly label: string;
   readonly isPending: boolean;
   readonly isConnected: boolean;
+  readonly isConnecting: boolean;
   readonly canReadDiagnostics: boolean;
   readonly error: string | null;
   readonly summary: UsageSummary | null;
@@ -40,6 +41,7 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
     for (const [environmentId, presentation] of get(environmentPresentations.presentationsAtom)) {
       const label = presentation.entry.target.label;
       const isConnected = presentation.connection.phase === "connected";
+      const isConnecting = presentation.connection.phase === "connecting";
       const sessionResult = get(environmentSession.sessionStateAtom(environmentId));
       const access = resolveUsageAccess(
         {
@@ -51,7 +53,7 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
         mFallback,
       );
       if (!access.canReadDiagnostics) {
-        statuses.push({ environmentId, label, isConnected, ...access, summary: null });
+        statuses.push({ environmentId, label, isConnected, isConnecting, ...access, summary: null });
         continue;
       }
       const result = get(
@@ -68,6 +70,7 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
         label,
         isPending: result.waiting,
         isConnected,
+        isConnecting,
         canReadDiagnostics: true,
         error: result._tag === "Failure" ? msg("This environment could not report usage.") : null,
         summary: AsyncResult.getOrElse(result, () => null),
