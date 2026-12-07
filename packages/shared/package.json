@@ -16,6 +16,10 @@
       "types": "./src/markdownFileIcon.ts",
       "import": "./src/markdownFileIcon.ts"
     },
+    "./fleetEnrollment": {
+      "types": "./src/fleetEnrollment.ts",
+      "import": "./src/fleetEnrollment.ts"
+    },
     "./png": {
       "types": "./src/png.ts",
       "import": "./src/png.ts"
