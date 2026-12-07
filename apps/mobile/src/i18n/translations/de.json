@@ -13292,6 +13292,8 @@
   "dffc5fdf9ef947ab": "Letzte 7 Tage",
   "64b1023f84cd0e93": "Letzte 30 Tage",
   "1517292c613e1db1": "Letzte 90 Tage",
+  "59023a48d12ec0f1": "Alle",
+  "3ab4f889a53e08cf": "Gesamter Zeitraum",
   "987fe73f83ddde4a": [["error"], " Gespeicherte Summen werden angezeigt."],
   "8307e928c5f662f2": "Getrennt · gespeicherte Nutzung wird angezeigt",
   "9fbfd08266c021d7": "Warte auf Verbindung…",
@@ -13299,10 +13301,6 @@
   "76e9afff0ee7238b": "Nutzung wird aktualisiert…",
   "ce252445ae0cc578": "Nutzung ist aktuell",
   "a271445be61b4592": "Nutzungsumgebungen filtern",
-  "f1c45cccbcfd7a51": "Kosten pro Stunde",
-  "68fe54fc4a6d82fb": "Verarbeitete Tokens pro Stunde",
-  "49d64133cd934a93": "Kosten pro Tag",
-  "0c581a229e4b9f18": "Verarbeitete Tokens pro Tag",
   "a9f93d88f46da966": [
     ["share"],
     " der Kosten · ",
@@ -13327,19 +13325,6 @@
       }
     ]
   ],
-  "cf2ff8847f78cd79": [
-    "keine bekannten Preise · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "Token",
-        "other": "Tokens"
-      }
-    ]
-  ],
   "6ae2efb2b48d3ff6": [
     "Einmal gezählt über Umgebungen mit gemeinsamem Transkriptverzeichnis:",
     " ",
@@ -13349,7 +13334,6 @@
     }
   ],
   "d1c32e217a2344a5": "Anbieter-Transkripte werden gescannt…",
-  "49c4cd88ca4d260a": "Keine Aktivität in diesem Zeitraum.",
   "a3edb5a4f8bb2dce": "Fehler der Spracheingabe schließen",
   "e530f384a0d19632": "Diktieren abbrechen",
   "f03e8cc5b9869a42": "Diktieren beenden",
