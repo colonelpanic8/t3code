@@ -210,6 +210,8 @@ import * as Workflows from "../src/workflows/Workflows.ts";
 // oxlint-disable-next-line t3code/no-layout-command-approval-writes -- Test harness mounts Ws.layer which requires LayoutCommandApprovalWrites.
 import * as LayoutCommandApprovalWrites from "../src/workspace/LayoutCommandApprovalWrites.ts";
 import { ThreadWorktreeRestore } from "../src/workspace/restoreMissingWorktree.ts";
+import { VoiceLiveService } from "../src/voice/VoiceLiveService.ts";
+import { VoiceLiveToolExecutor } from "../src/voice/VoiceLiveToolExecutor.ts";
 import * as TaskFolders from "../src/workspace/TaskFolders.ts";
 import * as WorkspaceEntries from "../src/workspace/WorkspaceEntries.ts";
 import * as WorkspaceFileSystem from "../src/workspace/WorkspaceFileSystem.ts";
@@ -1425,6 +1427,8 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         ProviderInstallationGate.layer,
         FetchHttpClient.layer,
         FeatureFlags.layerTest(),
+        Layer.mock(VoiceLiveService)({}),
+        Layer.mock(VoiceLiveToolExecutor)({}),
       );
 
       const layerAllServices = Layer.mergeAll(
