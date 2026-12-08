@@ -8,7 +8,8 @@ export type ConnectionWakeup =
   | "application-active-long"
   | "application-focused"
   | "credentials-changed"
-  | "network-changed";
+  | "network-changed"
+  | "resync-requested";
 
 function isApplicationActiveWakeup(reason: ConnectionWakeup): boolean {
   return (
@@ -25,7 +26,7 @@ export function resetsRetryBackoff(reason: ConnectionWakeup): boolean {
 // A mobile resume leaves freshness to the supervisor's probe: a socket that answers it has
 // delivered every earlier update, and a socket that fails it is replaced, which resubscribes.
 export function shouldResubscribeAfterWakeup(reason: ConnectionWakeup): boolean {
-  return reason === "application-active";
+  return reason === "application-active" || reason === "resync-requested";
 }
 
 // A brief app switch (the mobile probe) does not justify listing the whole account again.
