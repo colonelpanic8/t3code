@@ -22162,6 +22162,8 @@
     "Einmal gezählt über Umgebungen mit gemeinsamem Transkriptverzeichnis: ",
     ["sources"]
   ],
+  "fc2d533acaa3c986": " (Summen enthalten die zuletzt gemeldete Nutzung)",
+  "c6f8c3b8376b2b72": " (nicht in den Summen enthalten)",
   "5758f87ffa26c1a3": [
     [
       "count",
@@ -22188,6 +22190,7 @@
     ]
   ],
   "19ace67a44293eba": "Nutzung",
+  "060da3a692cb5eea": "Für die ausgewählten Umgebungen ist keine Nutzung verfügbar. Prüfe oben ihren Verbindungsstatus oder aktualisiere.",
   "735721dc1728e03f": [
     "Die API-Schätzung schließt ",
     {

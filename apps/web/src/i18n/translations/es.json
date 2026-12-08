@@ -22074,6 +22074,8 @@
     "Contado una sola vez entre los entornos que comparten un directorio de transcripciones: ",
     ["sources"]
   ],
+  "fc2d533acaa3c986": " (los totales incluyen su último uso informado)",
+  "c6f8c3b8376b2b72": " (excluido de los totales)",
   "5758f87ffa26c1a3": [
     [
       "count",
@@ -22100,6 +22102,7 @@
     ]
   ],
   "19ace67a44293eba": "Uso",
+  "060da3a692cb5eea": "El uso no está disponible para los entornos seleccionados. Comprueba su estado de conexión arriba o intenta actualizar.",
   "735721dc1728e03f": [
     "La estimación de API excluye ",
     {

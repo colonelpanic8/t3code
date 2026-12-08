@@ -23706,6 +23706,8 @@
     "Liczone raz w środowiskach współdzielących katalog transkrypcji: ",
     ["sources"]
   ],
+  "fc2d533acaa3c986": " (sumy obejmują ostatnio zgłoszone użycie)",
+  "c6f8c3b8376b2b72": " (wykluczone z sum)",
   "5758f87ffa26c1a3": [
     [
       "count",
@@ -23736,6 +23738,7 @@
     ]
   ],
   "19ace67a44293eba": "Użycie",
+  "060da3a692cb5eea": "Użycie jest niedostępne dla wybranych środowisk. Sprawdź powyżej ich stan połączenia lub spróbuj odświeżyć.",
   "735721dc1728e03f": [
     "Szacunek API wyklucza ",
     {
