@@ -19370,6 +19370,8 @@
   "be82bbfef472ab44": "No se encontraron ajustes",
   "6dc60d2bf74253b3": "Mostrar todos los elementos de navegación",
   "4ffc7bec32e0b867": ["Elementos de navegación: ", ["enabled"], " de ", ["total"], " activados"],
+  "5fc83e63e028cfed": "Vista previa del navegador",
+  "60bd88de491547e1": "No se pudo abrir la ventana de vista previa.",
   "bc3081622d754cb0": "Espera a que termine o detenlo primero",
   "c2dfef76d41696fa": "Mover al nivel superior",
   "822c9bd1468ccea8": "No se pudo mover el hilo",
