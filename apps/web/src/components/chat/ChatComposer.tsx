@@ -247,7 +247,11 @@ import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
 import { buildPullRequestReferenceContext } from "../pullRequest/pullRequestDetail.logic";
-import { getComposerPromptInjectionState, getComposerReasoningStep } from "./composerProviderState";
+import {
+  getComposerPromptInjectionState,
+  getComposerReasoningStep,
+  selectComposerReasoningEffort,
+} from "./composerProviderState";
 import { readPromptUltrathink } from "./TraitsPicker";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import {
@@ -392,6 +396,8 @@ export interface ChatComposerHandle {
   isVoiceInputActive: () => boolean;
   isCaretAtStart: () => boolean;
   compactContext: () => void;
+  selectModel: (instanceId: ProviderInstanceId, model: string) => void;
+  selectReasoningEffort: (effort: string) => void;
   readSnapshot: () => {
     value: string;
     cursor: number;
@@ -3916,6 +3922,30 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         const range = composerEditorRef.current?.readSelectionRange();
         return range !== undefined && range.start === 0 && range.end === 0;
       },
+      selectModel: (instanceId: ProviderInstanceId, model: string) => {
+        onProviderModelSelect(instanceId, model);
+      },
+      selectReasoningEffort: (effort: string) => {
+        const change = selectComposerReasoningEffort({
+          provider: selectedProvider,
+          model: selectedModel,
+          models: selectedProviderModels,
+          modelOptions: composerModelOptions?.[selectedInstanceId],
+          prompt: promptRef.current,
+          effort,
+        });
+        if (change === null) return;
+        if (change.modelOptions) {
+          useComposerDraftStore
+            .getState()
+            .setProviderModelOptions(composerDraftTarget, selectedProvider, change.modelOptions, {
+              instanceId: selectedInstanceId,
+              model: selectedModel,
+              persistSticky: true,
+            });
+        }
+        if (change.prompt !== promptRef.current) editPromptFromTraitsStable(() => change.prompt);
+      },
       readSnapshot: () => {
         return readComposerSnapshotStable();
       },
@@ -4100,6 +4130,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       selectedProvider,
       selectedProviderModels,
       compactThreadContextStable,
+      onProviderModelSelect,
     ],
   );
 
