@@ -19249,6 +19249,14 @@
   "be82bbfef472ab44": "Inga inställningar hittades",
   "6dc60d2bf74253b3": "Visa alla navigeringsposter",
   "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"],
+  "2603c7ecc76868c0": "Visa ändringar",
+  "44d279519247b6cd": "En nyare sammansatt version har publicerats. Bygg om för att uppdatera.",
+  "733f39e0e4c7242e": [
+    "Den sammansatta versionen ",
+    ["version"],
+    " har publicerats. Bygg om för att uppdatera."
+  ],
+  "0d9a938937bb0477": "En nyare version har publicerats. Bygg om för att uppdatera.",
   "699a3317c5eb67ea": "Profil",
   "67db253ed852541e": "Standard",
   "00a20bbb481acee4": [
