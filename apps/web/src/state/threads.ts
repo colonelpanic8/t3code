@@ -168,7 +168,9 @@ export function createRunningThreadKeepAliveAtom<E>(input: {
 }
 
 export const runningThreadKeepAliveAtom = createRunningThreadKeepAliveAtom({
-  environmentIdsAtom: createLocalKeepAliveEnvironmentIdsAtom(environmentCatalog.unfilteredCatalogValueAtom),
+  environmentIdsAtom: createLocalKeepAliveEnvironmentIdsAtom(
+    environmentCatalog.unfilteredCatalogValueAtom,
+  ),
   threadsAtom: environmentThreadShells.environmentThreadsAtom,
   stateAtom: environmentThreads.stateAtom,
 });
