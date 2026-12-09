@@ -302,6 +302,10 @@ Switch off **Settings → Environments → Local environment** in the desktop ap
 
 If a server started with `t3 serve` already uses this computer's T3 home, the desktop app does not start a second one. Pair with it under **Available on this computer** in **Settings → Environments** (one-click pairing needs the same T3 Code version as the desktop app; otherwise run `t3 pair` and paste the link). To pick the mode for a single launch, start the desktop app with `--backend-mode=client-only` or `--backend-mode=managed`.
 
+## Group occasional machines
+
+Use [environment groups](./environment-groups.md) to declare which machines appear by default and show or hide a group for the current client session. Hidden environments stay connected.
+
 ## Troubleshooting
 
 See [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.
