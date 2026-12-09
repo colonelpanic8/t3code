@@ -23024,5 +23024,11 @@
   "56a3cb02e961194c": "Inga subagenter ännu",
   "1108860eb12b1a2c": "Öppna panelerna för subagenter, pull requests och ändringar proaktivt",
   "5343a6d5a58c9fee": "Öppna aktiva subagenter och länkade pull requests först. Annars öppnas Ändringar för redigeringar av minst 3 filer eller 50 rader.",
-  "03f05e395eb0ecad": "proaktiv öppna automatiskt subagenter agenter diff pull request pr högerpanel agent slutförd"
+  "03f05e395eb0ecad": "proaktiv öppna automatiskt subagenter agenter diff pull request pr högerpanel agent slutförd",
+  "38d876b76198cb3a": "överordnade tråden",
+  "aa569151733c9c9c": ["Svar här rapporteras till ", ["parent"]],
+  "288dbe4b9375018f": "Flytta upp den till toppnivå för att styra den själv: den slutar rapportera och stoppas inte längre med sin överordnade tråd.",
+  "a2f164cc4aa44609": "Du kan flytta upp den när dess pågående arbete är klart och har nått den överordnade tråden.",
+  "41400da8e25200a4": "Flytta upp",
+  "c9d36d4a900d544d": "Fortsätt rapportera"
 }
