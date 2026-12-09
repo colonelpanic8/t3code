@@ -65,6 +65,13 @@ export function normalizeProjectPathForComparison(value: string): string {
   return normalized;
 }
 
+export function normalizeFileMetadataPath(value: string): string {
+  const trimmed = value.trim();
+  return isWindowsDrivePath(trimmed) || isUncPath(trimmed)
+    ? normalizeProjectPathForComparison(trimmed)
+    : trimTrailingPathSeparators(value);
+}
+
 // Windows refuses these as file names, with or without an extension.
 const WINDOWS_RESERVED_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/;
 
@@ -106,6 +113,14 @@ export function foldLatinDiacritics(text: string): string {
     .replace(LATIN_FOLD_PATTERN, (letter) => LATIN_FOLDS[letter] ?? letter)
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "");
+}
+
+/** Lowercases and folds accented Latin letters, leaving marks on other scripts intact. */
+export function foldSearchText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFC")
+    .replace(/\p{Script=Latin}\p{M}*/gu, (letter) => foldLatinDiacritics(letter));
 }
 
 export function newProjectFolderName(name: string): string {
