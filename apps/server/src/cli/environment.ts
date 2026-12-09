@@ -35,9 +35,9 @@ import { expandHomePath } from "../os-jank.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import {
   authLocationFlags,
-  baseDirFlag,
   type CliAuthLocationFlags,
   resolveCliAuthConfig,
+  serverLocationFlags,
 } from "./config.ts";
 import { readSettingsObject, resolveSettingsPaths, updateSettingsFile } from "./theme.ts";
 
@@ -340,7 +340,7 @@ export class EnvironmentNameUsageError extends Schema.TaggedError<EnvironmentNam
  * server reads the file as it is saved and renames itself on every connected client.
  */
 const environmentNameCommand = Command.make("name", {
-  baseDir: baseDirFlag,
+  ...serverLocationFlags,
   reset: Flag.Boolean("reset").pipe(
     Flag.withDescription("Use the machine's name again."),
     Flag.withDefault(false),
@@ -353,7 +353,7 @@ const environmentNameCommand = Command.make("name", {
   Command.withDescription("Show or change this environment's name on every device."),
   Command.withHandler((flags) =>
     Effect.gen(function* () {
-      const { settingsPath } = yield* resolveSettingsPaths(flags.baseDir);
+      const { settingsPath } = yield* resolveSettingsPaths(flags);
       const name = Option.map(flags.name, (value) => value.trim());
       if (flags.reset && Option.isSome(name)) {
         return yield* new EnvironmentNameUsageError({
