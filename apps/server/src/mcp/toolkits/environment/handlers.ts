@@ -305,7 +305,15 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
         yield* check;
         const { settings } = yield* access;
         return preferences(
-          yield* settings.updateSettings(patch).pipe(Effect.mapError(unavailable)),
+          yield* settings.updateSettings(patch).pipe(
+            Effect.catchTags({
+              ManagedSettingWriteError: (error) =>
+                Effect.fail(
+                  new OrchestratorMcpFailure({ code: "capability_denied", message: error.message }),
+                ),
+              ServerSettingsError: () => Effect.fail(unavailable()),
+            }),
+          ),
         );
       });
       return yield* scope.thread === undefined
@@ -341,9 +349,15 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
                   current.mcpServers[name],
                   caller?.projectId,
                 );
-          const saved = yield* settings
-            .updateProjectMcpServer(projectId, name, entry)
-            .pipe(Effect.mapError(unavailable));
+          const saved = yield* settings.updateProjectMcpServer(projectId, name, entry).pipe(
+            Effect.catchTags({
+              ManagedSettingWriteError: (error) =>
+                Effect.fail(
+                  new OrchestratorMcpFailure({ code: "capability_denied", message: error.message }),
+                ),
+              ServerSettingsError: () => Effect.fail(unavailable()),
+            }),
+          );
           return mcpServersView(saved.projectSettingsOverrides[projectId]?.mcpServers ?? {});
         }
         const config =
@@ -356,7 +370,12 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
             Effect.mapError((error) =>
               error._tag === "ProviderMcpSignInError"
                 ? new OrchestratorMcpFailure({ code: "orchestration_error", message: error.detail })
-                : unavailable(),
+                : error._tag === "ManagedSettingWriteError"
+                  ? new OrchestratorMcpFailure({
+                      code: "capability_denied",
+                      message: error.message,
+                    })
+                  : unavailable(),
             ),
           );
         return mcpServersView(saved.mcpServers);
