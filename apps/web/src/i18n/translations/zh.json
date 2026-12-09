@@ -18066,6 +18066,14 @@
   "be82bbfef472ab44": "未找到设置",
   "6dc60d2bf74253b3": "显示所有导航项",
   "4ffc7bec32e0b867": ["导航项：已启用 ", ["enabled"], "/", ["total"], " 项"],
+  "699a3317c5eb67ea": "配置文件",
+  "67db253ed852541e": "默认",
+  "00a20bbb481acee4": [
+    "代理配置文件：",
+    ["label"],
+    "。代理配置文件会用其自身的指令、技能和提供方配置替换你的用户级设置。项目上下文仍然适用。"
+  ],
+  "f709b39c4a9f08ad": "代理配置文件",
   "23bb20e0decc5fe6": ["Copy ", ["label"], " path"],
   "187936078e7375f3": "Storage Locations",
   "d89a8c1d15b134f9": "T3 Code is using separate configuration, data, state, cache, and runtime directories.",

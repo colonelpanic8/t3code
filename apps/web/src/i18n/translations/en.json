@@ -19156,6 +19156,14 @@
   "be82bbfef472ab44": "No settings found",
   "6dc60d2bf74253b3": "Show all navigation entries",
   "4ffc7bec32e0b867": ["Navigation entries: ", ["enabled"], " of ", ["total"], " on"],
+  "699a3317c5eb67ea": "Profile",
+  "67db253ed852541e": "Default",
+  "00a20bbb481acee4": [
+    "Agent profile: ",
+    ["label"],
+    ". An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies."
+  ],
+  "f709b39c4a9f08ad": "Agent profile",
   "23bb20e0decc5fe6": ["Copy ", ["label"], " path"],
   "187936078e7375f3": "Storage Locations",
   "d89a8c1d15b134f9": "T3 Code is using separate configuration, data, state, cache, and runtime directories.",
