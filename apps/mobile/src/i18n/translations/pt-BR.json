@@ -1,6 +1,4 @@
 {
-  "20bcb51b72f81d18": "Carregar mesmo assim",
-  "ff043b6f11a3c75e": "Este arquivo é grande demais para a prévia.",
   "1cddd78588e82fc5": "Chats",
   "b6bcd5a674924f68": "Pull requests",
   "fa6d4078ba835d1f": "Issues",
@@ -469,12 +467,13 @@
   "0510d67033913b3f": "Não foi possível navegar por este ZIP",
   "af8f2a96e9672196": [["error"], " Salve o ZIP para abri-lo em outro app."],
   "7fcd2323ff2d0db8": "Ele pode estar incompleto ou danificado. Salve o ZIP para abri-lo em outro app.",
-  "c93f1b3dfbe58a92": "Grande demais para navegar aqui",
+  "ff043b6f11a3c75e": "Este arquivo é grande demais para a prévia.",
   "b401dc3c2f7e61bb": "Não foi possível baixar este ZIP",
   "8c18fd07bd45995d": "Verifique a conexão com este ambiente e tente novamente.",
   "da7046455e7d4ecb": "Abrindo ZIP...",
   "ea130b171ebcb8cd": "Download cancelado",
   "bde787813659d239": "O ZIP não foi baixado. Tente novamente para listar os arquivos dele.",
+  "20bcb51b72f81d18": "Carregar mesmo assim",
   "fecb660d5f347ef9": "Salvar ZIP",
   "1b3dad9b33723237": [
     [
@@ -501,6 +500,7 @@
     ]
   ],
   "dacf5e91681c0bf1": "Voltar",
+  "c93f1b3dfbe58a92": "Grande demais para navegar aqui",
   "e484739922d1e141": [
     "As prévias param em ",
     ["size"],
@@ -3595,6 +3595,13 @@
   "46537f0d9f731ba8": "Não foi possível abrir a página de login.",
   "26b95e1b582381ed": "Aprove o acesso no navegador. Depois ele abre uma página que pode não carregar: copie o endereço dessa página e cole aqui.",
   "08ace06c89b1257e": "Concluir login",
+  "59663bc2895bd020": "Thread não encontrada",
+  "c7e754bdace59255": ["Ela pode ter sido excluída ou não estar em ", ["environment"], "."],
+  "9950fe1527269349": "Ambiente não adicionado",
+  "1ff116090cdf42cb": "Adicione-o para abrir esta thread.",
+  "3751256d2cd6d469": "Copiar caminho completo",
+  "a8d56811af708de0": "Copiar caminho relativo",
+  "dc739255cb39d311": "Abrir no visualizador de arquivos",
   "9fe86c1eda93d28b": ["Imagem indisponível. ", ["detail"]],
   "b0869ddd3f0cf8c2": "Esta conexão não consegue ler arquivos do host. Pareie novamente com um novo link para vê-lo.",
   "bd07c6957afd1119": "Não foi possível carregar o trabalho do subagente.",
@@ -3877,6 +3884,7 @@
   "2a114c4f5385d50d": "Carregando a saída…",
   "6c7a46304d5a10a9": ["Limite de uso atingido. Tente novamente após ", ["resetTime"], "."],
   "1879b8ed43369156": "Limite de uso atingido.",
+  "8657b4fbc05cc08e": "Verificar conta Google",
   "6000c9d9d237a5f1": "Informe um caminho do workspace",
   "0cd7bc65f49511c7": "Plano salvo no workspace",
   "63dd1b5421a581ed": "Não foi possível salvar o plano",
@@ -3973,6 +3981,7 @@
   "9740d4ee4eb5763d": "Cancelado",
   "efb476970bebe324": "Interrompido",
   "9e54267112d61252": "Outros",
+  "47405be6479f2642": "Thread",
   "4c363d865e9f082e": "Escolha um projeto",
   "5d3ec9d6b326fe06": "Não foi possível iniciar a triagem",
   "38f9abb166d8185b": [["message"], " Execute ", ["command"], " em um terminal naquela máquina."],
@@ -10549,12 +10558,8 @@
   ],
   "aa738d5fa6a52e05": "Esta conexão não pode alterar anexos.",
   "887ada5ce3e05577": "Remova os anexos do editor de mensagens antes de editar esta mensagem.",
-  "47405be6479f2642": "Thread",
   "3326a14ee3ac5341": "Adicionar ao chat",
-  "3751256d2cd6d469": "Copiar caminho completo",
-  "a8d56811af708de0": "Copiar caminho relativo",
   "e3c66e03f487e479": "Copiar URL",
-  "dc739255cb39d311": "Abrir no visualizador de arquivos",
   "bfea4e1c08096661": "Salvando vídeo…",
   "185e40f146327a75": "Salvando imagem…",
   "4a9289e77a1b2b26": "Abrindo menu de compartilhamento…",
@@ -10893,6 +10898,7 @@
   "25ea9413fd563724": "Falha ao parear com o ambiente.",
   "ba2b444c4aebc6ec": "Esta conexão não pode atualizar o branch da thread.",
   "9ca21d8f7622f31a": "Os anexos não estão prontos",
+  "42e35a6d1296e101": "Anexos demais",
   "e8e508394f9ae7ab": "Aguarde os envios terminarem ou tente novamente os que falharam.",
   "7f900c33fec31cf9": [
     [
@@ -10917,7 +10923,6 @@
   "ee73f305272c8fa9": "Não foi possível salvar a mensagem da fila",
   "023ea5007bca3f66": "Aguarde a conclusão das alterações no rascunho antes de salvar.",
   "452f59906fb9d03b": "Adicione uma mensagem",
-  "42e35a6d1296e101": "Anexos demais",
   "84c79b5ed7054100": "Mensagem na fila não atualizada",
   "d73ffe0a484114e2": [
     "Uma mensagem da fila não pode ir para um chat paralelo. Remova ",
@@ -12495,8 +12500,39 @@
     " não tem nenhum modelo disponível. Instale um provedor ou entre em um lá para escolher um."
   ],
   "3a3930717d8d73b4": "Seu rascunho está salvo neste dispositivo. Conecte-se a um ambiente para escolher o primeiro modelo.",
-  "8110118e77641eb1": "Adicione um ambiente antes de criar uma tarefa.",
-  "bcac0eb9a240997a": "Carregando projetos do ambiente salvo.",
+  "c536501c7529372a": "Escolha onde executar o que você compartilhou",
+  "801b4cddb8c18a40": "Escolha onde executar a imagem que você compartilhou",
+  "68f803ba99662b93": "Escolha onde executar o arquivo que você compartilhou",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Escolha onde executar as ", ["count"], " imagens que você compartilhou"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Escolha onde executar os ", ["count"], " arquivos que você compartilhou"]
+      }
+    ]
+  ],
+  "1543e498e4ea156e": "Iniciar uma tarefa",
+  "ae2c1e09f2e9ee3a": "Escolher ambiente",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " projeto"],
+        "other": [["count"], " projetos"]
+      }
+    ]
+  ],
   "ead55509946ea5e7": "Escolha um projeto para o que você compartilhou",
   "993aae06fd910ae5": "Escolha um projeto para a imagem que você compartilhou",
   "220234895929e582": "Escolha um projeto para o arquivo que você compartilhou",
@@ -12520,7 +12556,6 @@
       }
     ]
   ],
-  "1543e498e4ea156e": "Iniciar uma tarefa",
   "c8167d85aa7c6334": "Não foi possível trocar de projeto",
   "37f13f7bf80e0cb6": "Não foi possível atualizar a reserva do conteúdo compartilhado.",
   "65981672e5826f72": "Não foi possível carregar os rascunhos salvos. Tente novamente.",
@@ -12746,12 +12781,8 @@
   "62180f6d3648fd2f": "Nenhuma mensagem aguardando nesta fila.",
   "d506b798402041ab": "Enviar agora",
   "93588122692ad0be": "Abrindo thread…",
-  "9950fe1527269349": "Ambiente não adicionado",
-  "1ff116090cdf42cb": "Adicione-o para abrir esta thread.",
   "8f8642c009bcb299": [["environment"], " está desativado"],
-  "59663bc2895bd020": "Thread não encontrada",
   "25d88defe97b83fd": "Ative-o para abrir esta thread.",
-  "c7e754bdace59255": ["Ela pode ter sido excluída ou não estar em ", ["environment"], "."],
   "3736b4f57bef5d72": "Ativar",
   "867fcf71df86d4e0": ["Conectando a ", ["environment"]],
   "004a7c346792b455": ["Não foi possível alcançar ", ["environment"]],
@@ -12893,6 +12924,12 @@
   "3156e97be5954f86": "Worktree atual",
   "f7f2709e6c390635": "Não foi possível trocar de máquina",
   "432b9348e3be0d06": "O servidor não conseguiu preparar a triagem.",
+  "2856eaec062492f4": "Não foi possível carregar os projetos",
+  "a20db2ec4e457672": "Carregando projetos",
+  "2756cf9333ee6462": "Carregando projetos do ambiente selecionado.",
+  "de173ba7c2adbf18": "O ambiente selecionado não informou nenhum projeto.",
+  "8110118e77641eb1": "Adicione um ambiente antes de criar uma tarefa.",
+  "bcac0eb9a240997a": "Carregando projetos do ambiente salvo.",
   "d709f5b9ca38b7d9": "Enviando…",
   "55122b5dbc32e6d1": "A descoberta de provedores falhou.",
   "346e42415ac6d374": "Saída anterior não mostrada",
@@ -12971,7 +13008,6 @@
   "dcdf040dcbb09692": "Tentar preparar o workspace novamente",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
   "7d74a624fd65f8a2": "Mantenha pressionado para copiar.",
-  "8657b4fbc05cc08e": "Verificar conta Google",
   "5bc8a1e94c73fec7": [["preview"], ", a chamada de ferramenta falhou"],
   "8c619cae0c6c6a08": [["preview"], ", conectado"],
   "366f45c9a43941f7": "Abre a thread deste agente. Mantenha pressionado para copiar.",
