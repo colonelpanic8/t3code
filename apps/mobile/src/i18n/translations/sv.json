@@ -13853,5 +13853,12 @@
   "5a6ecd53c23f1ef1": [["address"], " · parkopplad direkt"],
   "d26940b4c84bc412": "Det gick inte att parkoppla direkt",
   "cf60d69dc03bf548": "Den här rutten ändrades eller togs bort under parkopplingen.",
-  "20102b1884591f73": "Inga agenter än"
+  "20102b1884591f73": "Inga agenter än",
+  "f93d4a28971c294e": "Flytta tillbaka under överordnad tråd",
+  "19d0559e8a048322": "Rapportera till ursprungstråden igen",
+  "12e99ef5edc324d4": "Kan inte flytta tillbaka ännu",
+  "c65a061becae6ce9": "Flytta tillbaka under överordnad tråd?",
+  "8fb5682be8c20249": "Den försvinner från din lista och rapporterar till ursprungstråden igen.",
+  "6e9df62030570107": "Flytta tillbaka",
+  "d08a7f49b7e5871c": "Kunde inte flytta tillbaka tråden"
 }

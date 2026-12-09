@@ -60,6 +60,7 @@ import {
 import { buildPhysicalToLogicalProjectKeyMap } from "../sidebarProjectGrouping";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import {
+  threadPopInAvailability,
   threadPopOutAvailability,
   type ThreadPopOutAvailability,
 } from "@t3tools/client-runtime/state/thread-relationships";
@@ -68,7 +69,12 @@ import { useAtomQueryRunner } from "../state/use-atom-query-runner";
 import { useCopyToClipboard } from "./useCopyToClipboard";
 import { useNewThreadHandler } from "./useHandleNewThread";
 import { useClientSettings } from "./useSettings";
-import { canTurnThreadIntoProject, usePopOutThread, useThreadActions } from "./useThreadActions";
+import {
+  canTurnThreadIntoProject,
+  usePopInThread,
+  usePopOutThread,
+  useThreadActions,
+} from "./useThreadActions";
 
 function failureToast(title: string, error: unknown) {
   toastManager.add(
@@ -113,6 +119,7 @@ export function useThreadActionMenu(input: {
   } = useThreadActions();
   const setThreadGroups = useSetThreadGroups();
   const popOutThread = usePopOutThread();
+  const popInThread = usePopInThread();
   const loadPopOutParent = useAtomQueryRunner(orchestrationEnvironment.popOutParent);
   const regenerateThreadTitle = useOrchestrationCommand(threadEnvironment.regenerateTitle, {
     reportFailure: false,
@@ -180,6 +187,7 @@ export function useThreadActionMenu(input: {
         threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
       canTurnIntoProject: canTurnThreadIntoProject(threadRef),
       ...(popOut ? { popOut } : {}),
+      popIn: threadPopInAvailability(thread.source),
     });
     const run = async (action: ThreadActionMenuId) => {
       const api = readLocalApi();
@@ -318,6 +326,9 @@ export function useThreadActionMenu(input: {
           return;
         case "pop-out":
           await reportFailure(m(msg("Failed to pop out thread")), () => popOutThread(threadRef));
+          return;
+        case "pop-in":
+          await reportFailure(m(msg("Failed to pop thread back in")), () => popInThread(threadRef));
           return;
         case "share-guest":
           openGuestShareDialog(threadRef);

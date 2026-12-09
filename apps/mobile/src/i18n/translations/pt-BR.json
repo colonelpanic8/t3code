@@ -13991,5 +13991,12 @@
   "5a6ecd53c23f1ef1": [["address"], " · pareado diretamente"],
   "d26940b4c84bc412": "Não foi possível parear diretamente",
   "cf60d69dc03bf548": "Esta rota foi alterada ou removida durante o pareamento.",
-  "20102b1884591f73": "Nenhum agente ainda"
+  "20102b1884591f73": "Nenhum agente ainda",
+  "f93d4a28971c294e": "Devolver à conversa principal",
+  "19d0559e8a048322": "Voltar a reportar à conversa de origem",
+  "12e99ef5edc324d4": "Ainda não é possível devolver",
+  "c65a061becae6ce9": "Devolver à conversa principal?",
+  "8fb5682be8c20249": "Ela sai da sua lista e volta a reportar à conversa de origem.",
+  "6e9df62030570107": "Devolver",
+  "d08a7f49b7e5871c": "Não foi possível devolver a conversa"
 }

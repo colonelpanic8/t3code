@@ -14052,5 +14052,12 @@
   "5a6ecd53c23f1ef1": [["address"], " · associé directement"],
   "d26940b4c84bc412": "Impossible d’associer directement",
   "cf60d69dc03bf548": "Cette route a été modifiée ou supprimée pendant l’association.",
-  "20102b1884591f73": "Pas encore d’agent"
+  "20102b1884591f73": "Pas encore d’agent",
+  "f93d4a28971c294e": "Remettre sous son fil parent",
+  "19d0559e8a048322": "Rendre compte à nouveau au fil d'origine",
+  "12e99ef5edc324d4": "Retour encore impossible",
+  "c65a061becae6ce9": "Remettre sous son fil parent ?",
+  "8fb5682be8c20249": "Il quitte votre liste et rend à nouveau compte au fil d’origine.",
+  "6e9df62030570107": "Remettre",
+  "d08a7f49b7e5871c": "Impossible de remettre le fil sous son parent"
 }

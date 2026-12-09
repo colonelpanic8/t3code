@@ -14011,5 +14011,12 @@
   "5a6ecd53c23f1ef1": [["address"], " · emparejado directamente"],
   "d26940b4c84bc412": "No se pudo emparejar directamente",
   "cf60d69dc03bf548": "Esta ruta se modificó o se eliminó durante el emparejamiento.",
-  "20102b1884591f73": "Aún no hay agentes"
+  "20102b1884591f73": "Aún no hay agentes",
+  "f93d4a28971c294e": "Devolver a su hilo principal",
+  "19d0559e8a048322": "Volver a informar al hilo de origen",
+  "12e99ef5edc324d4": "Aún no se puede devolver",
+  "c65a061becae6ce9": "¿Devolver a su hilo principal?",
+  "8fb5682be8c20249": "Sale de tu lista y vuelve a informar al hilo de origen.",
+  "6e9df62030570107": "Devolver",
+  "d08a7f49b7e5871c": "No se pudo devolver el hilo"
 }
