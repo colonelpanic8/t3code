@@ -14045,5 +14045,12 @@
   "5a6ecd53c23f1ef1": [["address"], " · direkt gekoppelt"],
   "d26940b4c84bc412": "Direkte Kopplung fehlgeschlagen",
   "cf60d69dc03bf548": "Diese Route wurde während der Kopplung geändert oder entfernt.",
-  "20102b1884591f73": "Noch keine Agenten"
+  "20102b1884591f73": "Noch keine Agenten",
+  "f93d4a28971c294e": "Zurück unter den übergeordneten Thread",
+  "19d0559e8a048322": "Wieder an den Ursprungs-Thread berichten",
+  "12e99ef5edc324d4": "Zurückverschieben noch nicht möglich",
+  "c65a061becae6ce9": "Zurück unter den übergeordneten Thread?",
+  "8fb5682be8c20249": "Er verschwindet aus deiner Liste und berichtet wieder an den Ursprungs-Thread.",
+  "6e9df62030570107": "Zurückverschieben",
+  "d08a7f49b7e5871c": "Thread konnte nicht zurückverschoben werden"
 }

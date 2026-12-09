@@ -15090,5 +15090,12 @@
   "5a6ecd53c23f1ef1": [["address"], " · sparowano bezpośrednio"],
   "d26940b4c84bc412": "Nie udało się sparować bezpośrednio",
   "cf60d69dc03bf548": "Podczas parowania ta trasa została zmieniona lub usunięta.",
-  "20102b1884591f73": "Brak agentów"
+  "20102b1884591f73": "Brak agentów",
+  "f93d4a28971c294e": "Przywróć pod wątek nadrzędny",
+  "19d0559e8a048322": "Znów raportuj do wątku źródłowego",
+  "12e99ef5edc324d4": "Nie można jeszcze przywrócić",
+  "c65a061becae6ce9": "Przywrócić pod wątek nadrzędny?",
+  "8fb5682be8c20249": "Zniknie z listy i znów będzie raportować do wątku źródłowego.",
+  "6e9df62030570107": "Przywróć",
+  "d08a7f49b7e5871c": "Nie można przywrócić wątku"
 }

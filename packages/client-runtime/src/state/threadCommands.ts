@@ -43,6 +43,7 @@ import {
   forkThreadFromRun,
   markThreadUnread,
   popOutThread,
+  popInThread,
   mergeThreadBack,
   promoteQueuedRun,
   resumeThreadQueue,
@@ -380,6 +381,12 @@ export function createThreadEnvironmentAtoms<R, E>(
       scheduler,
       concurrency,
     }),
+    popIn: createEnvironmentCommand(runtime, {
+      label: "environment-data:commands:thread:pop-in",
+      execute: popInThread,
+      scheduler,
+      concurrency,
+    }),
     updateMetadata: createEnvironmentCommand(runtime, {
       label: "environment-data:commands:thread:update-metadata",
       execute: updateThreadMetadata,
@@ -590,6 +597,7 @@ export function createThreadEnvironmentAtoms<R, E>(
   const commands = {
     ...sent,
     popOut: rowAction(sent.popOut),
+    popIn: rowAction(sent.popIn),
     delete: rowAction(sent.delete),
     archive: rowAction(sent.archive),
     unarchive: rowAction(sent.unarchive),
