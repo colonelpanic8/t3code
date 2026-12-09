@@ -22217,6 +22217,10 @@
   "75c9bfc379dc7215": "Entrée hors cache",
   "4d2f2a8680252882": "Sortie",
   "3871b65032981a52": "Économies de cache",
+  "b8e822e8b45a7d19": [
+    ["environment"],
+    " : affichage de sa dernière utilisation signalée jusqu’à sa connexion."
+  ],
   "59e2cb8caa77614c": [
     "Compté une seule fois pour les environnements qui partagent un répertoire de transcriptions : ",
     ["sources"]

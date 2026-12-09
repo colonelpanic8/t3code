@@ -22126,6 +22126,7 @@
   "75c9bfc379dc7215": "Entrada sem cache",
   "4d2f2a8680252882": "Saída",
   "3871b65032981a52": "Economia com cache",
+  "b8e822e8b45a7d19": [["environment"], ": mostrando o último uso informado até que se conecte."],
   "59e2cb8caa77614c": [
     "Contado uma vez entre ambientes que compartilham um diretório de transcrições: ",
     ["sources"]
