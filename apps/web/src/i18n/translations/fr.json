@@ -23290,5 +23290,11 @@
   "56a3cb02e961194c": "Aucun sous-agent pour le moment",
   "1108860eb12b1a2c": "Ouvrir proactivement les panneaux des sous-agents, des pull requests et des modifications",
   "5343a6d5a58c9fee": "Ouvre d’abord les sous-agents actifs et les pull requests associées. Sinon, ouvre Modifications pour des changements touchant au moins 3 fichiers ou 50 lignes.",
-  "03f05e395eb0ecad": "proactif ouvrir automatiquement sous-agents agents diff pull request pr panneau de droite agent fin"
+  "03f05e395eb0ecad": "proactif ouvrir automatiquement sous-agents agents diff pull request pr panneau de droite agent fin",
+  "38d876b76198cb3a": "le fil parent",
+  "aa569151733c9c9c": ["Les réponses ici sont remontées à ", ["parent"]],
+  "288dbe4b9375018f": "Déplacez-le au premier niveau pour le piloter vous-même : il ne remonte plus ses réponses et ne s’arrête plus avec son parent.",
+  "a2f164cc4aa44609": "Vous pourrez le déplacer au premier niveau une fois son travail en cours terminé et remonté à son parent.",
+  "41400da8e25200a4": "Déplacer",
+  "c9d36d4a900d544d": "Continuer à remonter"
 }
