@@ -1015,6 +1015,8 @@ const layerMakeRoutes = Layer.mergeAll(
     ).pipe(Layer.provideMerge(HandoffGit.layer)),
   ),
   Layer.provide(ManagedPeerLinks.layer),
+  // Layer pipes take at most 20 arguments.
+).pipe(
   // Share the service so HTTP/WS clients single-flight reads and invalidate each other's cached patches.
   Layer.provide(layerPullRequestService),
   Layer.provide(layerThreadIssueService),
