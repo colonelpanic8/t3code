@@ -19492,6 +19492,8 @@
   "be82bbfef472ab44": "Aucun paramètre trouvé",
   "6dc60d2bf74253b3": "Afficher tous les éléments de navigation",
   "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"],
+  "5fc83e63e028cfed": "Aperçu du navigateur",
+  "60bd88de491547e1": "Impossible d’ouvrir la fenêtre d’aperçu.",
   "bc3081622d754cb0": "Attendez la fin ou arrêtez-le d'abord",
   "c2dfef76d41696fa": "Déplacer au premier niveau",
   "822c9bd1468ccea8": "Impossible de déplacer le fil",
