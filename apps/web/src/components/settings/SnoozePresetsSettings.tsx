@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   DEFAULT_SNOOZE_PRESETS,
+  MAX_SNOOZE_PRESET_DAYS,
   MAX_SNOOZE_PRESET_MINUTES,
   MAX_SNOOZE_PRESETS,
   SnoozePresetDay,
@@ -12,13 +13,18 @@ import {
   snoozePresetId,
 } from "@t3tools/client-runtime/state/thread-settled";
 import * as Equal from "effect/Equal";
-import * as Schema from "effect/Schema";
 import { msg, T, useGT, useLocale, useMessages, Var, plural, type Msg } from "gt-react";
 import { PlusIcon, XIcon } from "lucide-react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
-import { reconcileSnoozeDraft, sortSnoozeRows } from "./SnoozePresetsSettings.logic";
+import {
+  type KindMemory,
+  reconcileSnoozeDraft,
+  rememberKind,
+  sortSnoozeRows,
+  withWhen,
+} from "./SnoozePresetsSettings.logic";
 import { formatShortTimestamp } from "../../timestampFormat";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -49,8 +55,12 @@ const UNIT_LABELS: Record<DurationUnit, (values: { count: number }) => string | 
   days: ({ count }: { count: number }) => msg`${plural({ count }, { one: "day", other: "days" })}`,
 };
 
-const WHEN_LABELS: Record<"after" | "today" | "tomorrow", string | Msg> = {
+type WhenValue = "after" | "days" | SnoozePresetDay;
+const WHEN_LABELS: Record<"after" | "days" | "today" | "tomorrow", string | Msg> = {
   after: msg({ context: "snooze for a duration, as in: In 2 hours" })`In`,
+  days: msg({
+    context: "snooze until a time of day some days from today, as in: In 3 days at 09:00",
+  })`In … days`,
   today: msg("Today"),
   tomorrow: msg("Tomorrow"),
 };
@@ -66,11 +76,11 @@ const WEEKDAY_DATES: Record<Exclude<SnoozePresetDay, "today" | "tomorrow">, Date
 };
 
 function whenLabel(
-  value: "after" | SnoozePresetDay,
+  value: WhenValue,
   resolve: (message: string | Msg) => string,
   locale: string,
 ): string {
-  if (value === "after" || value === "today" || value === "tomorrow") {
+  if (value === "after" || value === "days" || value === "today" || value === "tomorrow") {
     return resolve(WHEN_LABELS[value]);
   }
   const name = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(
@@ -78,7 +88,7 @@ function whenLabel(
   );
   return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 }
-const WHEN_VALUES = ["after", ...SnoozePresetDay.literals] as const;
+const WHEN_VALUES: ReadonlyArray<WhenValue> = ["after", "days", ...SnoozePresetDay.literals];
 
 // Offered in order when adding, skipping any already in the list.
 const ADD_CANDIDATES: ReadonlyArray<SnoozePresetSetting> = [
@@ -86,6 +96,7 @@ const ADD_CANDIDATES: ReadonlyArray<SnoozePresetSetting> = [
   { kind: "after", minutes: 30 },
   { kind: "at", day: "saturday", time: "09:00" },
   { kind: "after", minutes: 24 * 60 },
+  { kind: "days", days: 7, time: "09:00" },
 ];
 
 function splitMinutes(minutes: number): { amount: number; unit: DurationUnit } {
@@ -115,25 +126,6 @@ export function sameSnoozePresets(
   const ids = (presets: ReadonlyArray<SnoozePresetSetting>) =>
     presets.map(snoozePresetId).toSorted();
   return Equal.equals(ids(left), ids(right));
-}
-
-const isSnoozePresetDay = Schema.is(SnoozePresetDay);
-
-interface KindMemory {
-  readonly minutes: number;
-  readonly time: string;
-}
-
-function withWhen(
-  preset: SnoozePresetSetting,
-  when: string,
-  memory: KindMemory,
-): SnoozePresetSetting | null {
-  if (when === "after") {
-    return preset.kind === "after" ? preset : { kind: "after", minutes: memory.minutes };
-  }
-  if (!isSnoozePresetDay(when)) return null;
-  return { kind: "at", day: when, time: preset.kind === "at" ? preset.time : memory.time };
 }
 
 /**
@@ -364,10 +356,10 @@ function SnoozePresetFields(props: {
   const m = useMessages();
   const locale = useLocale();
   const { preset, onChange } = props;
-  const when = preset.kind === "after" ? "after" : preset.day;
-  // Switching between a duration and a set time keeps the other kind's last value, so a
-  // misclick on "When" can be undone without retyping it.
-  const [memory, setMemory] = useState<KindMemory>({ minutes: 60, time: "09:00" });
+  const when = preset.kind === "at" ? preset.day : preset.kind;
+  // Switching kinds keeps the other kinds' last values, so a misclick on "When" can be
+  // undone without retyping them.
+  const [memory, setMemory] = useState<KindMemory>({ minutes: 60, days: 2, time: "09:00" });
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <Select
@@ -376,13 +368,7 @@ function SnoozePresetFields(props: {
         onValueChange={(value) => {
           const next = value === null ? null : withWhen(preset, value, memory);
           if (!next) return;
-          if (next.kind !== preset.kind) {
-            setMemory(
-              preset.kind === "after"
-                ? { ...memory, minutes: preset.minutes }
-                : { ...memory, time: preset.time },
-            );
-          }
+          if (next.kind !== preset.kind) setMemory(rememberKind(memory, preset));
           onChange(next);
         }}
       >
@@ -404,6 +390,14 @@ function SnoozePresetFields(props: {
         />
       ) : (
         <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {preset.kind === "days" ? (
+            <AmountField
+              amount={preset.days}
+              max={MAX_SNOOZE_PRESET_DAYS}
+              label={gt({ context: "number of days from today" })`Days`}
+              onChange={(days) => onChange({ ...preset, days })}
+            />
+          ) : null}
           <span className="text-xs text-muted-foreground">
             {gt({ context: "before a time of day, as in: Monday at 09:00" })`at`}
           </span>
@@ -434,41 +428,14 @@ function DurationFields(props: { minutes: number; onChange: (minutes: number) =>
   const unit =
     props.minutes % UNIT_MINUTES[chosenUnit] === 0 ? chosenUnit : splitMinutes(props.minutes).unit;
   const amount = props.minutes / UNIT_MINUTES[unit];
-  const maxAmount = Math.floor(MAX_SNOOZE_PRESET_MINUTES / UNIT_MINUTES[unit]);
-  // Typing stays local until the field commits (blur, Enter, or a step), so half-typed
-  // values never reach the server.
-  const [draft, setDraft] = useState<number | null>(amount);
-  const [draftSource, setDraftSource] = useState(`${props.minutes}:${unit}`);
-  if (draftSource !== `${props.minutes}:${unit}`) {
-    setDraftSource(`${props.minutes}:${unit}`);
-    setDraft(amount);
-  }
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <NumberField
-        size="sm"
-        className="w-32"
-        min={1}
-        max={maxAmount}
-        step={1}
-        value={draft}
-        onValueChange={setDraft}
-        onValueCommitted={(value) => {
-          if (value === null) {
-            setDraft(amount);
-            return;
-          }
-          const next = Math.min(maxAmount, Math.max(1, Math.round(value)));
-          setDraft(next);
-          if (next !== amount) props.onChange(next * UNIT_MINUTES[unit]);
-        }}
-      >
-        <NumberFieldGroup>
-          <NumberFieldDecrement aria-label={gt`Decrease`} />
-          <NumberFieldInput aria-label={gt`Amount`} onKeyDown={commitNumberFieldOnEnter} />
-          <NumberFieldIncrement aria-label={gt`Increase`} />
-        </NumberFieldGroup>
-      </NumberField>
+      <AmountField
+        amount={amount}
+        max={Math.floor(MAX_SNOOZE_PRESET_MINUTES / UNIT_MINUTES[unit])}
+        label={gt`Amount`}
+        onChange={(next) => props.onChange(next * UNIT_MINUTES[unit])}
+      />
       <Select
         value={unit}
         items={Object.fromEntries(
@@ -500,5 +467,49 @@ function DurationFields(props: { minutes: number; onChange: (minutes: number) =>
         </SelectPopup>
       </Select>
     </div>
+  );
+}
+
+function AmountField(props: {
+  amount: number;
+  max: number;
+  label: string;
+  onChange: (amount: number) => void;
+}) {
+  const gt = useGT();
+  const { amount, max } = props;
+  // Typing stays local until the field commits (blur, Enter, or a step), so half-typed
+  // values never reach the server.
+  const [draft, setDraft] = useState<number | null>(amount);
+  const [draftSource, setDraftSource] = useState(amount);
+  if (draftSource !== amount) {
+    setDraftSource(amount);
+    setDraft(amount);
+  }
+  return (
+    <NumberField
+      size="sm"
+      className="w-32"
+      min={1}
+      max={max}
+      step={1}
+      value={draft}
+      onValueChange={setDraft}
+      onValueCommitted={(value) => {
+        if (value === null) {
+          setDraft(amount);
+          return;
+        }
+        const next = Math.min(max, Math.max(1, Math.round(value)));
+        setDraft(next);
+        if (next !== amount) props.onChange(next);
+      }}
+    >
+      <NumberFieldGroup>
+        <NumberFieldDecrement aria-label={gt`Decrease`} />
+        <NumberFieldInput aria-label={props.label} onKeyDown={commitNumberFieldOnEnter} />
+        <NumberFieldIncrement aria-label={gt`Increase`} />
+      </NumberFieldGroup>
+    </NumberField>
   );
 }
