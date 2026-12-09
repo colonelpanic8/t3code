@@ -22222,6 +22222,8 @@
     "Compté une seule fois pour les environnements qui partagent un répertoire de transcriptions : ",
     ["sources"]
   ],
+  "fc2d533acaa3c986": " (les totaux incluent sa dernière utilisation signalée)",
+  "c6f8c3b8376b2b72": " (exclu des totaux)",
   "5758f87ffa26c1a3": [
     [
       "count",
@@ -22248,6 +22250,7 @@
     ]
   ],
   "19ace67a44293eba": "Utilisation",
+  "060da3a692cb5eea": "L’utilisation n’est pas disponible pour les environnements sélectionnés. Vérifiez leur état de connexion ci-dessus ou actualisez.",
   "735721dc1728e03f": [
     "L’estimation API exclut ",
     {
