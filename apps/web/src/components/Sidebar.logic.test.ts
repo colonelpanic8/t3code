@@ -890,11 +890,12 @@ describe("Working shelf (beta)", () => {
 
 describe("resolveSidebarRouteReveal", () => {
   const scopedProjectKeys = new Set(["environment-test:project-scoped"]);
+  const scopedEnvironmentIds = new Set([EnvironmentId.make("environment-other")]);
   const hidden = makeThreadFixture({ projectId: ProjectId.make("project-other") });
   const hiddenKey = "environment-test:thread-test";
   const findThread = (key: string) => (key === hiddenKey ? hidden : undefined);
 
-  it("widens the scope for a newly opened thread the scope hides", () => {
+  it("widens the project scope for a newly opened thread the project scope hides", () => {
     expect(
       resolveSidebarRouteReveal({
         reveal: { observedKey: "environment-test:other", pendingKey: null },
@@ -905,7 +906,55 @@ describe("resolveSidebarRouteReveal", () => {
         delegatedUnderParent: new Set(),
         findThread,
       }),
-    ).toEqual({ pendingKey: hiddenKey, widensScope: true });
+    ).toEqual({
+      pendingKey: hiddenKey,
+      widensScope: true,
+      widensProjectScope: true,
+      widensEnvironmentScope: false,
+    });
+  });
+
+  it("widens only the environment scope when the thread matches the project scope on another environment", () => {
+    const matchingProjectThread = makeThreadFixture({
+      projectId: ProjectId.make("project-scoped"),
+    });
+    expect(
+      resolveSidebarRouteReveal({
+        reveal: { observedKey: "environment-other:other", pendingKey: null },
+        routeKey: hiddenKey,
+        routeKeyInPlace: false,
+        isSearching: false,
+        scopedProjectKeys,
+        scopedEnvironmentIds,
+        delegatedUnderParent: new Set(),
+        findThread: (key) => (key === hiddenKey ? matchingProjectThread : undefined),
+      }),
+    ).toEqual({
+      pendingKey: hiddenKey,
+      widensScope: true,
+      widensProjectScope: false,
+      widensEnvironmentScope: true,
+    });
+  });
+
+  it("widens both scopes when neither matches the newly opened thread", () => {
+    expect(
+      resolveSidebarRouteReveal({
+        reveal: { observedKey: "environment-other:other", pendingKey: null },
+        routeKey: hiddenKey,
+        routeKeyInPlace: false,
+        isSearching: false,
+        scopedProjectKeys,
+        scopedEnvironmentIds,
+        delegatedUnderParent: new Set(),
+        findThread,
+      }),
+    ).toEqual({
+      pendingKey: hiddenKey,
+      widensScope: true,
+      widensProjectScope: true,
+      widensEnvironmentScope: true,
+    });
   });
 });
 
