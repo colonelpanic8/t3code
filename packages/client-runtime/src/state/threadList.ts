@@ -43,6 +43,7 @@ export type VisibleThreadListThread = Pick<
 
 export interface FilterVisibleThreadListOptions {
   readonly environmentId?: EnvironmentId | null | undefined;
+  readonly scopedEnvironmentIds?: ReadonlySet<EnvironmentId> | null | undefined;
   readonly scopedProjectKeys?: ReadonlySet<string> | null | undefined;
   readonly delegatedUnderParent?: ReadonlySet<string> | undefined;
 }
@@ -105,6 +106,7 @@ export function filterVisibleThreadListThreads<T extends VisibleThreadListThread
 ): T[] {
   const delegatedUnderParent = options.delegatedUnderParent ?? EMPTY_KEYS;
   const environmentId = options.environmentId ?? null;
+  const scopedEnvironmentIds = options.scopedEnvironmentIds ?? null;
   const scopedProjectKeys = options.scopedProjectKeys ?? null;
   const listed = threads.filter(
     (thread) =>
@@ -115,6 +117,7 @@ export function filterVisibleThreadListThreads<T extends VisibleThreadListThread
         delegatedUnderParent,
       ) &&
       (environmentId === null || thread.environmentId === environmentId) &&
+      (scopedEnvironmentIds === null || scopedEnvironmentIds.has(thread.environmentId)) &&
       (scopedProjectKeys === null ||
         scopedProjectKeys.has(`${thread.environmentId}:${thread.projectId}`)),
   );
@@ -180,6 +183,7 @@ export interface PartitionThreadListInput<T extends PartitionableThread> {
   readonly threads: readonly T[];
   readonly now: string;
   readonly environmentId?: EnvironmentId | null | undefined;
+  readonly scopedEnvironmentIds?: ReadonlySet<EnvironmentId> | null | undefined;
   readonly scopedProjectKeys?: ReadonlySet<string> | null | undefined;
   readonly delegatedUnderParent?: ReadonlySet<string> | undefined;
   readonly snoozeEnvironmentIds?: EnvironmentLookup | undefined;
@@ -216,6 +220,7 @@ export function partitionThreadList<T extends PartitionableThread>(
 ): ThreadListPartition<T> {
   const visibleThreads = filterVisibleThreadListThreads(input.threads, {
     environmentId: input.environmentId,
+    scopedEnvironmentIds: input.scopedEnvironmentIds,
     scopedProjectKeys: input.scopedProjectKeys,
     delegatedUnderParent: input.delegatedUnderParent,
   });
