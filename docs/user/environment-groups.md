@@ -10,6 +10,11 @@ backgrounding keep your choices. Reloading the web/desktop client or restarting
 the app restores the declared defaults. **Reset visibility** restores them
 immediately.
 
+On desktop and web, the sidebar header's environment filter button also lets you
+filter the sidebar to one or more environments (click to focus, Shift+click to
+multi-select, persisted across reloads), focus a declared group, or toggle a
+group's session visibility directly without leaving the chat view.
+
 ## Declare groups
 
 Add `environmentGroups` to the desktop's `client-settings.json`, or to your
