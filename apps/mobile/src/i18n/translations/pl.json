@@ -14320,6 +14320,8 @@
   "dffc5fdf9ef947ab": "Ostatnie 7 dni",
   "64b1023f84cd0e93": "Ostatnie 30 dni",
   "1517292c613e1db1": "Ostatnie 90 dni",
+  "59023a48d12ec0f1": "Całość",
+  "3ab4f889a53e08cf": "Cały okres",
   "987fe73f83ddde4a": [["error"], " Wyświetlam zapisane sumy."],
   "8307e928c5f662f2": "Rozłączono · wyświetlanie zapisanego użycia",
   "9fbfd08266c021d7": "Oczekiwanie na połączenie…",
@@ -14327,10 +14329,6 @@
   "76e9afff0ee7238b": "Aktualizowanie użycia…",
   "ce252445ae0cc578": "Użycie aktualne",
   "a271445be61b4592": "Filtruj środowiska użycia",
-  "f1c45cccbcfd7a51": "Koszt godzinny",
-  "68fe54fc4a6d82fb": "Przetworzone tokeny godzinne",
-  "49d64133cd934a93": "Koszt dzienny",
-  "0c581a229e4b9f18": "Przetworzone tokeny dzienne",
   "a9f93d88f46da966": [
     ["share"],
     " kosztu · ",
@@ -14348,21 +14346,6 @@
     ]
   ],
   "0bc681fd24f62161": ["Tokeny zapisane w cache: ", ["tokens"]],
-  "cf2ff8847f78cd79": [
-    "brak znanych stawek · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "few": "tokeny",
-        "many": "tokenów",
-        "one": "token",
-        "other": "tokena"
-      }
-    ]
-  ],
   "6ae2efb2b48d3ff6": [
     "Liczone raz w środowiskach współdzielących katalog transkrypcji:",
     " ",
@@ -14372,7 +14355,6 @@
     }
   ],
   "d1c32e217a2344a5": "Skanowanie transkrypcji dostawców…",
-  "49c4cd88ca4d260a": "Brak aktywności w tym oknie.",
   "a3edb5a4f8bb2dce": "Odrzuć błąd wejścia głosowego",
   "e530f384a0d19632": "Anuluj dyktowanie",
   "f03e8cc5b9869a42": "Zakończ dyktowanie",
