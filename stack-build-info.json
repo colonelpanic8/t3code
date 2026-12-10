@@ -1,0 +1,634 @@
+{
+  "entries": [
+    {
+      "branch": "t3code/main/pr-4257",
+      "commit": "dddd89ba6b8aa44cb48a39d831caf0084f6dc086",
+      "date": "2026-12-07T19:49:36-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4257",
+      "pr": 4257,
+      "status": "merged",
+      "summary": "Directory-path Tab completion"
+    },
+    {
+      "branch": "t3code/main/pr-4324",
+      "commit": "56da3a92f074ed0b6d04ebb2ebd8981f2d387ba2",
+      "date": "2026-12-08T18:19:40-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4324",
+      "pr": 4324,
+      "status": "merged",
+      "summary": "Optional larger sidebar-v2 project icons"
+    },
+    {
+      "branch": "t3code/main/pr-4394",
+      "commit": "9cb4003fea610f585b71e3cac8d71c134a2bafcf",
+      "date": "2026-12-07T19:49:41-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4394",
+      "pr": 4394,
+      "status": "merged",
+      "summary": "Navigate open selections with Ctrl-N and Ctrl-P"
+    },
+    {
+      "branch": "t3code/main/pr-4405",
+      "commit": "3d8eb94ca07648932a280429d82304d6875ea5eb",
+      "date": "2026-12-07T19:49:41-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4405",
+      "pr": 4405,
+      "status": "merged",
+      "summary": "Harden thread-detail loading and subscriptions"
+    },
+    {
+      "branch": "t3code/main/pr-4602",
+      "commit": "278ae532b877adbc4d6dd643dc3b7232f04d05ec",
+      "date": "2026-12-07T19:49:43-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4602",
+      "pr": 4602,
+      "status": "merged",
+      "summary": "Recover subscriptions that lose their transport"
+    },
+    {
+      "branch": "t3code/main/pr-4447",
+      "commit": "f62c171f33e4fecd6044727c0ccf08cac5436519",
+      "date": "2026-12-09T05:21:34-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4447",
+      "pr": 4447,
+      "status": "merged",
+      "summary": "Environment-first new task flow on mobile"
+    },
+    {
+      "branch": "t3code/main/pr-4701",
+      "commit": "17aef6a5e3c6db43584a01fa7a6c832ad380f04d",
+      "date": "2026-12-07T19:49:45-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4701",
+      "pr": 4701,
+      "status": "merged",
+      "summary": "Render shortcuts with Apple glyphs"
+    },
+    {
+      "branch": "t3code/main/pr-4439",
+      "commit": "3027c85d18b2639180b54c4129690ded84068b99",
+      "date": "2026-12-07T19:49:47-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4439",
+      "note": "GitWorkflowService fills the configured template whenever no explicit worktree path is given; review path checks read v2 thread worktrees.",
+      "pr": 4439,
+      "status": "merged",
+      "summary": "Configurable worktree placement"
+    },
+    {
+      "branch": "t3code/main/desktop-window-state",
+      "commit": "3261312b92777e45d9cb6dab1c6f1b2116e9df4e",
+      "date": "2026-12-09T05:22:05-08:00",
+      "kind": "branch",
+      "label": "t3code/main/desktop-window-state",
+      "note": "Fix for pingdotgg/t3code#19595; fork PR colonelpanic8/t3code#2. Bounds already in desktop-settings.json are read as a fallback and never stripped.",
+      "status": "merged",
+      "summary": "Keep desktop window bounds out of desktop-settings.json"
+    },
+    {
+      "branch": "t3code/main/desktop-client-location",
+      "commit": "437efb4245e5c1bff9d662bd048ddf099374f5c3",
+      "date": "2026-12-09T05:22:33-08:00",
+      "kind": "branch",
+      "label": "t3code/main/desktop-client-location",
+      "note": "Stacked on desktop-window-state. Discussion pingdotgg/t3code#19591; fork PR colonelpanic8/t3code#3.",
+      "status": "merged",
+      "summary": "Optional directory for the desktop app's own files"
+    },
+    {
+      "branch": "t3code/main/server-location-overrides",
+      "commit": "914a84ccb8b76408ffacf0bc31ff7b15ba3e7be4",
+      "date": "2026-12-08T18:23:39-08:00",
+      "kind": "branch",
+      "label": "t3code/main/server-location-overrides",
+      "note": "Discussion pingdotgg/t3code#19591; fork PR colonelpanic8/t3code#4. dev-runner and the SSH launcher scrub the overrides; the service unit unsets them.",
+      "status": "merged",
+      "summary": "Optional server config, data, and cache locations"
+    },
+    {
+      "branch": "t3code/main/server-config-file",
+      "commit": "c352f3a2b472b267f3d3c5c08240830989c5039b",
+      "date": "2026-12-08T18:25:47-08:00",
+      "kind": "branch",
+      "label": "t3code/main/server-config-file",
+      "note": "Stacked on server-location-overrides. Discussion pingdotgg/t3code#19592; fork PR colonelpanic8/t3code#6. The file has no location keys.",
+      "status": "merged",
+      "summary": "Read daemon options from server.json"
+    },
+    {
+      "branch": "t3code/main/shared-server-settings",
+      "commit": "7287ec6126efedea6d29521b4e754b7285ce8695",
+      "date": "2026-12-07T19:49:52-08:00",
+      "fixup": "patches/shared-server-settings-fixture-dedup.patch",
+      "kind": "branch",
+      "label": "t3code/main/shared-server-settings",
+      "note": "Discussion pingdotgg/t3code#19594; fork PR colonelpanic8/t3code#5. declarative-settings is stacked on it.",
+      "status": "merged",
+      "summary": "Optional read-only shared settings file beneath settings.json"
+    },
+    {
+      "branch": "t3code/main/pr-4437",
+      "commit": "2ac39476dfe37a00a560ebfa9fba3ec91a41fc1f",
+      "date": "2026-12-09T05:25:36-08:00",
+      "fixup": "patches/t3code-4437-shared-settings-flag.patch",
+      "kind": "branch",
+      "label": "t3code/main/pr-4437",
+      "note": "Stacked on a merge of server-config-file and desktop-client-location, sharing their path code. Split layout uses main's statev2.sqlite name; legacy detection accepts either database file, and an initialized split install wins over a later ~/.t3.",
+      "pr": 4437,
+      "status": "merged",
+      "summary": "XDG storage layout"
+    },
+    {
+      "branch": "t3code/main/client-environment-suite",
+      "commit": "c2a04b86f0c45ac5ded969dade60da693872e7e4",
+      "date": "2026-12-09T05:26:25-08:00",
+      "fixup": "patches/t3code-client-suite-storage-roots.patch",
+      "kind": "branch",
+      "label": "t3code/main/client-environment-suite",
+      "note": "Continuation of the closed #9376 (and #4444, #4474, #4486, #4496, #4548, #4559, #4567). Builds on main's Local environment setting (#9194): an existing local server or --backend-mode overrides it for one launch so the desktop attaches instead of spawning a second backend. Discovery reads server-runtime.json and pairs through `t3 pair --json`. Environment-scoped settings were dropped when main shipped its settings scopes. Per-environment accent colors and display names (#4505, #4538) live on fork:t3code/environment-accent-and-names, which is not carried.",
+      "status": "merged",
+      "summary": "Client-only desktop, local server discovery and pairing"
+    },
+    {
+      "branch": "t3code/main/pr-4593",
+      "commit": "8c7c1e0e9316f936e81d0dabc5fdbf017619ef90",
+      "date": "2026-12-07T19:49:56-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4593",
+      "pr": 4593,
+      "status": "merged",
+      "summary": "Reconcile client state after a settle does not land"
+    },
+    {
+      "branch": "t3code/main/managed-fleet",
+      "commit": "8a5b2951678458608d3d25930c4d66ce032eae92",
+      "date": "2026-12-09T05:27:49-08:00",
+      "kind": "branch",
+      "label": "t3code/main/managed-fleet",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/migration-schema-repair",
+      "commit": "632dbfc324ad12dcf4f0e30c0a2d1391de45d310",
+      "date": "2026-12-07T19:50:01-08:00",
+      "kind": "branch",
+      "label": "t3code/main/migration-schema-repair",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/pr-4699",
+      "commit": "925842e73b265100c3bf7fe65b85e5b03cf54611",
+      "date": "2026-12-07T20:09:38-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4699",
+      "note": "Closed upstream as an unsupported distribution system. Load-bearing: this is how NixOS builds the assembly.",
+      "pr": 4699,
+      "status": "merged",
+      "summary": "Self-contained Nix flake"
+    },
+    {
+      "branch": "t3code/main/live-voice",
+      "commit": "f342630d66d55ba525c09f4e3cc36551151ee7ba",
+      "date": "2026-12-07T19:52:01-08:00",
+      "kind": "branch",
+      "label": "t3code/main/live-voice",
+      "status": "merged",
+      "summary": "Cross-host live voice calls over Codex realtime"
+    },
+    {
+      "branch": "t3code/main/fdroid-distribution",
+      "commit": "564a4c0dd3b0a8e2ddc2037084a137d4f76ab439",
+      "date": "2026-12-07T19:50:10-08:00",
+      "kind": "branch",
+      "label": "t3code/main/fdroid-distribution",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/pr-4318",
+      "commit": "aa34ca3abf77d349f1a70f3ede71e27422b752a7",
+      "date": "2026-12-07T19:50:13-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4318",
+      "note": "Closed because the v2 rewrite moved the files, not on merit. Re-applied in ThreadRouteView: subscribes to the ref the draft reserved instead of inferring from the shell list.",
+      "pr": 4318,
+      "status": "merged",
+      "summary": "Recover stalled draft thread promotion"
+    },
+    {
+      "branch": "t3code/main/pr-4420",
+      "commit": "7d92d08fffcdc5f739821107a5bc90b35f1f898c",
+      "date": "2026-12-07T19:50:15-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4420",
+      "note": "Closed without comment. Re-ported; the PR's busy_timeout half already reached the base through upstream main and is not duplicated.",
+      "pr": 4420,
+      "status": "merged",
+      "summary": "Refuse startup when another server owns the state dir"
+    },
+    {
+      "branch": "t3code/main/pr-4484",
+      "commit": "79cc00d72ff14267f5984d837554ab31a69a657d",
+      "date": "2026-12-08T18:28:07-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-4484",
+      "note": "Nothing upstream sets bootstrapThreadDisposition for v2 launches. Deletes the provisional thread on a failed owned launch and propagates the disposition.",
+      "pr": 4484,
+      "status": "merged",
+      "summary": "Recover draft thread IDs after failed bootstrap"
+    },
+    {
+      "branch": "t3code/main/pr-6507",
+      "commit": "d7d4894f128d30475bea7691f51b451d8b606198",
+      "date": "2026-12-07T19:50:17-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-6507",
+      "note": "Rebased port of the upstream PR onto main.",
+      "pr": 6507,
+      "status": "merged",
+      "summary": "Direct model and reasoning keybindings"
+    },
+    {
+      "branch": "t3code/main/usage-host-resilience",
+      "commit": "042442c23dd436a3223e4bf7786ae3fa076465be",
+      "date": "2026-12-07T19:50:19-08:00",
+      "kind": "branch",
+      "label": "t3code/main/usage-host-resilience",
+      "status": "merged",
+      "summary": "Keep usage available when hosts disconnect or reconnect"
+    },
+    {
+      "branch": "t3code/main/typecheck-fixes",
+      "commit": "a6c45fd7397954cc1755b038c5c954b6fd7c9b3d",
+      "date": "2026-12-07T19:50:21-08:00",
+      "kind": "branch",
+      "label": "t3code/main/typecheck-fixes",
+      "status": "merged",
+      "summary": "Resolve transitive type declarations through workspace-local dependencies"
+    },
+    {
+      "branch": "t3code/main/client-storage-separation",
+      "commit": "29fa80c8577a9249cf3e216e6e1dc6d82796e373",
+      "date": "2026-12-09T05:28:14-08:00",
+      "fixup": "patches/client-storage-separation-unused-dev-url.patch",
+      "kind": "branch",
+      "label": "t3code/main/client-storage-separation",
+      "note": "Built on #4437's split layout and must stay after it. In the legacy layout everything stays in ~/.t3/userdata; in split layout the client uses t3code-client XDG roots. --client-dir still relocates the desktop's own files in either layout.",
+      "status": "merged",
+      "summary": "Client storage separate from the server's T3 home, plus `t3 storage migrate`"
+    },
+    {
+      "branch": "t3code/main/declarative-settings",
+      "commit": "413dbbe8cb39ef77c571fb25e90212efa5e27e0c",
+      "date": "2026-12-07T19:50:24-08:00",
+      "fixup": "patches/declarative-settings-install-doc-dedup.patch",
+      "kind": "branch",
+      "label": "t3code/main/declarative-settings",
+      "note": "T3CODE_MANAGED_{SETTINGS,KEYBINDINGS,CLIENT_SETTINGS}_FILE override user values, render as managed in the UI, and reject writes. Stacked on shared-server-settings: defaults < shared < settings.json < managed. The Home Manager options live in the pr-4699 entry.",
+      "status": "merged",
+      "summary": "Nix-managed read-only settings, keybindings, and client settings layers"
+    },
+    {
+      "branch": "t3code/main/mobile-tailscale-fleet",
+      "commit": "486674554ef90845395d9b0d5c5b5202e4708ca0",
+      "date": "2026-12-09T05:28:00-08:00",
+      "fixup": "patches/mobile-fleet-pnpm-deps-hash.patch",
+      "kind": "branch",
+      "label": "t3code/main/mobile-tailscale-fleet",
+      "note": "Stacked on managed-fleet. `t3 auth enrollment export` writes one host's entry; a coordinator (dotfiles gen-gh-pages/t3code/mint-enrollment.sh) combines them. Mobile pairs every host concurrently with per-host results and retry. Fleet handoffs and server-advertised membership were removed. The Home Manager fleetManifest option (pr-4699) now only feeds the export.",
+      "status": "merged",
+      "summary": "Enroll a phone in every fleet host from one encrypted bundle"
+    },
+    {
+      "branch": "t3code/main/composer-control-shortcuts",
+      "commit": "ea4ea4f6383c974e1b79f1c9497d10ee73acc6fc",
+      "date": "2026-12-07T19:50:27-08:00",
+      "kind": "branch",
+      "label": "t3code/main/composer-control-shortcuts",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/usage-breakdowns",
+      "commit": "4c35129c86d8e2afb2a3216ca3992acf231ba504",
+      "date": "2026-12-07T19:50:29-08:00",
+      "kind": "branch",
+      "label": "t3code/main/usage-breakdowns",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/usage-summary-cache",
+      "commit": "cd2c652c78061e84d10abc1df6db3fcae339d6b6",
+      "date": "2026-12-07T19:50:31-08:00",
+      "fixup": "patches/usage-cache-host-resilience.patch",
+      "kind": "branch",
+      "label": "t3code/main/usage-summary-cache",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/codex-archived-sessions",
+      "commit": "a15922e00cba7913ee81b82c933301fb4fb1c982",
+      "date": "2026-12-07T19:50:32-08:00",
+      "kind": "branch",
+      "label": "t3code/main/codex-archived-sessions",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/usage-scan-backoff",
+      "commit": "b87bd290b34bf861a088d79a45b4163d3e8eb7c5",
+      "date": "2026-12-07T19:50:34-08:00",
+      "kind": "branch",
+      "label": "t3code/main/usage-scan-backoff",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/agent-profiles",
+      "commit": "5f026c1c0b016546529c0878c7795355b5e94aa8",
+      "date": "2026-12-08T18:35:06-08:00",
+      "kind": "branch",
+      "label": "t3code/main/agent-profiles",
+      "note": "Local topic, no PR by request. Codex profile threads run in a CODEX_HOME overlay; Claude uses project/local setting sources with profile skills and instructions; other providers refuse profile threads.",
+      "status": "merged",
+      "summary": "Agent profiles: per-thread instructions, skills, and provider config (replaces blank slate)"
+    },
+    {
+      "branch": "t3code/main/usage-host-accounts",
+      "commit": "f1335ed8e75a186831f66cbb980886a12d4e67de",
+      "date": "2026-12-07T19:50:38-08:00",
+      "kind": "branch",
+      "label": "t3code/main/usage-host-accounts",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/favicon-refresh-on-click",
+      "commit": "db0284b6d0d3a47dffaabcf3e06fbeda39878b66",
+      "date": "2026-12-07T19:53:23-08:00",
+      "kind": "branch",
+      "label": "t3code/main/favicon-refresh-on-click",
+      "note": "Re-port of the closed #4337 onto main's rewritten ProjectFavicon; upstream declined it as undiscoverable, so it is carried without a PR.",
+      "status": "merged",
+      "summary": "Refresh a project icon when it is clicked"
+    },
+    {
+      "branch": "t3code/main/semver-build-metadata",
+      "commit": "9e7b1256f8c5216d7993e2ac06257b64514efe0a",
+      "date": "2026-12-07T19:50:41-08:00",
+      "kind": "branch",
+      "label": "t3code/main/semver-build-metadata",
+      "status": "merged",
+      "summary": "Ignore build metadata when comparing versions or detecting nightlies"
+    },
+    {
+      "branch": "t3code/main/android-intents",
+      "commit": "700cd14bfdf2ea171e334127c2c22b49e03b235c",
+      "date": "2026-12-07T19:50:43-08:00",
+      "kind": "branch",
+      "label": "t3code/main/android-intents",
+      "status": "merged",
+      "summary": "Open custom-scheme links, ask T3 Code about selected text, and opt in to sending link prompts"
+    },
+    {
+      "branch": "t3code/main/eva-extension",
+      "commit": "2d6d1711a1f8f8b5241b659c2e86eb6acfb91263",
+      "date": "2026-12-07T19:50:46-08:00",
+      "kind": "branch",
+      "label": "t3code/main/eva-extension",
+      "status": "merged",
+      "summary": "Let EVA read threads and start work through an Android extension"
+    },
+    {
+      "branch": "t3code/main/pr-list-hidden-repositories",
+      "commit": "45a120b2a1f937872fa2a48f1e0b9b81e2f8a7cc",
+      "date": "2026-12-07T19:50:47-08:00",
+      "kind": "branch",
+      "label": "t3code/main/pr-list-hidden-repositories",
+      "pr": 21601,
+      "status": "merged",
+      "summary": "Hide chosen repositories from the pull request list"
+    },
+    {
+      "branch": "t3code/main/mobile-settings-feed",
+      "commit": "79418ee41b3f3f0b2bbfcd62da9c73c7fba18ee4",
+      "date": "2026-12-09T05:28:02-08:00",
+      "kind": "branch",
+      "label": "t3code/main/mobile-settings-feed",
+      "note": "Stacked on mobile-tailscale-fleet (reuses its download and age identity).",
+      "status": "merged",
+      "summary": "Phone settings from an external settings feed"
+    },
+    {
+      "branch": "t3code/main/scoped-environment-keys-integration",
+      "commit": "b9c4e636919ab74763b827321f9ef49020d5bc59",
+      "date": "2026-12-07T19:50:51-08:00",
+      "kind": "branch",
+      "label": "t3code/main/scoped-environment-keys-integration",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/agent-verification",
+      "commit": "30202af384c62e8d5e15c4ef101e056b6eb0c4b7",
+      "date": "2026-12-07T19:50:52-08:00",
+      "kind": "branch",
+      "label": "t3code/main/agent-verification",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/environment-groups",
+      "commit": "6aec08f5b8e1485e860ef235cadfc575a7495dc5",
+      "date": "2026-12-09T18:46:35-08:00",
+      "fixup": "patches/environment-groups-mobile-duplicate-import.patch",
+      "kind": "branch",
+      "label": "t3code/main/environment-groups",
+      "note": "Hidden groups stay connected; reload restores each group’s declared default visibility. The sidebar header adds a persisted multi-select environment scope picker with inline group presets and session visibility toggles.",
+      "status": "merged",
+      "summary": "Declarative environment groups with sidebar environment filtering and session visibility controls"
+    },
+    {
+      "branch": "t3code/main/assembly-update-notice",
+      "commit": "c340fd00647cdff3c4f857c922b717b4f5a20141",
+      "date": "2026-12-07T19:50:55-08:00",
+      "fixup": "patches/assembly-update-notice-nix-wrapper.patch",
+      "kind": "branch",
+      "label": "t3code/main/assembly-update-notice",
+      "note": "Local topic, no PR. Enabled by T3CODE_UPDATE_NOTICE_{REPOSITORY,BRANCH,COMMIT}, which its fixup sets on the Nix desktop wrapper from stack-build-info.json and buildCommit.",
+      "status": "merged",
+      "summary": "Notify about newer published assembly builds without installing them"
+    },
+    {
+      "branch": "t3code/main/split-run-context-controls",
+      "commit": "2e6893a08509d252c472cd8f5d53a4dd0bcd5f86",
+      "date": "2026-12-07T19:50:58-08:00",
+      "kind": "branch",
+      "label": "t3code/main/split-run-context-controls",
+      "note": "Local topic, no PR. The thread details panel keeps its combined run-context row.",
+      "status": "merged",
+      "summary": "Run on and Workspace stay separate composer controls"
+    },
+    {
+      "branch": "t3code/main/usage-chart-provider-toggle",
+      "commit": "2bf84b3083189357db3c78a830b240cf58f24aca",
+      "date": "2026-12-07T19:50:59-08:00",
+      "kind": "branch",
+      "label": "t3code/main/usage-chart-provider-toggle",
+      "note": "Local topic, no PR.",
+      "status": "merged",
+      "summary": "Toggle providers in and out of the Usage chart"
+    },
+    {
+      "branch": "t3code/main/mobile-usage-breakdowns",
+      "commit": "b5bb3010eb2e1e0df8b408d21ef0c6a72693b305",
+      "date": "2026-12-07T19:51:01-08:00",
+      "kind": "branch",
+      "label": "t3code/main/mobile-usage-breakdowns",
+      "note": "Local topic, no PR.",
+      "status": "merged",
+      "summary": "Mobile Usage chart splits, breakdown list, and provider toggle"
+    },
+    {
+      "branch": "t3code/main/mobile-usage-summary-cache",
+      "commit": "f93666a343eb00754d2b5a39cc1d91d8c0c04ee5",
+      "date": "2026-12-07T19:51:03-08:00",
+      "kind": "branch",
+      "label": "t3code/main/mobile-usage-summary-cache",
+      "note": "Local topic, no PR.",
+      "status": "merged",
+      "summary": "Mobile Usage keeps last reported usage across restarts and reconnects"
+    },
+    {
+      "branch": "t3code/main/sidebar-sort-criteria",
+      "commit": "0827015fb7f8b42ecaf2881034658649a649516b",
+      "date": "2026-12-08T18:30:49-08:00",
+      "kind": "branch",
+      "label": "t3code/main/sidebar-sort-criteria",
+      "note": "Local topic, no PR. Web and desktop only; mobile keeps its own list order.",
+      "status": "merged",
+      "summary": "Order the Active list by a user-ordered stack of sort criteria"
+    },
+    {
+      "branch": "t3code/main/about-assembly-build",
+      "commit": "4db16914f68094fdeae6ff86ba9ef67b4db69761",
+      "date": "2026-12-07T19:51:06-08:00",
+      "fixup": "patches/about-assembly-build-commit.patch",
+      "kind": "branch",
+      "label": "t3code/main/about-assembly-build",
+      "note": "Local topic, no PR. The fixup sets T3CODE_ASSEMBLY_COMMIT on the Nix web build from buildCommit.",
+      "status": "merged",
+      "summary": "Show the assembly build and its carried branches on the About page"
+    },
+    {
+      "branch": "t3code/main/copy-thread-markdown",
+      "commit": "7ee3f829709f699aa5fd9d132fb25108898b84fb",
+      "date": "2026-12-07T19:53:39-08:00",
+      "kind": "branch",
+      "label": "t3code/main/copy-thread-markdown",
+      "status": "merged",
+      "summary": "Copy a thread as Markdown"
+    },
+    {
+      "branch": "t3code/main/managed-peer-links",
+      "commit": "ad8f24ac1a2cae89c7fb0201d0f9b4a9c0a27791",
+      "date": "2026-12-09T05:28:03-08:00",
+      "fixup": "patches/managed-peer-links-server-pipe-arity.patch",
+      "kind": "branch",
+      "label": "t3code/main/managed-peer-links",
+      "note": "Stacked on mobile-tailscale-fleet (enrollment credentials). Dotfiles build the file from t3code-fleet-enrollment.age on hosts with myModules.t3codeServer.peerLinks.",
+      "status": "merged",
+      "summary": "Keep linked environments from a managed peer links file"
+    },
+    {
+      "branch": "t3code/main/desktop-wake-reconnect",
+      "commit": "3a3d36595728da506ebe3b0bab6edd9eb21bac18",
+      "date": "2026-12-09T05:28:43-08:00",
+      "kind": "branch",
+      "label": "t3code/main/desktop-wake-reconnect",
+      "note": "Carried copy of shivamhwp's #29116 (closed upstream unmerged), kept over our #32608 and merged with main as it moves. Replaces dotfiles' nix-darwin/patches/t3code-system-resume.patch.",
+      "pr": 29116,
+      "status": "merged",
+      "summary": "Reconnect environments after the computer wakes"
+    },
+    {
+      "branch": "t3code/main/thread-pop-out",
+      "commit": "22cb56129b19f13d9c52cc5ec5c74e2a37c6c3e7",
+      "date": "2026-12-09T05:28:54-08:00",
+      "kind": "branch",
+      "label": "t3code/main/thread-pop-out",
+      "pr": 34236,
+      "status": "merged",
+      "summary": "Pop a finished delegated child out to top level"
+    },
+    {
+      "commit": "f4c7ab071a88179c4bec3e08ba830582b8fad293",
+      "kind": "patch",
+      "label": "show-connected-server-versions",
+      "status": "applied"
+    },
+    {
+      "branch": "t3code/main/sidebar-one-time-schedules",
+      "commit": "1b937662b9a8ef558b6063966b1f7f544ba0ce0a",
+      "date": "2026-12-08T18:29:45-08:00",
+      "fixup": "patches/sidebar-one-time-schedules-environment-scope.patch",
+      "kind": "branch",
+      "label": "t3code/main/sidebar-one-time-schedules",
+      "status": "merged"
+    },
+    {
+      "branch": "t3code/main/snooze-day-offsets",
+      "commit": "9fac316a22e12c67e381fcbaf2924bf586bf372e",
+      "date": "2026-12-07T19:51:18-08:00",
+      "kind": "branch",
+      "label": "t3code/main/snooze-day-offsets",
+      "status": "merged",
+      "summary": "Snooze options for N days from today at a set time"
+    },
+    {
+      "branch": "t3code/main/usage-refresh-contrast",
+      "commit": "67d8d5178efdab01f753e89e3e98812d8e276ced",
+      "date": "2026-12-07T19:51:19-08:00",
+      "fixup": "patches/usage-refresh-contrast-connecting-status.patch",
+      "kind": "branch",
+      "label": "t3code/main/usage-refresh-contrast",
+      "status": "merged",
+      "summary": "Keep reported Usage readable while other environments scan"
+    },
+    {
+      "branch": "t3code/main/antigravity-account-email",
+      "commit": "63a8bd7ec370ee286375937941eb14c1b782a9b4",
+      "date": "2026-12-07T20:15:44-08:00",
+      "kind": "branch",
+      "label": "t3code/main/antigravity-account-email",
+      "note": "Workaround for pingdotgg/t3code#47957 while #38097 remains un-rebased; drop once upstream populates Antigravity auth.email.",
+      "status": "merged",
+      "summary": "Populate Antigravity auth email so Usage Limits deduplicates across hosts"
+    },
+    {
+      "branch": "t3code/main/desktop-interactive-popout",
+      "commit": "2474c69ce4533ba26434aa226876d474d1909d8f",
+      "date": "2026-12-08T18:33:01-08:00",
+      "fixup": "patches/i18n-catalogs-regenerated.patch",
+      "kind": "branch",
+      "label": "t3code/main/desktop-interactive-popout",
+      "note": "Fixes pingdotgg/t3code#48551. On Linux the window keeps Chromium's \"Picture in picture\" title so Hyprland's PiP rule floats and pins it.",
+      "status": "merged",
+      "summary": "Interactive pop-out window for server browser tabs on desktop"
+    }
+  ],
+  "fork": {
+    "branch": "t3code/assembled",
+    "remote": "https://github.com/colonelpanic8/t3code"
+  },
+  "manifest": "manifest.toml",
+  "schemaVersion": 1,
+  "upstream": {
+    "commit": "b9f4ceb2358c1b28ce29d134a0034e2595074765",
+    "date": "2026-12-09T05:11:28-08:00",
+    "distance": 2028,
+    "ref": "main",
+    "remote": "https://github.com/pingdotgg/t3code",
+    "subject": "fix(web): advanced settings rows no longer show rounded corners (#51880)",
+    "tag": "v0.1.14-nightly.20261201.5564"
+  }
+}
