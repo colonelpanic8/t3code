@@ -1,3 +1,4 @@
+import type { EnvironmentId } from "@t3tools/contracts";
 import { useRef } from "react";
 
 import { observeResize } from "~/lib/observeResize";
@@ -116,19 +117,50 @@ export function resolveSidebarRouteReveal<T extends RevealableThread>(input: {
   readonly routeKeyInPlace: boolean;
   readonly isSearching: boolean;
   readonly scopedProjectKeys: ReadonlySet<string> | null;
+  readonly scopedEnvironmentIds?: ReadonlySet<EnvironmentId> | null | undefined;
   readonly delegatedUnderParent: ReadonlySet<string>;
   readonly findThread: (key: string) => T | undefined;
-}): { readonly pendingKey: string | null; readonly widensScope: boolean } {
-  const { reveal, routeKey, isSearching, scopedProjectKeys, delegatedUnderParent, findThread } =
-    input;
+}): {
+  readonly pendingKey: string | null;
+  readonly widensScope: boolean;
+  readonly widensProjectScope: boolean;
+  readonly widensEnvironmentScope: boolean;
+} {
+  const {
+    reveal,
+    routeKey,
+    isSearching,
+    scopedProjectKeys,
+    scopedEnvironmentIds = null,
+    delegatedUnderParent,
+    findThread,
+  } = input;
   const pendingKey = pendingSidebarRouteReveal(reveal, routeKey, input.routeKeyInPlace);
   // Search results replace the thread list; the reveal waits for it to return.
   const thread = pendingKey === null || isSearching ? undefined : findThread(pendingKey);
-  const widensScope =
+  const visibleUnscoped =
     thread !== undefined &&
-    scopedProjectKeys !== null &&
-    filterVisibleThreadListThreads([thread], { scopedProjectKeys, delegatedUnderParent }).length ===
-      0 &&
     filterVisibleThreadListThreads([thread], { delegatedUnderParent }).length === 1;
-  return { pendingKey, widensScope };
+  const hiddenByScope =
+    visibleUnscoped &&
+    (scopedProjectKeys !== null || scopedEnvironmentIds !== null) &&
+    filterVisibleThreadListThreads([thread], {
+      scopedProjectKeys,
+      scopedEnvironmentIds,
+      delegatedUnderParent,
+    }).length === 0;
+  const widensProjectScope =
+    hiddenByScope &&
+    scopedProjectKeys !== null &&
+    !scopedProjectKeys.has(`${thread.environmentId}:${thread.projectId}`);
+  const widensEnvironmentScope =
+    hiddenByScope &&
+    scopedEnvironmentIds !== null &&
+    !scopedEnvironmentIds.has(thread.environmentId);
+  return {
+    pendingKey,
+    widensScope: widensProjectScope || widensEnvironmentScope,
+    widensProjectScope,
+    widensEnvironmentScope,
+  };
 }
