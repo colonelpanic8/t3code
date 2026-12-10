@@ -244,6 +244,7 @@ const makeRpcRuntime = Effect.fn("WireEfficiency.makeRpcRuntime")(function* (
     client,
     initialConfig: Effect.succeed(BASE_SERVER_CONFIG),
     subscribeServerConfig: (input = {}) => client[WS_METHODS.subscribeServerConfig](input),
+    opened: Effect.void,
     ready: Effect.void,
     probe: Effect.void,
     inboundFrames: Effect.succeed(0),
