@@ -19376,6 +19376,14 @@
   "be82bbfef472ab44": "No se encontraron ajustes",
   "6dc60d2bf74253b3": "Mostrar todos los elementos de navegación",
   "4ffc7bec32e0b867": ["Elementos de navegación: ", ["enabled"], " de ", ["total"], " activados"],
+  "2603c7ecc76868c0": "Ver cambios",
+  "44d279519247b6cd": "Se publicó una compilación de ensamblaje más reciente. Vuelve a compilar para actualizar.",
+  "733f39e0e4c7242e": [
+    "Se publicó la compilación de ensamblaje ",
+    ["version"],
+    ". Vuelve a compilar para actualizar."
+  ],
+  "0d9a938937bb0477": "Se publicó una compilación más reciente. Vuelve a compilar para actualizar.",
   "699a3317c5eb67ea": "Perfil",
   "67db253ed852541e": "Predeterminado",
   "00a20bbb481acee4": [
