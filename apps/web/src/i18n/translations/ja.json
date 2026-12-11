@@ -18534,6 +18534,14 @@
   "be82bbfef472ab44": "一致する設定はありません",
   "6dc60d2bf74253b3": "すべてのナビゲーション項目を表示",
   "4ffc7bec32e0b867": ["ナビゲーション項目: ", ["total"], " 個中 ", ["enabled"], " 個がオン"],
+  "699a3317c5eb67ea": "プロファイル",
+  "67db253ed852541e": "デフォルト",
+  "00a20bbb481acee4": [
+    "エージェントプロファイル: ",
+    ["label"],
+    "。エージェントプロファイルは、ユーザーレベルの指示、スキル、プロバイダー設定をプロファイル独自のものに置き換えます。プロジェクトのコンテキストは引き続き適用されます。"
+  ],
+  "f709b39c4a9f08ad": "エージェントプロファイル",
   "23bb20e0decc5fe6": ["Copy ", ["label"], " path"],
   "187936078e7375f3": "Storage Locations",
   "d89a8c1d15b134f9": "T3 Code is using separate configuration, data, state, cache, and runtime directories.",
