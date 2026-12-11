@@ -19852,6 +19852,7 @@
     ]
   ],
   "14c0cbf099871015": "Dans",
+  "0aed1df78690b04d": "Dans … jours",
   "449d7c48b8113f6a": "Aujourd’hui",
   "e5ff1b8fe8ba62ee": "Choix proposés dans chaque menu de report, du plus proche au plus lointain. Un jour de semaine désigne le prochain après aujourd’hui.",
   "afdaed9cb0f89a4b": "Réinitialiser les options de report à la valeur par défaut",
@@ -19863,6 +19864,7 @@
   "2ac620aaa9462e5e": "Les menus ne proposent que Personnalisé…",
   "ae45aa87831dc0de": ["Menu actuel : ", ["options"]],
   "ddeef0c04500cfb2": "Quand",
+  "caab12de1a3e6deb": "Jours",
   "826fef78c75deb51": "à",
   "f2fa64d0e10aef83": "Heure",
   "1da5390b7fc0b145": "Diminuer",
