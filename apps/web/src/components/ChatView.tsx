@@ -250,7 +250,13 @@ import { makeWorkspaceFileDropHandlers } from "./chat/workspaceFileDrop";
 import { isEditableFocused } from "../lib/editableFocus";
 import { hasPresentedActiveVoiceInput } from "../speech/voiceInputSession";
 import { DEFAULT_RESOLVED_KEYBINDINGS, isMacPlatform } from "@t3tools/shared/keybindings";
-import { effectiveShortcutsForCommand, shortcutLabelForCommand } from "../keybindings";
+import {
+  effectiveShortcutsForCommand,
+  shortcutLabelForCommand,
+  modelSelectTargetFromCommand,
+  reasoningEffortFromCommand,
+  applyComposerSelectionShortcut,
+} from "../keybindings";
 import { cn } from "~/lib/utils";
 import { COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS } from "~/workspaceTitlebar";
 import { toastManager } from "./ui/toast";
@@ -3287,6 +3293,9 @@ export default function ChatView(props: ChatViewProps) {
       },
     },
     fallback: (command) => {
+      if (modelSelectTargetFromCommand(command) || reasoningEffortFromCommand(command)) {
+        return () => void applyComposerSelectionShortcut(command, composerRef.current);
+      }
       const scriptId = projectScriptIdFromCommand(command);
       if (!scriptId || !activeProject || !canOperateTerminal) return undefined;
       const script = activeProjectScripts.find((entry) => entry.id === scriptId);
