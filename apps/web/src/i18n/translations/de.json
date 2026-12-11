@@ -22252,6 +22252,10 @@
   "75c9bfc379dc7215": "Nicht gecachte Eingabe",
   "4d2f2a8680252882": "Ausgabe",
   "3871b65032981a52": "Cache-Ersparnis",
+  "b8e822e8b45a7d19": [
+    ["environment"],
+    ": Zeigt die zuletzt gemeldete Nutzung, bis die Verbindung steht."
+  ],
   "59e2cb8caa77614c": [
     "Einmal gezählt über Umgebungen mit gemeinsamem Transkriptverzeichnis: ",
     ["sources"]
