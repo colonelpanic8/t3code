@@ -160,7 +160,7 @@ const makeIdentity = Effect.gen(function* () {
     ),
   );
 
-  let environmentIdRaw = yield* readPersistedEnvironmentId;
+  let environmentIdRaw = serverConfig.environmentIdOverride ?? (yield* readPersistedEnvironmentId);
   if (!environmentIdRaw) {
     const generated = yield* random.uuidV4();
     yield* persistEnvironmentId(generated, "create");
