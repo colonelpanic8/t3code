@@ -35,6 +35,7 @@ import {
 } from "./providerUsageLimits.ts";
 import { UsageLimitSourceId } from "./usageLimitSourceId.ts";
 import {
+  ManagedSettingPaths,
   ServerSettings,
   ServerSettingsFullWire,
   ServerSettingsWirePatch,
@@ -1117,6 +1118,7 @@ export const ServerConfig = Schema.Struct({
   /** Effective server-side storage paths. Optional for older server compatibility. */
   storage: Schema.optionalKey(ServerStorageLayout),
   settings: ServerSettingsFullWire,
+  managedSettingPaths: Schema.optionalKey(ManagedSettingPaths),
   /** Present when an administrator's policy file manages this environment. */
   managedPolicy: Schema.optionalKey(ManagedPolicySummary),
   shellResumeCompletionMarker: Schema.optionalKey(Schema.Boolean),
