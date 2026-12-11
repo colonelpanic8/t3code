@@ -14178,5 +14178,41 @@
   "88ce790ab2ad728f": "Läuft vor jedem geplanten Lauf. Der Agent startet nur, wenn es mit 0 endet.",
   "b751a2090c6d9411": "Läuft vor jedem geplanten Lauf. Der Agent startet nur, wenn es mit 0 endet.",
   "41c31c6ea26aba37": "Organisieren",
-  "cdba86ce40c29852": "Übergeben"
+  "cdba86ce40c29852": "Übergeben",
+  "c536501c7529372a": "Wähle, wo das Geteilte ausgeführt werden soll",
+  "801b4cddb8c18a40": "Wähle, wo das geteilte Bild ausgeführt werden soll",
+  "68f803ba99662b93": "Wähle, wo die geteilte Datei ausgeführt werden soll",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Wähle, wo die ", ["count"], " geteilten Bilder ausgeführt werden sollen"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Wähle, wo die ", ["count"], " geteilten Dateien ausgeführt werden sollen"]
+      }
+    ]
+  ],
+  "ae2c1e09f2e9ee3a": "Umgebung wählen",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Projekt"],
+        "other": [["count"], " Projekte"]
+      }
+    ]
+  ],
+  "2856eaec062492f4": "Projekte konnten nicht geladen werden",
+  "a20db2ec4e457672": "Projekte werden geladen",
+  "2756cf9333ee6462": "Projekte werden aus der ausgewählten Umgebung geladen.",
+  "de173ba7c2adbf18": "Die ausgewählte Umgebung hat keine Projekte gemeldet."
 }
