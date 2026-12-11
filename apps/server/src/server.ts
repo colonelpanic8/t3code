@@ -127,6 +127,9 @@ import * as McpGatewayHttp from "./mcp/McpGatewayHttp.ts";
 import * as PreviewAutomationBroker from "./mcp/PreviewAutomationBroker.ts";
 import * as DeviceService from "./device/DeviceService.ts";
 import * as DeviceHubProxy from "./device/DeviceHubProxy.ts";
+import * as VoiceMcpServer from "./mcp/VoiceMcpServer.ts";
+import * as VoiceLiveService from "./voice/VoiceLiveService.ts";
+import * as VoiceLiveToolExecutor from "./voice/VoiceLiveToolExecutor.ts";
 import * as PreviewManager from "./preview/Manager.ts";
 import * as PortScanner from "./preview/PortScanner.ts";
 import * as PreviewTunnel from "./preview/PreviewTunnel.ts";
@@ -991,6 +994,9 @@ const layerMakeRoutes = Layer.mergeAll(
   Layer.effectDiscard(
     ThreadHandoff.ThreadHandoff.pipe(Effect.flatMap((handoff) => handoff.start_())),
   ),
+  // Live Voice gets its own transport at /mcp/voice so the voice model's tool
+  // catalog carries the routing toolkit and nothing else.
+  VoiceMcpServer.layer,
 ).pipe(
   Layer.provide(
     PullRequestReviewGuideService.layer.pipe(Layer.provide(PullRequestReviewGuides.layer)),
@@ -1044,6 +1050,8 @@ const layerMakeRoutes = Layer.mergeAll(
   ),
   Layer.provide(layerServerSettings),
   Layer.provide(PreviewAutomationBroker.layer),
+  // One broker instance serves both the WebSocket voice RPCs and /mcp/voice.
+  Layer.provide(Layer.merge(VoiceLiveService.layer, VoiceLiveToolExecutor.layer)),
   Layer.provide(ServerSelfUpdate.layer.pipe(Layer.provide(layerDesktopAppUpdate))),
   Layer.provide(ProviderMaintenanceRunner.layer),
   Layer.provide(layerCommandReadiness),

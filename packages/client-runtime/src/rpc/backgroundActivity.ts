@@ -148,6 +148,24 @@ export function makeBackgroundActivity<R>(options: {
     }
   };
 
+  // A live voice call is interaction even while backgrounded. It has no wire scope, so it
+  // only raises `recentlyInteracted` for the hosting environment.
+  const calls = new Map<EnvironmentId, number>();
+  const hasCallActivity = (environmentId: EnvironmentId) => (calls.get(environmentId) ?? 0) > 0;
+  const retainCallActivity = (environmentId: EnvironmentId): (() => void) => {
+    calls.set(environmentId, (calls.get(environmentId) ?? 0) + 1);
+    notify();
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      const remaining = (calls.get(environmentId) ?? 1) - 1;
+      if (remaining <= 0) calls.delete(environmentId);
+      else calls.set(environmentId, remaining);
+      notify();
+    };
+  };
+
   const retainedScopes = (environmentId: EnvironmentId): ReadonlyArray<BackgroundScope> => {
     const matchedKeys: string[] = [];
     for (const [key, entry] of retained) {
@@ -460,7 +478,7 @@ export function makeBackgroundActivity<R>(options: {
               clientKind: options.clientKind,
               visible: foreground,
               focused: foreground,
-              recentlyInteracted: foreground,
+              recentlyInteracted: foreground || hasCallActivity(environmentId),
               appState: normalizeAppState(currentAppState),
               scopes: [...BASELINE_SCOPES, ...retainedScopes(environmentId)],
               ttlMs: LEASE_TTL_MS,
@@ -647,5 +665,6 @@ export function makeBackgroundActivity<R>(options: {
     observeSubscription,
     retainedScopes,
     onRetainedScopesChange,
+    retainCallActivity,
   };
 }
