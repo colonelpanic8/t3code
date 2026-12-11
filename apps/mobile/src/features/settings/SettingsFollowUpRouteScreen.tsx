@@ -13,6 +13,8 @@ import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoi
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { SettingsScreen } from "./components/SettingsScreen";
+import { ManagedBySettingsFeedNote } from "../settings-feed/ManagedBySettingsFeedNote";
+import { useManagedPreferenceKeys } from "../settings-feed/SettingsFeedSync";
 
 const FOLLOW_UP_OPTIONS: ReadonlyArray<{
   readonly behavior: FollowUpBehavior;
@@ -44,6 +46,7 @@ export function SettingsFollowUpRouteScreen() {
   const streamingHapticsEnabled = AsyncResult.isSuccess(preferencesResult)
     ? preferencesResult.value.streamingHapticsEnabled === true
     : false;
+  const managed = useManagedPreferenceKeys().has("followUpBehavior");
 
   const content = (
     <ScrollView
@@ -62,13 +65,14 @@ export function SettingsFollowUpRouteScreen() {
               description={m(option.description)}
               selected={selectedBehavior === option.behavior}
               separated={index > 0}
-              disabled={!preferencesReady}
+              disabled={!preferencesReady || managed}
               onPress={() => {
                 void savePreferences({ followUpBehavior: option.behavior });
               }}
             />
           ))}
         </SettingsSection>
+        {managed ? <ManagedBySettingsFeedNote /> : null}
         <Text className="px-2 text-sm text-foreground-muted">
           <T>
             Long-press the send button to use the other option for a single message. With a hardware
