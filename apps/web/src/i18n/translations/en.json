@@ -19210,6 +19210,7 @@
   "be82bbfef472ab44": "No settings found",
   "6dc60d2bf74253b3": "Show all navigation entries",
   "4ffc7bec32e0b867": ["Navigation entries: ", ["enabled"], " of ", ["total"], " on"],
+  "d2ebeb9ff990cc71": "About this build",
   "2603c7ecc76868c0": "View Changes",
   "44d279519247b6cd": "A newer assembly build is published. Rebuild to update.",
   "733f39e0e4c7242e": ["Assembly build ", ["version"], " is published. Rebuild to update."],
