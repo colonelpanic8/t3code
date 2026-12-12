@@ -337,6 +337,7 @@ describe("ConnectionDriver", () => {
             Layer.succeed(RpcSession.RpcSessionFactory, {
               connect: () =>
                 Effect.succeed({
+                  opened: Effect.fail(transportFailure),
                   ready: Effect.fail(transportFailure),
                 } as unknown as RpcSession.RpcSession),
             }),
