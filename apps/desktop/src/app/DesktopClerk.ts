@@ -143,12 +143,12 @@ export const make = Effect.gen(function* () {
     Effect.try({
       try: () =>
         createDesktopClerkBridge(
-          path.resolve(environment.stateDir, "clerk"),
+          path.resolve(environment.clientRoots.stateDir, "clerk"),
           environment.isDevelopment,
         ),
       catch: (cause) =>
         new DesktopClerkBridgeInitializationError({
-          stateDir: environment.stateDir,
+          stateDir: environment.clientRoots.stateDir,
           isDevelopment: environment.isDevelopment,
           cause,
         }),
@@ -158,7 +158,7 @@ export const make = Effect.gen(function* () {
         try: () => bridge.cleanup(),
         catch: (cause) =>
           new DesktopClerkBridgeCleanupError({
-            stateDir: environment.stateDir,
+            stateDir: environment.clientRoots.stateDir,
             isDevelopment: environment.isDevelopment,
             cause,
           }),
