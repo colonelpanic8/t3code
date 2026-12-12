@@ -1102,6 +1102,7 @@ function canonicalizeSecretFields(document: SettingsDocument): {
 function layerSettingsDocuments(
   base: SettingsDocument,
   top: SettingsDocument,
+  atomicEntryKeys = ATOMIC_ENTRY_SETTINGS_KEYS,
   inAtomicEntryMap = false,
 ): SettingsDocument {
   const next = { ...base };
@@ -1111,7 +1112,7 @@ function layerSettingsDocuments(
       !isAtomicSettingsValue(key, inAtomicEntryMap) &&
       isSettingsDocument(value) &&
       isSettingsDocument(below)
-        ? layerSettingsDocuments(below, value, ATOMIC_ENTRY_SETTINGS_KEYS.has(key))
+        ? layerSettingsDocuments(below, value, atomicEntryKeys, atomicEntryKeys.has(key))
         : value;
   }
   return next;
@@ -1207,7 +1208,10 @@ interface SettingsLayer {
   readonly keepLocalKeys: boolean;
 }
 
-/** Managed values are leaves wherever the shared layering would replace instead of merge. */
+// A managed generator must supply its own endpoint and cannot inherit a local API key.
+const MANAGED_ATOMIC_ENTRY_KEYS = new Set([...ATOMIC_ENTRY_SETTINGS_KEYS, "textGenerators"]);
+
+/** Managed values are leaves wherever the managed layer would replace instead of merge. */
 function managedLeafPaths(
   document: SettingsDocument,
   prefix: ReadonlyArray<string> = [],
@@ -1215,7 +1219,7 @@ function managedLeafPaths(
 ): string[][] {
   return Object.entries(document).flatMap(([key, value]) =>
     !isAtomicSettingsValue(key, inAtomicEntryMap) && isSettingsDocument(value)
-      ? managedLeafPaths(value, [...prefix, key], ATOMIC_ENTRY_SETTINGS_KEYS.has(key))
+      ? managedLeafPaths(value, [...prefix, key], MANAGED_ATOMIC_ENTRY_KEYS.has(key))
       : [[...prefix, key]],
   );
 }
@@ -1245,7 +1249,7 @@ function restoreUnmanagedSettings(
         nested,
         isSettingsDocument(below) ? below : undefined,
         value,
-        ATOMIC_ENTRY_SETTINGS_KEYS.has(key),
+        MANAGED_ATOMIC_ENTRY_KEYS.has(key),
       );
       if (Object.keys(child).length === 0 && !settingsHasKey) delete restored[key];
       else restored[key] = child;
@@ -1268,7 +1272,7 @@ interface ManagedEntry {
 /** What the managed layer is checked by: each top-level key, or each whole atomic entry. */
 function managedEntries(document: SettingsDocument): ReadonlyArray<ManagedEntry> {
   return Object.entries(document).flatMap(([key, value]): ManagedEntry[] =>
-    ATOMIC_ENTRY_SETTINGS_KEYS.has(key) && isSettingsDocument(value)
+    MANAGED_ATOMIC_ENTRY_KEYS.has(key) && isSettingsDocument(value)
       ? Object.entries(value).map(([id, entry]) => ({
           key,
           setting: `${key}.${id}`,
@@ -1417,9 +1421,14 @@ function walkManagedSecrets(
   marked: SettingsDocument,
   visit: (secret: SettingsSecret) => void,
 ): void {
-  const hosts = Array.isArray(marked.easDeviceHosts)
-    ? marked.easDeviceHosts.filter(isSettingsDocument)
-    : [];
+  const rawHosts = (value: unknown) =>
+    Array.isArray(value)
+      ? value.filter(isSettingsDocument).map((host, index) => ({
+          ...host,
+          id: typeof host.id === "string" ? host.id : `managed-${index}`,
+        }))
+      : [];
+  const hosts = rawHosts(marked.easDeviceHosts);
   const decoded = {
     easDeviceHosts: hosts.flatMap((host) => Option.toArray(decodeEasDeviceHostOption(host))),
     providerInstances: Object.fromEntries(
@@ -1431,10 +1440,12 @@ function walkManagedSecrets(
     ),
   };
   const raw = {
-    easDeviceHosts: hosts.map((host, index) => ({
-      ...host,
-      id: typeof host.id === "string" ? host.id : `managed-${index}`,
-    })),
+    easDeviceHosts: hosts,
+    simlockDeviceHosts: rawHosts(marked.simlockDeviceHosts),
+    cloudSpeechCredentials: isSettingsDocument(marked.cloudSpeechCredentials)
+      ? marked.cloudSpeechCredentials
+      : {},
+    textGenerators: rawEntries(marked.textGenerators),
     providerInstances: rawEntries(marked.providerInstances, (entry) =>
       isWalkableSecretEntry("providerInstances", entry),
     ),
@@ -1736,7 +1747,9 @@ const makeManagedSettingsReader = (
     managed: SettingsDocument,
   ): Effect.Effect<ServerSettings, ServerSettingsError> =>
     encodeServerSettings(settings).pipe(
-      Effect.flatMap((encoded) => decodeServerSettings(layerSettingsDocuments(encoded, managed))),
+      Effect.flatMap((encoded) =>
+        decodeServerSettings(layerSettingsDocuments(encoded, managed, MANAGED_ATOMIC_ENTRY_KEYS)),
+      ),
       Effect.mapError(managedFileError),
       Effect.flatMap(normalizeServerSettings),
     );
