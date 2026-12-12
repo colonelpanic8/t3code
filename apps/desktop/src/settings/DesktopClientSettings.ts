@@ -81,7 +81,7 @@ export class DesktopClientSettings extends Context.Service<
     /** Writes the user's settings; values for managed keys keep what the user had. */
     readonly set: (
       settings: ClientSettings,
-    ) => Effect.Effect<void, DesktopClientSettingsWriteError>;
+    ) => Effect.Effect<void, DesktopClientSettingsReadError | DesktopClientSettingsWriteError>;
     /** Settings fixed by the managed client settings file; `get` already applies them. */
     readonly getManaged: Effect.Effect<ClientSettingsPatch>;
     /** Keybindings fixed by the managed keybindings file, layered over every environment's. */
@@ -294,7 +294,7 @@ export const make = Effect.gen(function* () {
       const managed = yield* getManaged;
       let settings = requested;
       if (Object.keys(managed).length > 0) {
-        const user = yield* readUserSettings.pipe(Effect.orElseSucceed(() => Option.none()));
+        const user = yield* readUserSettings;
         settings = withoutManagedValues(requested, managed, user);
       }
       yield* writeUserSettings(settings);
