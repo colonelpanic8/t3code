@@ -19220,6 +19220,8 @@
   "be82bbfef472ab44": "No settings found",
   "6dc60d2bf74253b3": "Show all navigation entries",
   "4ffc7bec32e0b867": ["Navigation entries: ", ["enabled"], " of ", ["total"], " on"],
+  "5fc83e63e028cfed": "Browser preview",
+  "60bd88de491547e1": "The preview window could not be opened.",
   "bc3081622d754cb0": "Wait for it to finish or stop it first",
   "c2dfef76d41696fa": "Pop out to top level",
   "822c9bd1468ccea8": "Failed to pop out thread",
