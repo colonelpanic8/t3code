@@ -128,6 +128,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
               ...globalThis.console,
               log: () => {},
             }),
+            Effect.provide(FetchHttpClient.layer),
           );
         yield* runCli(["connect", "status", "--json", ...locationArgs]);
         yield* runCli(["connect", "logout", ...locationArgs]);

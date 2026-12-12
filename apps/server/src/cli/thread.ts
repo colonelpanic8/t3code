@@ -1277,7 +1277,7 @@ const ThreadConfiguration = Schema.Struct({ threadId: ThreadId, modelSelection: 
 const ThreadConfigured = Schema.Struct({ sequence: NonNegativeInt });
 
 const threadConfigureCommand = Command.make("configure", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   thread: threadArgument,
   provider: providerFlag,
   model: Flag.String("model").pipe(
