@@ -186,6 +186,27 @@ describe("DesktopClientSettings", () => {
       }).pipe(Effect.provide(layer(baseDir)));
     }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
   );
+  it.effect("refuses to overwrite unreadable user settings under a managed override", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const baseDir = yield* fs.makeTempDirectoryScoped();
+      const managedPath = `${baseDir}/managed-client-settings.json`;
+      yield* fs.writeFileString(managedPath, '{"fontSizeCode":15}');
+      yield* Effect.gen(function* () {
+        const { clientSettingsPath } = yield* DesktopEnvironment.DesktopEnvironment;
+        const settings = yield* DesktopClientSettings.DesktopClientSettings;
+        yield* settings.set(clientSettings);
+        const incomplete = '{"fontSizeCode":11,';
+        yield* fs.writeFileString(clientSettingsPath, incomplete);
+        const error = yield* settings
+          .set({ ...clientSettings, fontSizeCode: 15 })
+          .pipe(Effect.flip);
+        assert.equal(error.operation, "decode-document");
+        assert.equal(yield* fs.readFileString(clientSettingsPath), incomplete);
+      }).pipe(Effect.provide(layer(baseDir, { T3CODE_MANAGED_CLIENT_SETTINGS_FILE: managedPath })));
+    }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
+  );
+
   it.effect("reads the managed keybindings file, skipping invalid entries", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
