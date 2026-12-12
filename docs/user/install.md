@@ -46,13 +46,13 @@ other setting follows the shared file, including later edits to it.
 A setting saved with the same value the shared file holds is dropped from
 `settings.json`, and that setting goes back to following the shared file.
 
-Some settings are saved whole: each provider instance, usage limit source, and
-model price override, every model selection, worktree cleanup rules, and
-background activity. Changing any part of one copies all of it into
-`settings.json`, where it stops following the shared file. A credential in a
-copied provider instance or usage limit source moves to that machine's secret
-store. Entries the shared file adds can be edited on one machine but not removed
-there.
+T3 Code saves each provider instance, usage limit source, model price override,
+model selection and device host list as a whole. The same applies to worktree
+cleanup rules and background activity. Changing any part of one copies all of
+it into `settings.json`, where it stops following the shared file. Credentials
+in a copied provider instance, usage limit source or device host list move to
+that machine's secret store. You can edit entries from the shared file on one
+machine but cannot remove them there.
 
 If the shared file is missing or cannot be read or parsed, T3 Code logs a
 warning and ignores it until it is fixed. Saving in the meantime keeps every
