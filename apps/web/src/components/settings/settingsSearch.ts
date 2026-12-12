@@ -613,6 +613,12 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "large-project-icons",
+    title: msg("Large project icons"),
+    to: "/settings/general",
+    searchTerms: [msg("sidebar thread rows favicon size bigger")],
+  },
+  {
     id: "guest-links",
     title: msg("Guest links"),
     to: "/settings/labs",
