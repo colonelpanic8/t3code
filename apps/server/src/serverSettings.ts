@@ -2284,11 +2284,12 @@ const make = Effect.gen(function* () {
     const managed = current.managed;
     if (managed === undefined) return Effect.succeed(updated);
     return Effect.gen(function* () {
+      const capabilities = { secretReferences: true, httpUsageLimitSources: true };
       const before = yield* encodeServerSettings(
-        redactServerSettingsForClient(current.effective, { secretReferences: true }),
+        redactServerSettingsForClient(current.effective, capabilities),
       );
       const after = yield* encodeServerSettings(
-        redactServerSettingsForClient(updated, { secretReferences: true }),
+        redactServerSettingsForClient(updated, capabilities),
       );
       const changed = managed.paths.find(
         (path) => !Equal.equals(readSettingsPath(after, path), readSettingsPath(before, path)),
@@ -2675,7 +2676,7 @@ const make = Effect.gen(function* () {
     writeSemaphore.withPermits(1)(
       Effect.gen(function* () {
         const state = yield* reloadSettings;
-        const { settings: current, parseFailure } = state;
+        const { settings: current, effective, parseFailure } = state;
         if (Option.isSome(parseFailure)) {
           return yield* new ServerSettingsError({
             settingsPath,
@@ -2688,10 +2689,10 @@ const make = Effect.gen(function* () {
         const updated = yield* settingsBeneathManaged(
           state,
           withoutRedirectedSecrets(
-            current,
+            effective,
             withEchoedObservabilityUrls(
-              current,
-              withEchoedSecretReferences(current, yield* update(state.effective)),
+              effective,
+              withEchoedSecretReferences(effective, yield* update(effective)),
             ),
           ),
         );

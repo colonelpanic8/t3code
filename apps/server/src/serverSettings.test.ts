@@ -5027,6 +5027,40 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
         ),
       ),
     );
+    it.effect("checks managed usage sources against the endpoints visible to the client", () =>
+      Effect.gen(function* () {
+        const config = yield* ServerConfig.ServerConfig;
+        const fs = yield* FileSystem.FileSystem;
+        const service = yield* ServerSettingsModule.ServerSettingsService;
+        const id = UsageLimitSourceId.make("quota");
+        const secretPath = `${config.baseDir}/key`;
+        yield* fs.writeFileString(secretPath, "managed-key");
+        yield* writeSharedSettings({
+          usageLimitSources: { quota: { kind: "http", url: "https://shared.test" } },
+        });
+        yield* writeManagedSettings({
+          usageLimitSources: {
+            quota: {
+              kind: "http",
+              url: "https://managed.test",
+              managementKey: { $file: secretPath },
+            },
+          },
+        });
+        const client = ServerSettingsModule.redactServerSettingsForClient(
+          yield* service.getSettings,
+          { secretReferences: true, httpUsageLimitSources: true },
+        );
+        const echoed = yield* service.updateSettings({
+          usageLimitSources: client.usageLimitSources,
+        });
+        assert.equal(echoed.usageLimitSources[id]?.managementKey, "managed-key");
+        const rejected = yield* Effect.flip(
+          service.updateSettings({ usageLimitSources: { [id]: null } }),
+        );
+        assert.equal(rejected._tag, "ManagedSettingWriteError");
+      }).pipe(Effect.provide(layerSharedServerSettings({ managed: true }))),
+    );
     it.effect("writes only the patched key and no inherited or managed secret", () =>
       Effect.gen(function* () {
         const config = yield* ServerConfig.ServerConfig;
