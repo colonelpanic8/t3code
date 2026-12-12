@@ -14211,5 +14211,41 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Retirer de la file d’attente",
-  "a8edc9a3b31cf829": "Retirer de la file d’attente ?"
+  "a8edc9a3b31cf829": "Retirer de la file d’attente ?",
+  "c536501c7529372a": "Choisissez où exécuter ce que vous avez partagé",
+  "801b4cddb8c18a40": "Choisissez où exécuter l’image que vous avez partagée",
+  "68f803ba99662b93": "Choisissez où exécuter le fichier que vous avez partagé",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Choisissez où exécuter les ", ["count"], " images que vous avez partagées"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Choisissez où exécuter les ", ["count"], " fichiers que vous avez partagés"]
+      }
+    ]
+  ],
+  "ae2c1e09f2e9ee3a": "Choisir l’environnement",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " projet"],
+        "other": [["count"], " projets"]
+      }
+    ]
+  ],
+  "2856eaec062492f4": "Impossible de charger les projets",
+  "a20db2ec4e457672": "Chargement des projets",
+  "2756cf9333ee6462": "Chargement des projets depuis l’environnement sélectionné.",
+  "de173ba7c2adbf18": "L’environnement sélectionné n’a signalé aucun projet."
 }

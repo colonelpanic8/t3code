@@ -14174,5 +14174,41 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Quitar de la cola",
-  "a8edc9a3b31cf829": "¿Quitar de la cola?"
+  "a8edc9a3b31cf829": "¿Quitar de la cola?",
+  "c536501c7529372a": "Elige dónde ejecutar lo que compartiste",
+  "801b4cddb8c18a40": "Elige dónde ejecutar la imagen que compartiste",
+  "68f803ba99662b93": "Elige dónde ejecutar el archivo que compartiste",
+  "d8d41b27caed8a42": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Elige dónde ejecutar las ", ["count"], " imágenes que compartiste"]
+      }
+    ]
+  ],
+  "ae8b3748fb095aba": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Elige dónde ejecutar los ", ["count"], " archivos que compartiste"]
+      }
+    ]
+  ],
+  "ae2c1e09f2e9ee3a": "Elegir entorno",
+  "2efc3a752cd1f1d3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " proyecto"],
+        "other": [["count"], " proyectos"]
+      }
+    ]
+  ],
+  "2856eaec062492f4": "No se pudieron cargar los proyectos",
+  "a20db2ec4e457672": "Cargando proyectos",
+  "2756cf9333ee6462": "Cargando proyectos del entorno seleccionado.",
+  "de173ba7c2adbf18": "El entorno seleccionado no informó ningún proyecto."
 }
