@@ -13137,6 +13137,8 @@
   "dffc5fdf9ef947ab": "Senaste 7 dagarna",
   "64b1023f84cd0e93": "Senaste 30 dagarna",
   "1517292c613e1db1": "Senaste 90 dagarna",
+  "59023a48d12ec0f1": "Allt",
+  "3ab4f889a53e08cf": "All tid",
   "987fe73f83ddde4a": [["error"], " Visar sparade summor."],
   "8307e928c5f662f2": "Frånkopplad · visar sparad användning",
   "9fbfd08266c021d7": "Väntar på anslutning…",
@@ -13144,10 +13146,6 @@
   "76e9afff0ee7238b": "Uppdaterar användning…",
   "ce252445ae0cc578": "Användningen är aktuell",
   "a271445be61b4592": "Filtrera användningsmiljöer",
-  "f1c45cccbcfd7a51": "Kostnad per timme",
-  "68fe54fc4a6d82fb": "Bearbetade token per timme",
-  "49d64133cd934a93": "Kostnad per dag",
-  "0c581a229e4b9f18": "Bearbetade token per dag",
   "a9f93d88f46da966": [["share"], " av kostnaden · ", ["tokens"], " token"],
   "0bc681fd24f62161": [
     [
@@ -13159,7 +13157,6 @@
       }
     ]
   ],
-  "cf2ff8847f78cd79": ["inga kända priser · ", ["tokens"], " token"],
   "6ae2efb2b48d3ff6": [
     "Räknas en gång för miljöer som delar en transkriptkatalog:",
     " ",
@@ -13169,7 +13166,6 @@
     }
   ],
   "d1c32e217a2344a5": "Genomsöker leverantörstranskript…",
-  "49c4cd88ca4d260a": "Ingen aktivitet i det här fönstret.",
   "a3edb5a4f8bb2dce": "Stäng felet för röstinmatning",
   "e530f384a0d19632": "Avbryt diktering",
   "f03e8cc5b9869a42": "Avsluta diktering",

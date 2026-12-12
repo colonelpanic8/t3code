@@ -13035,6 +13035,8 @@
   "dffc5fdf9ef947ab": "Past 7 days",
   "64b1023f84cd0e93": "Past 30 days",
   "1517292c613e1db1": "Past 90 days",
+  "59023a48d12ec0f1": "All",
+  "3ab4f889a53e08cf": "All time",
   "987fe73f83ddde4a": [["error"], " Showing saved totals."],
   "8307e928c5f662f2": "Disconnected · showing saved usage",
   "9fbfd08266c021d7": "Waiting for connection…",
@@ -13042,10 +13044,6 @@
   "76e9afff0ee7238b": "Updating usage…",
   "ce252445ae0cc578": "Usage up to date",
   "a271445be61b4592": "Filter usage environments",
-  "f1c45cccbcfd7a51": "Hourly cost",
-  "68fe54fc4a6d82fb": "Hourly processed tokens",
-  "49d64133cd934a93": "Daily cost",
-  "0c581a229e4b9f18": "Daily processed tokens",
   "a9f93d88f46da966": [
     ["share"],
     " of cost · ",
@@ -13070,19 +13068,6 @@
       }
     ]
   ],
-  "cf2ff8847f78cd79": [
-    "no known rates · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokens"
-      }
-    ]
-  ],
   "6ae2efb2b48d3ff6": [
     "Counted once across environments sharing a transcript directory:",
     " ",
@@ -13092,7 +13077,6 @@
     }
   ],
   "d1c32e217a2344a5": "Scanning provider transcripts…",
-  "49c4cd88ca4d260a": "No activity in this window.",
   "a3edb5a4f8bb2dce": "Dismiss voice input error",
   "e530f384a0d19632": "Cancel dictation",
   "f03e8cc5b9869a42": "Finish dictation",
