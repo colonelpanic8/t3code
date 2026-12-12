@@ -1296,6 +1296,8 @@ export interface DesktopBridge {
     listener: (fullscreen: boolean) => void,
     threadPopoutName?: string,
   ) => () => void;
+  /** The machine woke from sleep or was unlocked. */
+  onSystemWake: (listener: () => void) => () => void;
   getWindowZoomFactor: () => number;
   getUpdateState: () => Promise<DesktopUpdateState>;
   /** `minimumVersion` is a track switch's checked release; nothing older is offered after. */
