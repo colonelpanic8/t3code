@@ -7,9 +7,10 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import { Command, Flag, GlobalFlag, Prompt } from "effect/cli";
+import { Command, Flag, Prompt } from "effect/cli";
 
 import * as BootService from "../cloud/bootService.ts";
 import {
@@ -21,7 +22,11 @@ import {
   readPosixLauncherTarget,
   resolveLauncherPath,
 } from "../cloud/pinnedRuntime.ts";
-import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
+import {
+  installLocationFlags,
+  resolveInstallLocations,
+  resolveServerLocationOverrides,
+} from "./config.ts";
 import * as CliService from "./service.ts";
 import { awaitDetachedSpawn } from "../process/windowsVerbatimSpawn.ts";
 import { windowsSystem32Path } from "@t3tools/shared/windowsSystem";
@@ -44,7 +49,7 @@ export interface UninstallPlan {
   readonly versionsDir: string;
   readonly launchers: ReadonlyArray<string>;
   readonly runtimeDir: string | undefined;
-  readonly userdataDir: string;
+  readonly keptDirs: ReadonlyArray<string>;
 }
 
 /** Delete only launchers targeting this home's runtime/versions. */
@@ -191,6 +196,7 @@ const planUninstall = Effect.fn("cli.uninstall.plan")(function* (input: {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const service = yield* BootService.BootService;
+  const overrides = yield* resolveServerLocationOverrides({ baseDir: Option.none() });
   const status = yield* service.status;
   const installedBaseDir =
     status.supported && status.installed ? status.installedBaseDir : undefined;
@@ -217,13 +223,22 @@ const planUninstall = Effect.fn("cli.uninstall.plan")(function* (input: {
     runtimeDir: (yield* fs.exists(runtimeDir).pipe(Effect.orElseSucceed(() => false)))
       ? runtimeDir
       : undefined,
-    userdataDir: path.join(input.baseDir, "userdata"),
+    keptDirs: [
+      ...new Set(
+        [
+          path.join(input.baseDir, "userdata"),
+          overrides.configDir,
+          overrides.dataDir,
+          overrides.cacheDir,
+        ].filter((dir): dir is string => dir !== undefined),
+      ),
+    ],
   };
   return plan;
 });
 
 export const uninstallCommand = Command.make("uninstall", {
-  ...projectLocationFlags,
+  ...installLocationFlags,
   yes: Flag.Boolean("yes").pipe(
     Flag.withAlias("y"),
     Flag.withDescription(
@@ -237,8 +252,7 @@ export const uninstallCommand = Command.make("uninstall", {
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {
-      const logLevel = yield* GlobalFlag.LogLevel;
-      const config = yield* resolveCliAuthConfig(flags, logLevel);
+      const config = yield* resolveInstallLocations(flags);
       return yield* runUninstall({ baseDir: config.baseDir, assumeYes: flags.yes }).pipe(
         Effect.provide(CliService.layer(config)),
       );
@@ -285,7 +299,7 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
     yield* Console.log(`  every downloaded version under ${plan.runtimeDir}`);
   }
   yield* Console.log(
-    `Your projects, threads, and settings under ${plan.userdataDir} are kept. Delete that directory yourself if you want them gone too.`,
+    `Your projects, threads, and settings under ${plan.keptDirs.join(", ")} are kept. Delete ${plan.keptDirs.length === 1 ? "that directory" : "those directories"} yourself if you want them gone too.`,
   );
 
   if (!input.assumeYes) {
