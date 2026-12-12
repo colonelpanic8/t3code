@@ -155,12 +155,12 @@ reinstalls and cannot drift. Point these variables at read-only files:
 - `T3CODE_MANAGED_SETTINGS_FILE`, read by the server: same format as its
   `settings.json`, and it wins over both that file and a
   [shared settings file](#share-settings-across-machines). Nested objects merge
-  key by key, except settings saved whole, which it replaces entirely. Each
-  provider instance, usage limit source, and price override is one of these:
-  give it whole, with every required field (a provider instance's `driver`, a
-  usage limit source's `kind`, a price override's input and output costs), and
-  it replaces your entry of the same name. Top-level keys and whole entries you
-  leave out stay editable; fields you leave out of a managed entry do not. A key
+  key by key, except for settings saved whole. Each managed provider instance,
+  text generator, usage limit source, and price override replaces your entire
+  entry of the same name. Include all required fields, such as `driver` for a
+  provider instance, `kind` and `baseUrl` for a text generator, `kind` and `url`
+  for a usage limit source, and input and output costs for a price override.
+  Top-level keys and whole entries you leave out stay editable. A key
   or entry that is not a valid setting, or whose `$file` cannot be read, is
   ignored with a warning in the server log, and the rest of the file still
   applies.
@@ -174,11 +174,11 @@ reinstalls and cannot drift. Point these variables at read-only files:
 Managed values show as **Managed by system configuration** and cannot be changed
 from any client or agent. Your own values stay saved underneath, so removing a
 key from the managed file gives it back. Credentials such as GitHub tokens must
-not appear inline; write `{"$file": "/path/to/secret"}` instead. `$file` works
-only for credentials: environment variable values, provider and source control
-credential fields, and usage limit management keys. Anywhere else its entry is
-ignored with a warning, and the file is not read. A managed settings file with
-an inline credential is ignored entirely. Restart the
+not appear inline. Use `{"$file": "/path/to/secret"}` for environment variable
+values, provider and source control credentials, usage limit management keys,
+cloud speech and text generator API keys, and device host tokens. Anywhere else,
+T3 Code skips the entry with a warning and leaves the referenced file unread.
+An inline credential invalidates the entire managed settings file. Restart the
 server or app after changing a managed file.
 
 ## Next steps
