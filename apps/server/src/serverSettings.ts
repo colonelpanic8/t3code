@@ -1177,6 +1177,13 @@ function inheritedSecretValues(
     ...baseline,
     providerInstances: unchanged("providerInstances"),
     usageLimitSources: unchanged("usageLimitSources"),
+    // A local host list replaces the entire shared list, including unchanged hosts' credentials.
+    easDeviceHosts: Equal.equals(ours.easDeviceHosts, theirs.easDeviceHosts)
+      ? baseline.easDeviceHosts
+      : [],
+    simlockDeviceHosts: Equal.equals(ours.simlockDeviceHosts, theirs.simlockDeviceHosts)
+      ? baseline.simlockDeviceHosts
+      : [],
   };
   const values = new Map<string, string>();
   mapSettingsSecrets(inherited, (secret) => {

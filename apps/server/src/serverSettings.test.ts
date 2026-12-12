@@ -3746,6 +3746,40 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("shared server se
         assert.deepEqual((yield* service.getSettings).providerInstances[id], expected);
       }).pipe(Effect.provide(layerSharedServerSettings())),
   );
+  it.effect("keeps shared device tokens out of settings.json when a host list is edited", () =>
+    Effect.gen(function* () {
+      const config = yield* ServerConfig.ServerConfig;
+      const fs = yield* FileSystem.FileSystem;
+      const service = yield* ServerSettingsModule.ServerSettingsService;
+      yield* writeSharedSettings({
+        easDeviceHosts: [{ kind: "eas", id: "expo", label: "Expo", accessToken: "shared-expo" }],
+        simlockDeviceHosts: [
+          {
+            kind: "simlock",
+            id: "pool",
+            label: "Pool",
+            gatewayUrl: "https://pool.test",
+            agentToken: "shared-pool",
+          },
+        ],
+      });
+      const client = ServerSettingsModule.redactServerSettingsForClient(
+        yield* service.getSettings,
+        { secretReferences: true },
+      );
+      yield* service.updateSettings({
+        easDeviceHosts: [{ ...client.easDeviceHosts[0]!, label: "Local Expo" }],
+        simlockDeviceHosts: [{ ...client.simlockDeviceHosts[0]!, label: "Local pool" }],
+      });
+      const written = yield* fs.readFileString(config.settingsPath);
+      assert.notInclude(written, "shared-expo");
+      assert.notInclude(written, "shared-pool");
+      yield* service.start;
+      const saved = yield* service.getSettings;
+      assert.equal(saved.easDeviceHosts[0]?.accessToken, "shared-expo");
+      assert.equal(saved.simlockDeviceHosts[0]?.agentToken, "shared-pool");
+    }).pipe(Effect.provide(layerSharedServerSettings())),
+  );
   it.effect("moves an inherited usage limit key into the store once its source is edited", () =>
     Effect.gen(function* () {
       const config = yield* ServerConfig.ServerConfig;
