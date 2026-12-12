@@ -2302,6 +2302,22 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       },
     },
     {
+      name: "in cloud speech",
+      managed: { cloudSpeechCredentials: { openai: "sk-INLINE" } },
+    },
+    {
+      name: "in a text generator",
+      managed: {
+        textGenerators: {
+          router: { kind: "openaiCompatible", baseUrl: "https://router.test", apiKey: "sk-INLINE" },
+        },
+      },
+    },
+    {
+      name: "in a Simlock device host",
+      managed: { simlockDeviceHosts: [{ agentToken: "sk-INLINE" }] },
+    },
+    {
       name: "in a provider config",
       managed: {
         providerInstances: {
@@ -2751,6 +2767,19 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
               managementKey: file,
             },
           },
+          cloudSpeechCredentials: { openai: file },
+          textGenerators: {
+            router: { kind: "openaiCompatible", baseUrl: "https://router.test", apiKey: file },
+          },
+          simlockDeviceHosts: [
+            {
+              kind: "simlock",
+              id: "pool",
+              label: "Pool",
+              gatewayUrl: "https://pool.test",
+              agentToken: file,
+            },
+          ],
           easDeviceHosts: [
             {
               kind: "eas",
@@ -2769,6 +2798,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
           ["providerInstances", "codex_x"],
           ["sourceControlHosts", "github", "tokens", "github.com"],
           ["usageLimitSources", "hub"],
+          ["cloudSpeechCredentials", "openai"],
+          ["textGenerators", "router"],
+          ["simlockDeviceHosts"],
           ["easDeviceHosts"],
         ]);
         const ag = settings.providerInstances[ProviderInstanceId.make("ag")];
@@ -2791,6 +2823,18 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         });
         assert.equal(Object.values(settings.usageLimitSources)[0]?.managementKey, "sk-FILESECRET");
         assert.equal(settings.easDeviceHosts[0]?.accessToken, "sk-FILESECRET");
+        assert.equal(settings.cloudSpeechCredentials.openai, "sk-FILESECRET");
+        assert.equal(
+          settings.textGenerators[ProviderInstanceId.make("router")]?.apiKey,
+          "sk-FILESECRET",
+        );
+        assert.equal(settings.simlockDeviceHosts[0]?.agentToken, "sk-FILESECRET");
+        yield* service.updateSettings({ defaultAutoPull: true });
+        const config = yield* ServerConfig.ServerConfig;
+        assert.deepEqual(yield* readLocalSettings(config.settingsPath), {
+          idleCompaction: "onReturn",
+          defaultAutoPull: true,
+        });
         assert.notInclude(
           JSON.stringify(
             ServerSettingsModule.redactServerSettingsForClient(settings, {
