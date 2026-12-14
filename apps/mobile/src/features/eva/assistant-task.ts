@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-untranslated-copy -- tool results read by EVA's assistant model, which stay English like other text sent to an agent
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";

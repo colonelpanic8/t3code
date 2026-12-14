@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-untranslated-copy -- tool results read by EVA's assistant model, which stay English like other text sent to an agent
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
