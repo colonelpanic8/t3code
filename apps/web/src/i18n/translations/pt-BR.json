@@ -7946,10 +7946,16 @@
   "67869bdb794465ef": "Resultados da pesquisa de threads",
   "234faf7d865dd9e7": "Não foi possível pesquisar nas mensagens das threads",
   "783b07af89f80cc1": "Nenhuma thread encontrada",
+  "658c2224cb7963c3": "Nenhuma thread ativa neste filtro",
+  "54e3c2b830383218": "Nenhuma thread neste filtro ainda",
   "ca631f58b4dc43da": "Nenhuma thread ativa nestes projetos",
   "90ed733a01d81862": ["Nenhuma thread ativa em ", ["project"]],
   "88ebc386a522f422": "Ainda não há threads nestes projetos",
   "cbe7b2d6bc34a814": ["Ainda não há threads em ", ["project"]],
+  "fd60d0176a7aafce": "Nenhuma thread ativa nestes ambientes",
+  "cf9f619d923e517d": ["Nenhuma thread ativa em ", ["environment"]],
+  "1060736c9514bdd2": "Nenhuma thread nestes ambientes ainda",
+  "bde993d8a8360e4e": ["Nenhuma thread em ", ["environment"], " ainda"],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -7970,6 +7976,7 @@
   "b655b62eded46c1a": "Não foi possível carregar threads mais antigas. Tentar novamente",
   "08ff4b5e32bc46b8": "Nenhum projeto correspondente.",
   "6392f9e0f61ae70c": "Nenhum projeto ainda",
+  "3fe9728594a7340c": "Limpar filtros",
   "19df05d390e2c3ae": "Mostrar todos os projetos",
   "84fa7d3765db7e84": "Nenhuma thread ainda",
   "5a1318ba39deca58": [
@@ -9161,6 +9168,9 @@
   "636ff2633ab8e813": "Usar o frontend incluído",
   "e1ee7933d7e81c9e": "Relatório de erro",
   "dc51ec5b41e61ba0": "Início",
+  "c103372644b38441": "Seus grupos de ambientes estão ocultos",
+  "19163f6c4871e3d8": "Mostre um grupo em Conexões para ver os projetos e threads dele.",
+  "2def50d4868ee6a0": "Gerenciar grupos de ambientes",
   "a1c2e064ead9e88d": "Não foi possível iniciar uma nova thread",
   "c9f0735ef91f895b": "O projeto continua disponível. Tente abrir o rascunho novamente.",
   "b3036052b23a9f21": "Não foi possível abrir o link",
@@ -16940,6 +16950,31 @@
   "a0115a6c72e4a254": "As sessões são cobradas na conta Expo do projeto. \"Do projeto da thread\" lê extra.eas.projectId da configuração do app do projeto.",
   "0e195fc3051aab63": "O Expo Simulators exige uma conta Expo paga. Uma sessão dura até 115 minutos e para antes quando fica inativa pelos minutos de inatividade, então os minutos de inatividade devem ser menores que os minutos de sessão.",
   "51871067d54921fa": "Salvar reinicia este host e encerra as sessões em execução.",
+  "8897f1a9f4d8b3d5": "Grupos de ambientes",
+  "ddef604ffce76eac": "Importar grupos de ambientes",
+  "3b1d24de76a24f01": "Não foi possível ler o arquivo de grupos.",
+  "92e00e21b49d7d70": "Não foi possível carregar os grupos de ambientes",
+  "dd1c427ad2264be6": "Tente novamente para restaurar a visibilidade configurada.",
+  "2f01e1eb91c3d514": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ambiente · ", ["missingCount"], " não salvo(s) neste dispositivo"],
+        "other": [["count"], " ambientes · ", ["missingCount"], " não salvo(s) neste dispositivo"]
+      }
+    ]
+  ],
+  "2cc08647bf57a097": [
+    ["count", "plural", { "one": [["count"], " ambiente"], "other": [["count"], " ambientes"] }]
+  ],
+  "54867d7f40248637": ["Mostrar ", ["label"], " nesta sessão"],
+  "4834b47aca24c026": "Redefinir visibilidade",
+  "597eb9205f164739": "Importar grupos",
+  "ef3eb9bbde420a6f": "Mostre ou oculte grupos nesta sessão. As conexões e o trabalho em andamento continuam ativos. Recarregar ou reiniciar restaura os padrões declarados.",
+  "d435b58b9654da62": "Visível por padrão",
+  "f09a137cd80710a4": "Oculto por padrão",
+  "03aef69acc3bac4e": "Importe uma declaração de grupos ou defina environmentGroups nas configurações do cliente.",
   "36e52cafc2686202": "Conecte-se a este ambiente para alterar o ícone.",
   "3668294eefc55e68": "Sua sessão neste ambiente não pode alterar as configurações.",
   "9296fad97c2a6585": "detectado",
@@ -21377,6 +21412,7 @@
   "f3ad6fb1c4a347e5": "localhost loopback encaminhamento de portas abrir neste dispositivo abas navegador transmitir segurança port forwarding",
   "c9830652a255727f": "conexões servidor backend local remoto acesso administrativo permissões escopo links de pareamento código qr clientes autorizados sessões revogar endpoint",
   "7a08bf5ecf7df3eb": "vincular par outra máquina vps agentes trabalham lá transferir código de pareamento",
+  "fc28825bf38f8b47": "máquinas grupos família visibilidade mostrar ocultar sessão padrões declarativo importar",
   "e20f0878193be8ee": "adicionar parear backend host código ssh config agente túnel salvo t3 connect",
   "4bfcc5874edbfbc4": "Balanceamento de carga",
   "71d313d6073a3f20": "automático máquina ambiente recursos cpu memória capacidade preferência peso projetos compartilhados",
@@ -21462,6 +21498,22 @@
   ],
   "edb38fdc9f7c97fa": "Rascunho não enviado",
   "90a349d827d1dcf5": "Descartar rascunho",
+  "8d47b0931ba49de4": ["Ambientes: ", ["environments"]],
+  "fd3b1cff76b7b37f": [
+    "Ambientes (",
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " grupo oculto"], "other": [["count"], " grupos ocultos"] }
+    ],
+    ")"
+  ],
+  "8c8b51efe337c0ca": "Pesquisar ambientes...",
+  "14e18b1d49893f00": ["Ocultar ", ["group"], " nesta sessão"],
+  "9bde7e4265e0d9d0": ["Mostrar ", ["group"], " nesta sessão"],
+  "2a77840dab9695b4": "Nenhum ambiente correspondente.",
+  "baa7f4c5029d2c34": "Oculto",
+  "f73d6b88be0287ff": "Redefinir a visibilidade dos grupos",
   "849be05c37ee95a4": "Soltar pastas exige o app desktop",
   "02851d34961b46f1": "Os navegadores não compartilham caminhos de pastas. Use Adicionar projeto para escolher uma pasta.",
   "559c03ba240f117f": "O servidor deste computador ainda não está conectado",
@@ -23332,6 +23384,9 @@
   "d1f5354a78226035": "Esta thread está em sua própria janela",
   "8f854df0cff4fba4": "Trazer de volta para cá",
   "42b160509203f90d": "Mostrar janela",
+  "bcaa4abe78b19e62": "Este ambiente está oculto",
+  "7fab00db7060c5b7": ["Mostre ", { "i": 1, "v": "v" }, " para abrir esta thread."],
+  "71b62e3df3db9731": ["Mostrar ", { "i": 1, "v": "v" }, " nesta sessão"],
   "4e4aef4304d3d46b": "Voltar para a janela principal",
   "fdce7a834dd0dc4e": "Abrir em janela separada",
   "1fc9a5b50f2757e7": "Não foi possível abrir a janela da thread",

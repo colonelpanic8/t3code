@@ -1,4 +1,5 @@
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { part, plural, T, useGT } from "gt-react";
 import { useRef, useState } from "react";
 
 import { environmentCatalog } from "../../connection/catalog";
@@ -10,6 +11,7 @@ import { Switch } from "../ui/switch";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 
 export function EnvironmentGroupsSettings() {
+  const gt = useGT();
   const state = useAtomValue(environmentCatalog.groups.stateAtom);
   const catalog = useAtomValue(environmentCatalog.unfilteredCatalogValueAtom);
   const setVisible = useAtomCommand(environmentCatalog.groups.setVisible);
@@ -23,7 +25,7 @@ export function EnvironmentGroupsSettings() {
   return (
     <SettingsSection
       id="environment-groups"
-      title="Environment groups"
+      title={gt`Environment groups`}
       headerAction={
         <div className="flex items-center gap-1">
           <Button
@@ -32,7 +34,7 @@ export function EnvironmentGroupsSettings() {
             disabled={state.overrides.size === 0}
             onClick={() => void reset()}
           >
-            Reset visibility
+            <T>Reset visibility</T>
           </Button>
           <Button
             variant="ghost-muted"
@@ -40,21 +42,23 @@ export function EnvironmentGroupsSettings() {
             disabled={importing}
             onClick={() => fileInput.current?.click()}
           >
-            Import groups
+            <T>Import groups</T>
           </Button>
         </div>
       }
     >
       <p className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
-        Show or hide groups for this session. Connections and running work stay active. Reloading or
-        restarting restores the declared defaults.
+        <T>
+          Show or hide groups for this session. Connections and running work stay active. Reloading
+          or restarting restores the declared defaults.
+        </T>
       </p>
       <input
         ref={fileInput}
         type="file"
         accept=".json,application/json"
         hidden
-        aria-label="Import environment groups"
+        aria-label={gt`Import environment groups`}
         onChange={async (event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
@@ -68,16 +72,20 @@ export function EnvironmentGroupsSettings() {
               setError(cause instanceof Error ? cause.message : String(cause));
             }
           } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "Could not read the group file.");
+            setError(cause instanceof Error ? cause.message : gt`Could not read the group file.`);
           }
           setImporting(false);
         }}
       />
       {state.failed ? (
         <SettingsRow
-          title="Could not load environment groups"
-          description="Retry to restore your configured visibility."
-          control={<Button onClick={refresh}>Retry</Button>}
+          title={gt`Could not load environment groups`}
+          description={gt`Retry to restore your configured visibility.`}
+          control={
+            <Button onClick={refresh}>
+              <T>Retry</T>
+            </Button>
+          }
         />
       ) : null}
       {error ? (
@@ -87,9 +95,9 @@ export function EnvironmentGroupsSettings() {
       ) : null}
       {Object.entries(state.groups).map(([id, group]) => {
         const visible = state.overrides.get(id) ?? group.defaultVisible;
-        const total = group.environmentIds.length;
-        const missing =
-          total -
+        const count = group.environmentIds.length;
+        const missingCount =
+          count -
           group.environmentIds.filter((environmentId) => catalog.entries.has(environmentId)).length;
         return (
           <SettingsRow
@@ -98,15 +106,31 @@ export function EnvironmentGroupsSettings() {
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate">{group.label}</span>
                 <Badge variant="outline" size="sm">
-                  {group.defaultVisible ? "Shown" : "Hidden"} by default
+                  {group.defaultVisible ? <T>Shown by default</T> : <T>Hidden by default</T>}
                 </Badge>
               </span>
             }
-            description={`${total} ${total === 1 ? "environment" : "environments"}${missing > 0 ? ` · ${missing} not saved on this device` : ""}`}
+            description={
+              missingCount > 0
+                ? gt`${plural(
+                    { count },
+                    {
+                      one: part`${{ count }} environment · ${{ missingCount }} not saved on this device`,
+                      other: part`${{ count }} environments · ${{ missingCount }} not saved on this device`,
+                    },
+                  )}`
+                : gt`${plural(
+                    { count },
+                    {
+                      one: part`${{ count }} environment`,
+                      other: part`${{ count }} environments`,
+                    },
+                  )}`
+            }
             control={
               <Switch
                 checked={visible}
-                aria-label={`Show ${group.label} for this session`}
+                aria-label={gt`Show ${{ label: group.label }} for this session`}
                 onCheckedChange={(visible) => void setVisible({ groupId: id, visible })}
               />
             }
@@ -115,7 +139,7 @@ export function EnvironmentGroupsSettings() {
       })}
       {state.isReady && Object.keys(state.groups).length === 0 ? (
         <p className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
-          Import a group declaration or set environmentGroups in your client settings.
+          <T>Import a group declaration or set environmentGroups in your client settings.</T>
         </p>
       ) : null}
     </SettingsSection>

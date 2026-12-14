@@ -469,6 +469,7 @@ function ReopenedThreadClose(props: {
 }
 
 export function ThreadRouteScreen(props: ThreadRouteScreenProps) {
+  const gt = useGT();
   const groups = useAtomValue(environmentCatalog.groups.stateAtom);
   const setVisible = useAtomCommand(environmentCatalog.groups.setVisible);
   const environmentIdRaw = firstRouteParam(
@@ -487,9 +488,9 @@ export function ThreadRouteScreen(props: ThreadRouteScreenProps) {
     return (
       <ThreadRouteFallbackLayout>
         <EmptyState
-          title="This environment is hidden"
-          detail={`Show ${group.label} to open this thread.`}
-          actionLabel={`Show ${group.label} for this session`}
+          title={gt`This environment is hidden`}
+          detail={gt`Show ${{ label: group.label }} to open this thread.`}
+          actionLabel={gt`Show ${{ label: group.label }} for this session`}
           onAction={() => void setVisible({ groupId, visible: true })}
         />
       </ThreadRouteFallbackLayout>
