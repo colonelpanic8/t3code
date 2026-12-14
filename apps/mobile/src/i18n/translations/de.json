@@ -10580,6 +10580,7 @@
   "7cbaaa60f257a398": "Versuch es erneut. Wenn es weiterhin passiert, kopiere die Details für einen Fehlerbericht.",
   "aa068f21963581f9": ["Der lokale Verbindungskatalog konnte nicht gelöscht werden: ", ["cause"]],
   "8bac05ba4a2e72e0": ["Der lokale Verbindungskatalog konnte nicht migriert werden: ", ["cause"]],
+  "b3e52924c7d758a0": "Die Registrierung wurde widerrufen oder ist abgelaufen. Exportiere eine neue.",
   "fae7a198c6fa085d": ["Die Identität des Mobilgeräts konnte nicht geladen werden: ", ["cause"]],
   "4a7775ae5fe46d1b": [["feature"], "-Umgebungen sind nur in der Desktop-App verfügbar."],
   "8d312dd412580772": "Verbinde dich erneut mit dieser Umgebung und versuche es noch einmal.",
@@ -13701,6 +13702,56 @@
   "d386d27d93fd803a": [["environment"], " anheften"],
   "3f48a92617b7e6ce": "Angeheftet",
   "f505b62311ba6476": "Andere Umgebungen",
+  "f0641df37810620e": "Flotten-Registrierungsschlüssel",
+  "a2ca0ddcb3d26de1": "Schlüssel importieren",
+  "a2c7591bdee28f7c": "Flotten-Registrierungsschlüssel entfernen?",
+  "3f8bb81d4a10a437": "Dieses Gerät kann Flotten-Registrierungsdateien erst wieder öffnen, wenn du den Schlüssel erneut importierst. Bereits hinzugefügte Umgebungen bleiben verbunden.",
+  "44641db42ee9e3ca": "Schlüssel konnte nicht entfernt werden",
+  "ea6af3ab45708dec": "Öffentlichen Empfänger kopieren",
+  "c3915ec133a0b7fd": "Der gespeicherte Schlüssel konnte nicht gelesen werden. Importiere ihn erneut aus deiner Sicherung.",
+  "000c95b16cbf7c03": "Öffnet verschlüsselte Flottendateien. Füge die age-Identität aus deiner Sicherung ein; sie bleibt auf diesem Gerät und ist nicht in Gerätesicherungen enthalten.",
+  "c640de6ad1ce4ffc": "Öffentlicher Empfänger",
+  "0e8b39933f68ff59": "Schlüssel entfernen",
+  "f86a4937b2777591": "Verbunden",
+  "20fb9b2fa519d081": "Bereits hinzugefügt",
+  "3b920b9d4a91546f": "Abgelaufen",
+  "6334c62eb1b3f176": [
+    "Diese Flotten-Registrierung ist am ",
+    ["date"],
+    " abgelaufen. Exportiere eine neue."
+  ],
+  "851ce9db8ef9b978": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut.",
+  "c47464f7d36ee1cb": "Beitritt zur Flotte fehlgeschlagen. Versuche es erneut.",
+  "42424094e61d6c1d": ["Flottendatei von ", ["host"], " wird geöffnet…"],
+  "af8787cb297a9338": "Tritt deiner Flotte mit einer verschlüsselten Registrierungsdatei bei.",
+  "991a11d6d832d953": "Beitreten",
+  "6b4569b76cbc7d40": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mit ", ["count"], " Rechner verbinden"],
+        "other": ["Mit ", ["count"], " Rechnern verbinden"]
+      }
+    ]
+  ],
+  "57f9c6903a00931a": "Fehlgeschlagenen Rechner erneut versuchen",
+  "e28f74a53fa63a1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fehlgeschlagenen erneut versuchen"],
+        "other": [["count"], " fehlgeschlagene erneut versuchen"]
+      }
+    ]
+  ],
+  "8defa82867982730": "Flotten-Registrierung",
+  "907323dee2b35458": "Wird verbunden…",
+  "0fc039ad4edb7d81": "Flottendatei importieren",
+  "3d1392e11980eefe": "Diese Datei ist verschlüsselt. Füge den Flotten-Registrierungsschlüssel aus deiner Sicherung ein, um sie zu öffnen.",
+  "5827fc8628c435a6": ["Läuft ab am ", { "i": 1, "v": "v" }],
+  "bf999abdf1560150": "Tritt nur bei, wenn du diese Rechner erwartet hast.",
   "3b4b7b3a42fdd919": [["title"], " loslösen"],
   "d026e4c5624bd14c": [["title"], " anheften"],
   "4b3c32488aeb6888": ["Die Sitzung dieses Geräts auf ", ["host"], " ist abgelaufen"],

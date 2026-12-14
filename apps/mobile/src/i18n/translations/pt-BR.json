@@ -10542,6 +10542,7 @@
   "7cbaaa60f257a398": "Tente novamente. Se continuar acontecendo, copie os detalhes para um relatório de bug.",
   "aa068f21963581f9": ["Não foi possível excluir o catálogo local de conexões: ", ["cause"]],
   "8bac05ba4a2e72e0": ["Não foi possível migrar o catálogo local de conexões: ", ["cause"]],
+  "b3e52924c7d758a0": "A inscrição foi revogada ou expirou. Exporte uma nova.",
   "fae7a198c6fa085d": ["Não foi possível carregar a identidade do dispositivo móvel: ", ["cause"]],
   "4a7775ae5fe46d1b": ["Ambientes ", ["feature"], " só estão disponíveis no app desktop."],
   "8d312dd412580772": "Reconecte-se a este ambiente e tente novamente.",
@@ -13652,6 +13653,52 @@
   "d386d27d93fd803a": ["Fixar ", ["environment"]],
   "3f48a92617b7e6ce": "Fixados",
   "f505b62311ba6476": "Outros ambientes",
+  "f0641df37810620e": "Chave de inscrição na frota",
+  "a2ca0ddcb3d26de1": "Importar chave",
+  "a2c7591bdee28f7c": "Remover a chave de inscrição na frota?",
+  "3f8bb81d4a10a437": "Este dispositivo não poderá abrir arquivos de inscrição na frota até você importar a chave novamente. Os ambientes já adicionados continuam conectados.",
+  "44641db42ee9e3ca": "Não foi possível remover a chave",
+  "ea6af3ab45708dec": "Copiar destinatário público",
+  "c3915ec133a0b7fd": "Não foi possível ler a chave salva. Importe-a novamente do seu backup.",
+  "000c95b16cbf7c03": "Abre arquivos de frota criptografados. Cole a identidade age do seu backup; ela fica neste dispositivo e não é incluída nos backups do dispositivo.",
+  "c640de6ad1ce4ffc": "Destinatário público",
+  "0e8b39933f68ff59": "Remover chave",
+  "f86a4937b2777591": "Conectada",
+  "20fb9b2fa519d081": "Já adicionada",
+  "3b920b9d4a91546f": "Expirada",
+  "6334c62eb1b3f176": ["Esta inscrição na frota expirou em ", ["date"], ". Exporte uma nova."],
+  "851ce9db8ef9b978": "Não foi possível concluir essa ação. Tente novamente.",
+  "c47464f7d36ee1cb": "Não foi possível entrar na frota. Tente novamente.",
+  "42424094e61d6c1d": ["Abrindo o arquivo de frota de ", ["host"], "…"],
+  "af8787cb297a9338": "Entre na sua frota com um arquivo de inscrição criptografado.",
+  "991a11d6d832d953": "Entrar",
+  "6b4569b76cbc7d40": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Entrar em ", ["count"], " máquina"],
+        "other": ["Entrar em ", ["count"], " máquinas"]
+      }
+    ]
+  ],
+  "57f9c6903a00931a": "Tentar novamente a máquina com falha",
+  "e28f74a53fa63a1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentar novamente ", ["count"], " com falha"],
+        "other": ["Tentar novamente ", ["count"], " com falha"]
+      }
+    ]
+  ],
+  "8defa82867982730": "Inscrição na frota",
+  "907323dee2b35458": "Entrando…",
+  "0fc039ad4edb7d81": "Importar arquivo de frota",
+  "3d1392e11980eefe": "Este arquivo está criptografado. Cole a chave de inscrição na frota do seu backup para abri-lo.",
+  "5827fc8628c435a6": ["Expira em ", { "i": 1, "v": "v" }],
+  "bf999abdf1560150": "Só entre se você esperava estas máquinas.",
   "3b4b7b3a42fdd919": ["Desafixar ", ["title"]],
   "d026e4c5624bd14c": ["Fixar ", ["title"]],
   "4b3c32488aeb6888": ["A sessão deste dispositivo em ", ["host"], " expirou"],
