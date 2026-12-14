@@ -3765,7 +3765,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         <SidebarGroup className="flex-1" role="presentation">
           {!isSearchingThreads && (
             <SidebarScheduledTasks
-              environmentIds={connectedEnvironmentIds}
+              environmentIds={searchConnectedEnvironmentIds}
               scopedProjectKeys={scopedProjectKeys}
               timestampFormat={timestampFormat}
             />
