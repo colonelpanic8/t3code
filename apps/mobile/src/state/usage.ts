@@ -1,4 +1,3 @@
-import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
 import {
   AuthProvidersManageScope,
   AuthDiagnosticsReadScope,
@@ -20,7 +19,7 @@ import {
 } from "@t3tools/client-runtime/state/usage-access";
 import { mergeUsage, type EnvironmentUsage, type MergedUsage } from "@t3tools/shared/usageMerge";
 import { AsyncResult, Atom } from "effect/reactivity";
-import { mFallback, msg, useMessages } from "gt-react-native";
+import { mFallback, useMessages } from "gt-react-native";
 import { use, useCallback, useMemo } from "react";
 
 import { useAtomValueWhileVisible } from "../features/home/home-route-visibility";
@@ -29,6 +28,7 @@ import { appAtomRegistry } from "./atom-registry";
 import { environmentPresentations } from "./presentation";
 import { serverEnvironment } from "./server";
 import { environmentSession, readEnvironmentScope, sessionHasScope } from "./session";
+import { environmentUsageReport } from "./usageReport";
 
 export interface EnvironmentUsageStatus {
   readonly environmentId: EnvironmentId;
@@ -43,20 +43,17 @@ export interface EnvironmentUsageStatus {
   readonly summary: UsageSummary | null;
 }
 
-export const usageByWindowAtom = Atom.family((windowKey: string) =>
+const usageByWindowAtom = Atom.family((windowKey: string) =>
   Atom.make((get): readonly EnvironmentUsageStatus[] => {
     const input = JSON.parse(windowKey) as UsageSummaryInput;
     const presentations = get(environmentPresentations.presentationsAtom);
 
     const statuses: EnvironmentUsageStatus[] = [];
     for (const [environmentId, presentation] of presentations) {
-      const { phase } = presentation.connection;
-      const isConnected = phase === "connected";
-      const isConnecting = phase === "connecting";
       const sessionResult = get(environmentSession.sessionStateAtom(environmentId));
       const access = resolveUsageAccess(
         {
-          connectionPhase: phase,
+          connectionPhase: presentation.connection.phase,
           session: AsyncResult.getOrElse(sessionResult, () => null),
           hasSessionError: sessionResult._tag === "Failure",
         },
@@ -67,8 +64,8 @@ export const usageByWindowAtom = Atom.family((windowKey: string) =>
         statuses.push({
           environmentId,
           label: presentation.entry.target.label,
-          isConnected,
-          isConnecting,
+          isConnected: presentation.connection.phase === "connected",
+          isConnecting: presentation.connection.phase === "connecting",
           ...access,
           accessRequests: [],
           summary: null,
@@ -84,14 +81,12 @@ export const usageByWindowAtom = Atom.family((windowKey: string) =>
           ),
         }),
       );
-      const summary = AsyncResult.getOrElse(result, () => null);
+      const report = environmentUsageReport(presentation.connection, result);
+      const { summary } = report;
       statuses.push({
         environmentId,
         label: presentation.entry.target.label,
-        // A query waits out a dropped connection, so only a connected one is still scanning.
-        isPending: isConnected && result.waiting,
-        isConnected,
-        isConnecting,
+        ...report,
         canReadDiagnostics: true,
         accessRequests:
           (summary?.accessRequests?.length ?? 0) === 0
@@ -101,17 +96,6 @@ export const usageByWindowAtom = Atom.family((windowKey: string) =>
                 summary,
                 config: get(serverEnvironment.configValueAtom(environmentId)),
               }),
-        error:
-          !isConnected && summary === null
-            ? phase === "available"
-              ? msg("This environment is not connected.")
-              : connectionStatusTitle(presentation.connection)
-            : result._tag === "Failure"
-              ? msg("This environment could not report usage.")
-              : !isConnected && !isConnecting && phase !== "reconnecting"
-                ? msg("This environment is not connected.")
-                : null,
-        summary,
       });
     }
     return statuses;
