@@ -382,6 +382,7 @@ function MachineBetaSection({
 }
 
 export function EvaSettingsSection() {
+  const gt = useGT();
   const [allowed, setAllowed] = useState(
     () => evaExtension?.isAssistantAutomationAllowed() ?? null,
   );
@@ -392,7 +393,7 @@ export function EvaSettingsSection() {
       <SettingsSection title="EVA">
         <SettingsSwitchRow
           icon="mic"
-          label="Let EVA run threads"
+          label={gt`Let EVA run threads`}
           value={allowed}
           onValueChange={(value) => {
             evaExtension?.setAssistantAutomationAllowed(value);
@@ -401,8 +402,10 @@ export function EvaSettingsSection() {
         />
       </SettingsSection>
       <Text className="px-2 text-sm text-foreground-muted">
-        The EVA assistant can start threads and send messages without opening T3 Code, even while
-        the phone is locked. Only the signed EVA app can use this.
+        <T>
+          The EVA assistant can start threads and send messages without opening T3 Code, even while
+          the phone is locked. Only the signed EVA app can use this.
+        </T>
       </Text>
     </View>
   );
