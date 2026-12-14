@@ -1,6 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
+import { useGT } from "gt-react-native";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
@@ -15,6 +16,7 @@ import { type AgeRecipient, importEnrollmentIdentity } from "./fleetEnrollmentKe
 export function FleetEnrollmentKeyField(props: {
   readonly onImported: (recipient: AgeRecipient) => void;
 }) {
+  const gt = useGT();
   const [identity, setIdentity] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -47,7 +49,8 @@ export function FleetEnrollmentKeyField(props: {
   return (
     <View className="gap-3 p-4">
       <TextInput
-        accessibilityLabel="Fleet enrollment key"
+        accessibilityLabel={gt`Fleet enrollment key`}
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- the literal prefix of an age identity
         placeholder="AGE-SECRET-KEY-1…"
         value={identity}
         onChangeText={(value) => {
@@ -75,7 +78,7 @@ export function FleetEnrollmentKeyField(props: {
         </Text>
       ) : null}
       <Button
-        label="Import key"
+        label={gt`Import key`}
         disabled={saving || identity.trim().length === 0}
         onPress={() => void save()}
       />

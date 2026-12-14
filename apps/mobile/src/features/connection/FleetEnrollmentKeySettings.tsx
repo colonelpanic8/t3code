@@ -1,6 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
+import { T, useGT } from "gt-react-native";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -20,6 +21,7 @@ import {
  * Only its public recipient is ever shown, for adding to the file's recipients.
  */
 export function FleetEnrollmentKeySettings() {
+  const gt = useGT();
   // undefined while loading; null when no key is stored.
   const [recipient, setRecipient] = useState<AgeRecipient | null | undefined>(undefined);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -42,15 +44,14 @@ export function FleetEnrollmentKeySettings() {
 
   const confirmRemove = () =>
     Dialog.confirm({
-      title: "Remove fleet enrollment key?",
-      message:
-        "This device can no longer open fleet enrollment files until you import the key again. Environments you already added stay connected.",
-      confirmText: "Remove",
+      title: gt`Remove fleet enrollment key?`,
+      message: gt`This device can no longer open fleet enrollment files until you import the key again. Environments you already added stay connected.`,
+      confirmText: gt`Remove`,
       destructive: true,
       onConfirm: () => {
         void Effect.runPromise(Effect.result(removeEnrollmentIdentity())).then((result) => {
           if (Result.isSuccess(result)) setRecipient(null);
-          else Dialog.alert("Could not remove the key", result.failure.message);
+          else Dialog.alert(gt`Could not remove the key`, result.failure.message);
         });
       },
     });
@@ -59,12 +60,14 @@ export function FleetEnrollmentKeySettings() {
 
   return (
     <View className="mt-5 gap-3">
-      <SettingsSection title="Fleet enrollment key">
+      <SettingsSection title={gt`Fleet enrollment key`}>
         {recipient ? (
           <>
             <View className="flex-row items-center gap-3 p-4">
               <View className="min-w-0 flex-1 gap-0.5">
-                <Text className="text-base text-foreground">Public recipient</Text>
+                <Text className="text-base text-foreground">
+                  <T>Public recipient</T>
+                </Text>
                 <Text
                   selectable
                   className="font-mono text-xs text-foreground-muted"
@@ -74,7 +77,7 @@ export function FleetEnrollmentKeySettings() {
                   {recipient}
                 </Text>
               </View>
-              <CopyTextButton accessibilityLabel="Copy public recipient" text={recipient} />
+              <CopyTextButton accessibilityLabel={gt`Copy public recipient`} text={recipient} />
             </View>
             <View className="ml-4 border-t border-border-subtle" />
             <Pressable
@@ -82,7 +85,9 @@ export function FleetEnrollmentKeySettings() {
               onPress={confirmRemove}
               className="p-4 active:opacity-70"
             >
-              <Text className="text-base text-danger-foreground">Remove key</Text>
+              <Text className="text-base text-danger-foreground">
+                <T>Remove key</T>
+              </Text>
             </Pressable>
           </>
         ) : (
@@ -96,8 +101,8 @@ export function FleetEnrollmentKeySettings() {
       </SettingsSection>
       <Text className="px-2 text-sm text-foreground-muted">
         {loadFailed
-          ? "The stored key could not be read. Import it again from your backup."
-          : "Opens encrypted fleet files. Paste the age identity from your backup; it stays on this device and is not included in device backups."}
+          ? gt`The stored key could not be read. Import it again from your backup.`
+          : gt`Opens encrypted fleet files. Paste the age identity from your backup; it stays on this device and is not included in device backups.`}
       </Text>
     </View>
   );

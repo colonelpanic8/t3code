@@ -7850,5 +7850,51 @@
   "6d29eb163aa86dc7": ["Caduca en ", ["duration"]],
   "414ba0bf9da5e49a": "Esta conexión no puede ver cuándo se usa o se revoca el enlace, así que puede que ya haya dejado de funcionar.",
   "248998a27f8071ad": "Cualquiera que tenga este código puede conectarse. Funciona una sola vez y no se vuelve a mostrar cuando sales de esta página.",
-  "ba804d5da65a41af": "Se desconecta ahora. Si es otro dispositivo, tiene que aprobarse aquí antes de poder volver a conectarse."
+  "ba804d5da65a41af": "Se desconecta ahora. Si es otro dispositivo, tiene que aprobarse aquí antes de poder volver a conectarse.",
+  "b3e52924c7d758a0": "Su inscripción se revocó o caducó. Exporta una nueva.",
+  "f0641df37810620e": "Clave de inscripción en la flota",
+  "a2ca0ddcb3d26de1": "Importar clave",
+  "a2c7591bdee28f7c": "¿Quitar la clave de inscripción en la flota?",
+  "3f8bb81d4a10a437": "Este dispositivo no podrá abrir archivos de inscripción en la flota hasta que vuelvas a importar la clave. Los entornos que ya añadiste siguen conectados.",
+  "44641db42ee9e3ca": "No se pudo quitar la clave",
+  "ea6af3ab45708dec": "Copiar destinatario público",
+  "c3915ec133a0b7fd": "No se pudo leer la clave guardada. Vuelve a importarla desde tu copia de seguridad.",
+  "000c95b16cbf7c03": "Abre archivos de flota cifrados. Pega la identidad de age de tu copia de seguridad; se queda en este dispositivo y no se incluye en las copias de seguridad del dispositivo.",
+  "c640de6ad1ce4ffc": "Destinatario público",
+  "0e8b39933f68ff59": "Quitar clave",
+  "f86a4937b2777591": "Conectada",
+  "20fb9b2fa519d081": "Ya añadida",
+  "6334c62eb1b3f176": ["Esta inscripción en la flota caducó el ", ["date"], ". Exporta una nueva."],
+  "851ce9db8ef9b978": "No se pudo completar esa acción. Vuelve a intentarlo.",
+  "c47464f7d36ee1cb": "No se pudo unir a la flota. Vuelve a intentarlo.",
+  "42424094e61d6c1d": ["Abriendo el archivo de flota de ", ["host"], "…"],
+  "af8787cb297a9338": "Únete a tu flota con un archivo de inscripción cifrado.",
+  "991a11d6d832d953": "Unirse",
+  "6b4569b76cbc7d40": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Unirse a ", ["count"], " máquina"],
+        "other": ["Unirse a ", ["count"], " máquinas"]
+      }
+    ]
+  ],
+  "57f9c6903a00931a": "Reintentar la máquina fallida",
+  "e28f74a53fa63a1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Reintentar ", ["count"], " fallida"],
+        "other": ["Reintentar ", ["count"], " fallidas"]
+      }
+    ]
+  ],
+  "8defa82867982730": "Inscripción en la flota",
+  "907323dee2b35458": "Uniéndose…",
+  "0fc039ad4edb7d81": "Importar archivo de flota",
+  "3d1392e11980eefe": "Este archivo está cifrado. Pega la clave de inscripción en la flota de tu copia de seguridad para abrirlo.",
+  "5827fc8628c435a6": ["Caduca el ", { "i": 1, "v": "v" }],
+  "bf999abdf1560150": "Únete solo si esperabas estas máquinas."
 }

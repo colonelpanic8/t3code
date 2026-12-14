@@ -7870,5 +7870,52 @@
   "6d29eb163aa86dc7": ["Expire dans ", ["duration"]],
   "414ba0bf9da5e49a": "Cette connexion ne peut pas voir quand le lien est utilisé ou révoqué : il ne fonctionne peut-être déjà plus.",
   "248998a27f8071ad": "Toute personne disposant de ce code peut se connecter. Il fonctionne une seule fois et n’est plus affiché une fois cette page quittée.",
-  "ba804d5da65a41af": "Il est déconnecté immédiatement. S’il s’agit d’un autre appareil, il doit être approuvé ici avant de pouvoir se reconnecter."
+  "ba804d5da65a41af": "Il est déconnecté immédiatement. S’il s’agit d’un autre appareil, il doit être approuvé ici avant de pouvoir se reconnecter.",
+  "b3e52924c7d758a0": "Son inscription a été révoquée ou a expiré. Exportez-en une nouvelle.",
+  "f0641df37810620e": "Clé d’inscription à la flotte",
+  "a2ca0ddcb3d26de1": "Importer la clé",
+  "a2c7591bdee28f7c": "Supprimer la clé d’inscription à la flotte ?",
+  "3f8bb81d4a10a437": "Cet appareil ne pourra plus ouvrir les fichiers d’inscription à la flotte tant que vous n’aurez pas réimporté la clé. Les environnements déjà ajoutés restent connectés.",
+  "44641db42ee9e3ca": "Impossible de supprimer la clé",
+  "ea6af3ab45708dec": "Copier le destinataire public",
+  "c3915ec133a0b7fd": "Impossible de lire la clé enregistrée. Réimportez-la depuis votre sauvegarde.",
+  "000c95b16cbf7c03": "Ouvre les fichiers de flotte chiffrés. Collez l’identité age de votre sauvegarde ; elle reste sur cet appareil et n’est pas incluse dans les sauvegardes de l’appareil.",
+  "c640de6ad1ce4ffc": "Destinataire public",
+  "0e8b39933f68ff59": "Supprimer la clé",
+  "f86a4937b2777591": "Connectée",
+  "20fb9b2fa519d081": "Déjà ajoutée",
+  "6334c62eb1b3f176": [
+    "Cette inscription à la flotte a expiré le ",
+    ["date"],
+    ". Exportez-en une nouvelle."
+  ],
+  "851ce9db8ef9b978": "Impossible de terminer cette action. Réessayez.",
+  "c47464f7d36ee1cb": "Impossible de rejoindre la flotte. Réessayez.",
+  "42424094e61d6c1d": ["Ouverture du fichier de flotte depuis ", ["host"], "…"],
+  "af8787cb297a9338": "Rejoignez votre flotte avec un fichier d’inscription chiffré.",
+  "991a11d6d832d953": "Rejoindre",
+  "6b4569b76cbc7d40": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Rejoindre ", ["count"], " machine"],
+        "other": ["Rejoindre ", ["count"], " machines"]
+      }
+    ]
+  ],
+  "57f9c6903a00931a": "Réessayer la machine en échec",
+  "e28f74a53fa63a1d": [
+    [
+      "count",
+      "plural",
+      { "one": ["Réessayer ", ["count"], " échec"], "other": ["Réessayer ", ["count"], " échecs"] }
+    ]
+  ],
+  "8defa82867982730": "Inscription à la flotte",
+  "907323dee2b35458": "Connexion…",
+  "0fc039ad4edb7d81": "Importer un fichier de flotte",
+  "3d1392e11980eefe": "Ce fichier est chiffré. Collez la clé d’inscription à la flotte de votre sauvegarde pour l’ouvrir.",
+  "5827fc8628c435a6": ["Expire le ", { "i": 1, "v": "v" }],
+  "bf999abdf1560150": "Ne rejoignez que si vous attendiez ces machines."
 }
