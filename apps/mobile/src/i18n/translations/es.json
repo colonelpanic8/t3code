@@ -14417,5 +14417,12 @@
   "2756cf9333ee6462": "Cargando proyectos del entorno seleccionado.",
   "de173ba7c2adbf18": "El entorno seleccionado no informó ningún proyecto.",
   "af6bacc949867547": "Permitir que EVA ejecute hilos",
-  "b93fb957abc27fc5": "El asistente EVA puede iniciar hilos y enviar mensajes sin abrir T3 Code, incluso con el teléfono bloqueado. Solo la app EVA firmada puede usarlo."
+  "b93fb957abc27fc5": "El asistente EVA puede iniciar hilos y enviar mensajes sin abrir T3 Code, incluso con el teléfono bloqueado. Solo la app EVA firmada puede usarlo.",
+  "2e84a0491191bfc3": "Build ensamblado",
+  "27127fc6f406249b": ["Ramas incluidas (", ["count"], ")"],
+  "600975065074c8cd": "Fusionadas en este orden sobre la base de upstream.",
+  "6436bf1587140b6a": "Commit ensamblado",
+  "907668c5af140865": "Este build no se creó a partir de un commit publicado.",
+  "69e81f576f55dcc7": "Diff respecto a upstream",
+  "d0954161620877d3": "Base de upstream"
 }
