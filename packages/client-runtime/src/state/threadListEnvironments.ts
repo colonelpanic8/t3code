@@ -52,6 +52,9 @@ function sameSnoozePresets(
     if (preset.kind === "after") {
       return other.kind === "after" && preset.minutes === other.minutes;
     }
+    if (preset.kind === "days") {
+      return other.kind === "days" && preset.days === other.days && preset.time === other.time;
+    }
     return other.kind === "at" && preset.day === other.day && preset.time === other.time;
   });
 }
