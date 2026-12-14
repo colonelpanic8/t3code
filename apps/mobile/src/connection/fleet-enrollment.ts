@@ -9,6 +9,9 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
+import { msg } from "gt-react-native";
+
+import { m } from "../i18n/messages";
 
 export type FleetJoinOutcome =
   | { readonly kind: "joined" }
@@ -58,7 +61,7 @@ const joinEntry = Effect.fn("mobile.connection.joinFleetEnrollmentEntry")(functi
           kind: "failed",
           message:
             error._tag === "ConnectionBlockedError" && error.reason === "authentication"
-              ? "Its enrollment was revoked or has expired. Export a new one."
+              ? m(msg("Its enrollment was revoked or has expired. Export a new one."))
               : error.message,
         }),
       ),
