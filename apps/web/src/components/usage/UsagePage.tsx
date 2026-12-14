@@ -109,8 +109,8 @@ import {
   type UsagePagePreferences,
 } from "./usagePagePreferences";
 import {
+  CHART_TITLES,
   DIMENSION_NAMES,
-  GROUPING_ADJECTIVES,
   GROUPING_NAMES,
   buildUsageChartSeries,
   type UsageChartSeries,
@@ -864,11 +864,11 @@ function UsageOverview({
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-medium text-foreground">
-              {GROUPING_ADJECTIVES[grouping]} {metric === "tokens" ? "processed tokens" : "cost"}
+              {m(CHART_TITLES[grouping][metric])}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               <ToggleGroup
-                aria-label="Chart by"
+                aria-label={gt`Chart by`}
                 variant="segmented"
                 multiple
                 value={[...chartDimensions]}
@@ -882,12 +882,12 @@ function UsageOverview({
               >
                 {USAGE_CHART_DIMENSIONS.map((dimension) => (
                   <Toggle key={dimension} value={dimension}>
-                    {DIMENSION_NAMES[dimension]}
+                    {m(DIMENSION_NAMES[dimension])}
                   </Toggle>
                 ))}
               </ToggleGroup>
               <ToggleGroup
-                aria-label="Time grouping"
+                aria-label={gt`Time grouping`}
                 variant="segmented"
                 value={[grouping]}
                 onValueChange={(next) => {
@@ -897,7 +897,7 @@ function UsageOverview({
               >
                 {groupingOptions.map((option) => (
                   <Toggle key={option} value={option}>
-                    {GROUPING_NAMES[option]}
+                    {m(GROUPING_NAMES[option])}
                   </Toggle>
                 ))}
               </ToggleGroup>
