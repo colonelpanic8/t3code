@@ -16,7 +16,9 @@ import {
   type UsageStack,
   type UsageTimeGrouping,
 } from "@t3tools/shared/usagePivot";
+import { msg, mSource } from "gt-react";
 
+import type { MessageResolver } from "~/i18n/messages";
 import type { UsageChartDimension } from "./usagePagePreferences";
 import { breakdownHourLabel } from "./usageBreakdown";
 import { PROVIDER_PRESENTATION } from "./usageProviders";
@@ -27,27 +29,30 @@ export interface UsageLabelContext {
   readonly timeZone: string;
   readonly hour12: boolean;
   readonly hours?: readonly string[];
+  readonly resolve?: MessageResolver;
 }
 
 export const DIMENSION_NAMES: { readonly [Dimension in UsageDimension]: string } = {
-  environment: "Environment",
-  provider: "Provider",
-  model: "Model",
-  period: "Period",
+  environment: msg("Environment"),
+  provider: msg("Provider"),
+  model: msg("Model"),
+  period: msg("Period"),
 };
 
 export const GROUPING_NAMES: { readonly [Grouping in UsageTimeGrouping]: string } = {
-  hour: "Hour",
-  day: "Day",
-  week: "Week",
-  month: "Month",
+  hour: msg("Hour"),
+  day: msg("Day"),
+  week: msg("Week"),
+  month: msg("Month"),
 };
 
-export const GROUPING_ADJECTIVES: { readonly [Grouping in UsageTimeGrouping]: string } = {
-  hour: "Hourly",
-  day: "Daily",
-  week: "Weekly",
-  month: "Monthly",
+export const CHART_TITLES: {
+  readonly [Grouping in UsageTimeGrouping]: { readonly [Metric in UsagePivotMetric]: string };
+} = {
+  hour: { tokens: msg("Hourly processed tokens"), cost: msg("Hourly cost") },
+  day: { tokens: msg("Daily processed tokens"), cost: msg("Daily cost") },
+  week: { tokens: msg("Weekly processed tokens"), cost: msg("Weekly cost") },
+  month: { tokens: msg("Monthly processed tokens"), cost: msg("Monthly cost") },
 };
 
 /** A compact period name for axis ticks. */
@@ -68,12 +73,13 @@ export function formatPeriod(
   timeZone: string,
   referenceTime?: string,
   hour12 = true,
+  resolve: MessageResolver = mSource,
 ): string {
   if (grouping === "hour" && referenceTime !== undefined) {
     return formatRelativeHourShort(period, referenceTime, timeZone, hour12);
   }
   return grouping === "week"
-    ? `Week of ${formatDayShort(period)}`
+    ? resolve(msg`Week of ${{ day: formatDayShort(period) }}`)
     : formatPeriodShort(period, grouping, timeZone, hour12);
 }
 
@@ -95,7 +101,14 @@ const DIMENSION_LABEL: {
       ? undefined
       : context.grouping === "hour" && context.hours !== undefined
         ? breakdownHourLabel(row.period, context.hours, context.timeZone, context.hour12)
-        : formatPeriod(row.period, context.grouping, context.timeZone, undefined, context.hour12),
+        : formatPeriod(
+            row.period,
+            context.grouping,
+            context.timeZone,
+            undefined,
+            context.hour12,
+            context.resolve,
+          ),
 };
 
 /** The row's values for the given dimensions, joined in the fixed dimension order. */
@@ -118,11 +131,12 @@ export function usageSeriesLabels(
   dimensions: readonly UsageDimension[],
   context: UsageLabelContext,
 ): readonly string[] {
+  const resolve = context.resolve ?? mSource;
   const labels = series.map(({ row }) =>
     row === null
-      ? "Other"
+      ? resolve(msg("Other"))
       : dimensions.length === 0
-        ? "Total"
+        ? resolve(msg("Total"))
         : usageRowLabel(row, dimensions, context),
   );
   if (!dimensions.includes("model") || dimensions.includes("provider")) return labels;
