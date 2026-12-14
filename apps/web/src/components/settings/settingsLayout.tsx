@@ -5,15 +5,24 @@ import { usePrimaryEnvironmentId, usePrimaryEnvironment } from "../../state/envi
 import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
 import { useServerConfigs } from "../../state/entities";
 import { InfoIcon, Undo2Icon } from "lucide-react";
-import { isManagedSettingPath, type ServerSettings } from "@t3tools/contracts";
+import {
+  isManagedSettingPath,
+  isSettingPathManaged,
+  ServerSettings,
+  type UnifiedSettings,
+} from "@t3tools/contracts";
+import { useAtomValue } from "@effect/atom-react";
+import * as Struct from "effect/Struct";
 import { useGT } from "gt-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { createContext, type ComponentPropsWithoutRef, type ReactNode, useContext } from "react";
 
 import {
   PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE,
+  useManagedClientSettings,
   usePrimarySettingsAvailable,
 } from "../../hooks/useSettings";
+import { primaryServerConfigAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { WorkspacePageContainer, type WorkspacePageWidth } from "../WorkspacePageContainer";
 import { Button } from "../ui/button";
@@ -39,8 +48,14 @@ import {
   type SettingOverridingProject,
 } from "./SettingInheritance";
 
-const EMPTY_SETTING_KEYS: readonly (keyof ServerSettings)[] = [];
+const EMPTY_SETTING_KEYS: readonly (keyof UnifiedSettings)[] = [];
+const EMPTY_SERVER_SETTING_KEYS: readonly (keyof ServerSettings)[] = [];
 const EMPTY_MANAGED_PATHS: readonly string[] = [];
+const SERVER_SETTING_KEYS = new Set<string>(Struct.keys(ServerSettings.fields));
+const isServerSettingKey = (key: keyof UnifiedSettings): key is keyof ServerSettings =>
+  SERVER_SETTING_KEYS.has(key);
+
+export const MANAGED_SETTING_MESSAGE = "Managed by system configuration";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
@@ -347,7 +362,7 @@ export function SettingsRow({
   serverScoped?: boolean;
   /** Saved on this device, so a project cannot override it and the row is read-only there. */
   devicePreference?: boolean;
-  settingKeys?: readonly (keyof ServerSettings)[];
+  settingKeys?: readonly (keyof UnifiedSettings)[];
   /** Dot paths inside a setting, such as `storageCleanup.logsAfterDays`, an administrator can lock. */
   managedPaths?: readonly string[];
   /** The fields of an object setting this row edits, shown in the value source popover. */
@@ -359,6 +374,23 @@ export function SettingsRow({
 }) {
   const gt = useGT();
   const targetRef = useSettingsSearchTarget<HTMLDivElement>(rowProps.id);
+  const serverKeys = settingKeys.filter(isServerSettingKey);
+  const managedClientSettings = useManagedClientSettings();
+  const primaryServerConfig = useAtomValue(primaryServerConfigAtom);
+  const scopeContext = useOptionalSettingsScope();
+  const isScopeProject =
+    scopeContext !== null &&
+    (scopeContext.scope.kind === "project" || scopeContext.scope.kind === "checkout");
+  const managedPathSets = scopeContext
+    ? scopeContext.connectedEnvironments.map((target) => target.serverConfig?.managedSettingPaths)
+    : [primaryServerConfig?.managedSettingPaths];
+  // Project overrides stay editable; the managed layer fixes environment values.
+  const systemManaged =
+    settingKeys.some((key) => Object.hasOwn(managedClientSettings, key)) ||
+    (!isScopeProject &&
+      serverKeys.some((key) =>
+        managedPathSets.some((paths) => isSettingPathManaged(paths, [key])),
+      ));
   const {
     reason: inertReason,
     unavailable,
@@ -370,14 +402,15 @@ export function SettingsRow({
   } = useSettingsControlLock({
     serverScoped,
     devicePreference,
-    settingKeys,
+    settingKeys: serverKeys,
     managedPaths,
     managed,
+    systemManaged,
   });
   const clearOverrides = useClearScopedSettings();
   const clearProjectOverrides = useClearProjectOverrides();
   const mixed =
-    mixedOverride ?? (context !== null && scopedSettingsAreMixed(context.targets, settingKeys));
+    mixedOverride ?? (context !== null && scopedSettingsAreMixed(context.targets, serverKeys));
   const environmentSettingsById = new Map(
     (context?.connectedEnvironments ?? []).flatMap((environment) =>
       environment.serverConfig
@@ -446,7 +479,7 @@ export function SettingsRow({
     );
   const customized =
     context !== null &&
-    settingKeys.some((key) =>
+    serverKeys.some((key) =>
       context.targets.some((candidate) => {
         const environmentSettings = environmentSettingsById.get(candidate.environmentId);
         return (
@@ -473,13 +506,13 @@ export function SettingsRow({
             ? { state: "environment", summary: gt`Set on the environment` }
             : { state: "default", summary: gt`Built-in default` };
   const renderedInheritance =
-    context && serverScoped && settingKeys.length > 0 ? (
+    context && serverScoped && serverKeys.length > 0 ? (
       <SettingInheritance
         state={inheritance.state}
         summary={inheritance.summary}
         targets={context.targets}
         environments={context.connectedEnvironments}
-        keys={settingKeys}
+        keys={serverKeys}
         field={settingField}
         overridingProjects={overridingProjects}
         {...(canWriteSettings
@@ -490,7 +523,15 @@ export function SettingsRow({
           : {})}
       />
     ) : null;
-  const renderedStatus = status;
+  const renderedStatus = systemManaged ? (
+    <>
+      {status}
+      {status ? " · " : null}
+      {MANAGED_SETTING_MESSAGE}
+    </>
+  ) : (
+    status
+  );
 
   return (
     <div
@@ -542,7 +583,7 @@ export function SettingsRow({
           </div>
         ) : null}
       </div>
-      {unavailable && children ? (
+      {(unavailable || systemManaged) && children ? (
         <div inert className="opacity-50">
           {children}
         </div>
@@ -557,15 +598,17 @@ export function SettingsRow({
 export function useSettingsControlLock({
   serverScoped = false,
   devicePreference = false,
-  settingKeys = EMPTY_SETTING_KEYS,
+  settingKeys = EMPTY_SERVER_SETTING_KEYS,
   managedPaths = EMPTY_MANAGED_PATHS,
   managed,
+  systemManaged = false,
 }: {
   serverScoped?: boolean | undefined;
   devicePreference?: boolean | undefined;
   settingKeys?: readonly (keyof ServerSettings)[] | undefined;
   managedPaths?: readonly string[] | undefined;
   managed?: string | undefined;
+  systemManaged?: boolean | undefined;
 }) {
   const gt = useGT();
   const primarySettingsAvailable = usePrimarySettingsAvailable();
@@ -623,17 +666,19 @@ export function useSettingsControlLock({
     managed ??
     (managedBy !== undefined
       ? gt`Managed by ${{ organization: managedBy }}.`
-      : unavailable
-        ? !canWriteSettings
-          ? lackingPermissionMessage()
-          : context
-            ? gt`Reconnect the selected environment to change this setting.`
-            : PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE
-        : environmentWide
-          ? gt`Environment-wide setting. Select an environment to change it.`
-          : deviceReadOnly
-            ? gt`Saved on this device. Select All projects to change it.`
-            : undefined);
+      : systemManaged
+        ? MANAGED_SETTING_MESSAGE
+        : unavailable
+          ? !canWriteSettings
+            ? lackingPermissionMessage()
+            : context
+              ? gt`Reconnect the selected environment to change this setting.`
+              : PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE
+          : environmentWide
+            ? gt`Environment-wide setting. Select an environment to change it.`
+            : deviceReadOnly
+              ? gt`Saved on this device. Select All projects to change it.`
+              : undefined);
   return {
     reason,
     unavailable,
@@ -642,6 +687,7 @@ export function useSettingsControlLock({
       !environmentWide &&
       !deviceReadOnly &&
       managedBy === undefined &&
+      !systemManaged &&
       managed === undefined,
     context,
     canWriteSettings,
