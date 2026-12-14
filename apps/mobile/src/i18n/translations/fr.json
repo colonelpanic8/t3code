@@ -14240,5 +14240,12 @@
     ["actions"],
     "."
   ],
-  "21b356f469c39669": "Non lu"
+  "21b356f469c39669": "Non lu",
+  "2e84a0491191bfc3": "Build assemblé",
+  "27127fc6f406249b": ["Branches incluses (", ["count"], ")"],
+  "600975065074c8cd": "Fusionnées dans cet ordre par-dessus la base upstream.",
+  "6436bf1587140b6a": "Commit assemblé",
+  "907668c5af140865": "Ce build n’a pas été créé à partir d’un commit publié.",
+  "69e81f576f55dcc7": "Diff par rapport à l’upstream",
+  "d0954161620877d3": "Base upstream"
 }

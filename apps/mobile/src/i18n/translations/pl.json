@@ -15298,5 +15298,12 @@
   "86542df2932ed704": "Przesunięcie do końca uruchamia pierwszy przycisk. Opcja „Uśpij” otwiera wybór godziny.",
   "a244ed9424fae977": "Przywróć domyślne akcje przesunięcia",
   "2e7e31ce49484ffa": ["Otwiera wątek. Przesuń w lewo, aby zobaczyć akcje ", ["actions"], "."],
-  "21b356f469c39669": "Nieczytane"
+  "21b356f469c39669": "Nieczytane",
+  "2e84a0491191bfc3": "Złożony build",
+  "27127fc6f406249b": ["Dołączone gałęzie (", ["count"], ")"],
+  "600975065074c8cd": "Scalone w tej kolejności na bazie upstream.",
+  "6436bf1587140b6a": "Złożony commit",
+  "907668c5af140865": "Ten build nie powstał z opublikowanego commita.",
+  "69e81f576f55dcc7": "Diff względem upstream",
+  "d0954161620877d3": "Baza upstream"
 }

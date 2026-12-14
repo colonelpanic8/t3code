@@ -20907,6 +20907,36 @@
   "6dc60d2bf74253b3": "Pokaż wszystkie elementy nawigacji",
   "4ffc7bec32e0b867": ["Elementy nawigacji: włączone ", ["enabled"], " z ", ["total"]],
   "d2ebeb9ff990cc71": "O tej kompilacji",
+  "2e84a0491191bfc3": "Złożony build",
+  "e11654c60bc7f1d5": "Złożony commit",
+  "fdb4f7ed60c85514": "Ten build nie powstał z opublikowanego commita.",
+  "27127fc6f406249b": ["Dołączone gałęzie (", ["count"], ")"],
+  "600975065074c8cd": "Scalone w tej kolejności na bazie upstream.",
+  "d9d4c7788073030b": [
+    "Opublikowano w",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
+  "69e81f576f55dcc7": "Diff względem upstream",
+  "7cda435fb7105934": [
+    "Baza upstream",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
   "e164e8883d084536": "Wybierz linki widoczne na pasku bocznym. Ustawienia są zawsze widoczne. Zapisano na tym urządzeniu.",
   "7d79f3ae32610465": [
     {
