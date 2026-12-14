@@ -5,7 +5,6 @@ import { subscribeAppActive } from "../../lib/appState";
 import {
   type ManageablePreferenceKey,
   managedPreferenceKeys,
-  sanitizeManagedPreferences,
 } from "../../persistence/mobile-preferences";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
@@ -15,7 +14,7 @@ import { fetchSettingsFeed, nextSettingsFeedState } from "./settingsFeed";
 const FOREGROUND_REFRESH_INTERVAL_MS = 10 * 60_000;
 
 export async function refreshSettingsFeed(url: string): Promise<void> {
-  const result = await fetchSettingsFeed(url, sanitizeManagedPreferences);
+  const result = await fetchSettingsFeed(url);
   const now = Date.now();
   await runAtomCommand(appAtomRegistry, saveMobilePreferences, {
     transform: (current) =>
