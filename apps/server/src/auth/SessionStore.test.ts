@@ -382,7 +382,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
       expect(verified.client).toEqual({ label: "Managed fleet", deviceType: "bot" });
       expect(websocketSession.sessionId).toBe(verified.sessionId);
       expect(websocketSession.subject).toBe("managed-access");
-    }).pipe(Effect.provide(layerSessionStore({ managedAccessToken: "managed-fleet-secret" }))),
+    }).pipe(
+      Effect.provide(
+        layerSessionStore({ managedAccessToken: Redacted.make("managed-fleet-secret") }),
+      ),
+    ),
   );
   it.effect("replaces the managed session when the server restarts", () =>
     Effect.gen(function* () {
@@ -403,7 +407,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
         Layer.mergeAll(AuthSessions.layer, ServerSecretStore.layer).pipe(
           Layer.provideMerge(SqlitePersistence.layerMemory),
           Layer.provideMerge(layerServerEnvironment(EnvironmentId.make("test-environment"))),
-          Layer.provideMerge(layerServerConfig({ managedAccessToken: "managed-fleet-secret" })),
+          Layer.provideMerge(
+            layerServerConfig({ managedAccessToken: Redacted.make("managed-fleet-secret") }),
+          ),
         ),
       ),
     ),
@@ -428,7 +434,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
         Layer.mergeAll(AuthSessions.layer, ServerSecretStore.layer).pipe(
           Layer.provideMerge(SqlitePersistence.layerMemory),
           Layer.provideMerge(layerServerEnvironment(EnvironmentId.make("test-environment"))),
-          Layer.provideMerge(layerServerConfig({ managedAccessToken: "managed-fleet-secret" })),
+          Layer.provideMerge(
+            layerServerConfig({ managedAccessToken: Redacted.make("managed-fleet-secret") }),
+          ),
         ),
       ),
     ),

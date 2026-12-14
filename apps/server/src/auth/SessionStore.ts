@@ -17,6 +17,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as PubSub from "effect/PubSub";
+import * as Redacted from "effect/Redacted";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
@@ -828,7 +829,7 @@ export const make = Effect.gen(function* () {
 
   const isManagedAccessToken = (token: string) =>
     serverConfig.managedAccessToken !== undefined &&
-    timingSafeEqualUtf8(token, serverConfig.managedAccessToken);
+    timingSafeEqualUtf8(token, Redacted.value(serverConfig.managedAccessToken));
   // Issued on first use rather than at startup: CLI commands open this database
   // too, and each issue revokes the previous managed session.
   const managedAccessSession = yield* Ref.make<IssuedSession | undefined>(undefined);
