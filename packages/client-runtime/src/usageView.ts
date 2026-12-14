@@ -26,6 +26,8 @@ import {
   type UsageTimeGrouping,
   type UsageTotals,
 } from "@t3tools/shared/usagePivot";
+import { mFallback, msg } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 export type UsageChartDimension = Exclude<UsageDimension, "period">;
 export const USAGE_CHART_DIMENSIONS = [
@@ -179,24 +181,33 @@ export function withSortField(view: UsageTableView, field: UsageSortField): Usag
 }
 
 export const USAGE_DIMENSION_NAMES: { readonly [Dimension in UsageDimension]: string } = {
-  host: "Host",
-  account: "Account",
-  environment: "Environment",
-  provider: "Provider",
-  model: "Model",
-  period: "Period",
+  host: msg("Host"),
+  account: msg("Account"),
+  environment: msg("Environment"),
+  provider: msg("Provider"),
+  model: msg("Model"),
+  period: msg("Period"),
 };
 
 export const USAGE_GROUPING_NAMES: { readonly [Grouping in UsageTimeGrouping]: string } = {
-  hour: "Hour",
-  day: "Day",
-  week: "Week",
-  month: "Month",
+  hour: msg("Hour"),
+  day: msg("Day"),
+  week: msg("Week"),
+  month: msg("Month"),
 };
 
-export function usageSortFieldName(field: UsageSortField, grouping: UsageTimeGrouping): string {
-  if (field === "period") return USAGE_GROUPING_NAMES[grouping];
-  return { costUsd: "Cost", totalTokens: "Tokens", label: "Name" }[field];
+const SORT_FIELD_NAMES: { readonly [Field in Exclude<UsageSortField, "period">]: string } = {
+  costUsd: msg("Cost"),
+  totalTokens: msg("Tokens"),
+  label: msg("Name"),
+};
+
+export function usageSortFieldName(
+  field: UsageSortField,
+  grouping: UsageTimeGrouping,
+  resolve: M = mFallback,
+): string {
+  return resolve(field === "period" ? USAGE_GROUPING_NAMES[grouping] : SORT_FIELD_NAMES[field]);
 }
 
 export interface UsageLabelContext {
@@ -205,6 +216,7 @@ export interface UsageLabelContext {
   readonly grouping: UsageTimeGrouping;
   readonly timeZone: string;
   readonly hour12: boolean;
+  readonly resolve?: M;
 }
 
 /** A compact period name for axis ticks. */
@@ -234,11 +246,11 @@ const DIMENSION_LABEL: {
   provider: (row, context) =>
     row.provider === undefined ? undefined : context.providerLabels[row.provider],
   model: (row) => row.model,
-  period: (row, { grouping, timeZone, hour12 }) =>
+  period: (row, { grouping, timeZone, hour12, resolve = mFallback }) =>
     row.period === undefined
       ? undefined
       : grouping === "week"
-        ? `Week of ${formatDayShort(row.period)}`
+        ? resolve(msg`Week of ${{ day: formatDayShort(row.period) }}`)
         : formatUsagePeriodShort(row.period, grouping, timeZone, hour12),
 };
 
@@ -262,11 +274,12 @@ export function usageSeriesLabels(
   dimensions: readonly UsageDimension[],
   context: UsageLabelContext,
 ): readonly string[] {
+  const resolve = context.resolve ?? mFallback;
   const labels = series.map(({ row }) =>
     row === null
-      ? "Other"
+      ? resolve(msg("Other"))
       : dimensions.length === 0
-        ? "Total"
+        ? resolve(msg("Total"))
         : usageRowLabel(row, dimensions, context),
   );
   if (
@@ -412,6 +425,7 @@ export function layoutUsageBreakdown(
   context: UsageLabelContext,
   chartSeries: UsageChartSeries,
 ) {
+  const resolve = context.resolve ?? mFallback;
   const seriesDimensions = dimensions.filter((dimension) => dimension !== "period");
   // Periods have their own sort field, so names sort without them.
   const sorted = sortUsageRows(pivotUsage(entries, dimensions, context.grouping), sort, (row) =>
@@ -430,7 +444,10 @@ export function layoutUsageBreakdown(
   ): UsageBreakdownName => {
     const namesSeries = nameDimensions.some((dimension) => dimension !== "period");
     return {
-      text: dimensions.length === 0 ? "Total" : usageRowLabel(row, nameDimensions, context),
+      text:
+        dimensions.length === 0
+          ? resolve(msg("Total"))
+          : usageRowLabel(row, nameDimensions, context),
       color: namesSeries ? usageRowSeriesColor(chartSeries, row) : undefined,
       provider: nameDimensions.includes("model") ? row.provider : undefined,
     };

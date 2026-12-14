@@ -94,11 +94,13 @@ import {
 import { useUsageViewPreferences } from "./useUsageViewPreferences";
 
 type UsageView = UsagePivotMetric | "limits";
-const GROUPING_ADJECTIVES: { readonly [Grouping in UsageTimeGrouping]: string } = {
-  hour: "Hourly",
-  day: "Daily",
-  week: "Weekly",
-  month: "Monthly",
+const CHART_TITLES: {
+  readonly [Grouping in UsageTimeGrouping]: { readonly [Metric in UsagePivotMetric]: string };
+} = {
+  hour: { tokens: msg("Hourly processed tokens"), cost: msg("Hourly cost") },
+  day: { tokens: msg("Daily processed tokens"), cost: msg("Daily cost") },
+  week: { tokens: msg("Weekly processed tokens"), cost: msg("Weekly cost") },
+  month: { tokens: msg("Monthly processed tokens"), cost: msg("Monthly cost") },
 };
 const VIEW_OPTIONS = [
   { value: "cost", label: msg({ context: "usage view tab" })`Cost` },
@@ -272,6 +274,7 @@ function UsageScreen(props: {
     grouping,
     timeZone: window.timeZone,
     hour12: true,
+    resolve: m,
   };
   const toggleChartProvider = (provider: UsageProviderKind) =>
     setChartHiddenProviders((current) => {
@@ -508,7 +511,7 @@ function UsageScreen(props: {
                                 {...chart}
                                 height={WIDE_CHART_HEIGHT}
                                 fill
-                                title={`${GROUPING_ADJECTIVES[grouping]} ${metric === "cost" ? "cost" : "processed tokens"}`}
+                                title={m(CHART_TITLES[grouping][metric])}
                               />
                             </View>
                           </View>
@@ -601,6 +604,8 @@ function ChartCard(props: {
   /** Grows the chart past `height` to match a taller neighbouring column. */
   readonly fill?: boolean;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const { merged, metric, series, labelContext } = props;
   const { grouping, timeZone, hour12 } = labelContext;
   const locale = useLocale();
@@ -623,9 +628,11 @@ function ChartCard(props: {
     ) : (
       <View style={{ height }} className="items-center justify-center">
         <Text className="text-base text-foreground-muted">
-          {props.hasActivity
-            ? "Every provider is hidden from the chart."
-            : "No activity in this window."}
+          {props.hasActivity ? (
+            <T>Every provider is hidden from the chart.</T>
+          ) : (
+            <T>No activity in this window.</T>
+          )}
         </Text>
       </View>
     );
@@ -644,13 +651,13 @@ function ChartCard(props: {
         <ListFilterMenu
           label={
             dimensions.length === 0
-              ? "Total"
-              : dimensions.map((dimension) => USAGE_DIMENSION_NAMES[dimension]).join(" · ")
+              ? gt`Total`
+              : dimensions.map((dimension) => m(USAGE_DIMENSION_NAMES[dimension])).join(" · ")
           }
-          accessibilityLabel="Chart by"
+          accessibilityLabel={gt`Chart by`}
           actions={USAGE_CHART_DIMENSIONS.map((dimension) => ({
             id: dimension,
-            title: USAGE_DIMENSION_NAMES[dimension],
+            title: m(USAGE_DIMENSION_NAMES[dimension]),
             state: dimensions.includes(dimension) ? ("on" as const) : ("off" as const),
           }))}
           onSelect={(id) =>
@@ -666,7 +673,7 @@ function ChartCard(props: {
             <SegmentedControl
               options={USAGE_DAY_GROUPINGS.map((option) => ({
                 value: option,
-                label: USAGE_GROUPING_NAMES[option],
+                label: m(USAGE_GROUPING_NAMES[option]),
               }))}
               selected={grouping}
               onSelect={props.onGroupingChange}
@@ -846,7 +853,9 @@ function UsageRows({
               ? {
                   accessibilityRole: "togglebutton" as const,
                   accessibilityState: { checked: plotted },
-                  accessibilityHint: plotted ? "Hides it from the chart" : "Shows it in the chart",
+                  accessibilityHint: plotted
+                    ? gt`Hides it from the chart`
+                    : gt`Shows it in the chart`,
                   onPress: () => onToggleChartProvider(provider),
                 }
               : {})}
