@@ -1,60 +1,22 @@
-import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
+import type {
+  EnvironmentConnectionPhase,
+  EnvironmentPresentation,
+} from "@t3tools/client-runtime/connection";
+import { usageSummaryInput } from "@t3tools/client-runtime/state/usage";
 import { usageEnvironmentProgress } from "@t3tools/client-runtime/state/usage-progress";
 import {
+  AuthDiagnosticsReadScope,
   EnvironmentId,
   UsageDay,
   USAGE_CONTRACT_VERSION,
   type UsageSummary,
 } from "@t3tools/contracts";
 import { AsyncResult, AtomRegistry } from "effect/reactivity";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
-const mocks = await vi.hoisted(async () => {
-  const { AsyncResult, Atom } = await import("effect/reactivity");
-  const { AuthDiagnosticsReadScope } = await import("@t3tools/contracts");
-  return {
-    session: Atom.make(
-      AsyncResult.success({
-        authenticated: true,
-        scopes: [AuthDiagnosticsReadScope],
-        auth: {
-          policy: "remote-reachable",
-          bootstrapMethods: ["one-time-token"],
-          sessionMethods: ["bearer-access-token"],
-          sessionCookieName: "t3_session",
-        },
-      }),
-    ),
-    presentationsAtom: Atom.make(
-      new Map<
-        string,
-        {
-          entry: { target: { label: string } };
-          connection: { phase: EnvironmentConnectionPhase; error: null; traceId: null };
-        }
-      >(),
-    ),
-    query: Atom.make<AsyncResult.AsyncResult<UsageSummary, Error>>(AsyncResult.initial(true)),
-    providers: Atom.make(null),
-    usageModelFilter: Atom.make(undefined),
-    config: Atom.make(null),
-  };
-});
-vi.mock("./presentation", () => ({ environmentPresentations: mocks }));
-vi.mock("./session", () => ({
-  environmentSession: { sessionStateAtom: () => mocks.session },
-  readEnvironmentScope: () => true,
-  sessionHasScope: () => false,
-}));
-vi.mock("./server", () => ({
-  serverEnvironment: {
-    usageSummary: () => mocks.query,
-    providersValueAtom: () => mocks.providers,
-    usageModelFilterAtom: () => mocks.usageModelFilter,
-    configValueAtom: () => mocks.config,
-  },
-}));
-
+import { environmentPresentations } from "./presentation";
+import { serverEnvironment } from "./server";
+import { environmentSession } from "./session";
 import { usageByWindowAtom } from "./usage";
 
 const input = {
@@ -72,6 +34,20 @@ const summary: UsageSummary = {
   pricing: { status: "fresh", source: "test", fetchedAt: null, knownModels: 1 },
   scanDurationMs: 1,
 };
+const session = AsyncResult.success({
+  authenticated: true,
+  scopes: [AuthDiagnosticsReadScope],
+  auth: {
+    policy: "remote-reachable",
+    bootstrapMethods: ["one-time-token"],
+    sessionMethods: ["bearer-access-token"],
+    sessionCookieName: "t3_session",
+  },
+} as const);
+const usageQuery = serverEnvironment.usageSummary({
+  environmentId,
+  input: usageSummaryInput(input, undefined),
+});
 const registries: AtomRegistry.AtomRegistry[] = [];
 afterEach(() => {
   for (const registry of registries.splice(0)) registry.dispose();
@@ -81,56 +57,63 @@ function presentations(phase: EnvironmentConnectionPhase) {
   return new Map([
     [
       environmentId,
-      { entry: { target: { label: "Remote" } }, connection: { phase, error: null, traceId: null } },
+      {
+        entry: { target: { label: "Remote" } },
+        connection: { phase, error: null, traceId: null },
+      } as unknown as EnvironmentPresentation,
     ],
   ]);
 }
 
 describe("restored usage from an environment that is not connected", () => {
-  function mountWith(phase: EnvironmentConnectionPhase) {
+  function statusWith(
+    phase: EnvironmentConnectionPhase,
+    // A persisted summary settles while its environment cannot answer.
+    result: AsyncResult.AsyncResult<UsageSummary, Error> = AsyncResult.success(summary),
+  ) {
     const registry = AtomRegistry.make({
       initialValues: [
-        [mocks.presentationsAtom, presentations(phase)],
-        // A persisted summary settles while its environment cannot answer.
-        [mocks.query, AsyncResult.success(summary)],
+        [environmentPresentations.presentationsAtom, presentations(phase)],
+        [environmentSession.sessionStateAtom(environmentId), session],
+        [serverEnvironment.usageModelFilterAtom(environmentId), undefined],
+        [usageQuery, result],
       ],
     });
     registries.push(registry);
     const atom = usageByWindowAtom(JSON.stringify(input));
     registry.mount(atom);
-    return { registry, atom, status: () => registry.get(atom)[0]! };
+    return registry.get(atom)[0]!;
   }
 
   it("reads as stale, not failed, while its environment first connects", () => {
-    const { registry, status } = mountWith("connecting");
-    expect(status()).toMatchObject({
+    const connecting = statusWith("connecting");
+    expect(connecting).toMatchObject({
       isPending: false,
       isConnected: false,
       isConnecting: true,
       error: null,
       summary,
     });
-    expect(usageEnvironmentProgress(status())).toEqual({ phase: "stale" });
+    expect(usageEnvironmentProgress(connecting)).toEqual({ phase: "stale" });
 
-    registry.set(mocks.presentationsAtom, presentations("connected"));
-    registry.set(mocks.query, AsyncResult.waiting(AsyncResult.success(summary)));
-    expect(status()).toMatchObject({ isPending: true, error: null, summary });
-    expect(usageEnvironmentProgress(status())).toEqual({ phase: "stale" });
+    const refetching = statusWith("connected", AsyncResult.waiting(AsyncResult.success(summary)));
+    expect(refetching).toMatchObject({ isPending: true, error: null, summary });
+    expect(usageEnvironmentProgress(refetching)).toEqual({ phase: "stale" });
   });
 
   it("stays out of the failed list without holding progress while it retries", () => {
-    const { status } = mountWith("reconnecting");
-    expect(status()).toMatchObject({ isConnecting: false, error: null, summary });
-    expect(usageEnvironmentProgress(status())).toEqual({ phase: "inactive" });
+    const status = statusWith("reconnecting");
+    expect(status).toMatchObject({ isConnecting: false, error: null, summary });
+    expect(usageEnvironmentProgress(status)).toEqual({ phase: "inactive" });
   });
 
   it("reports as not connected once no connection attempt runs", () => {
-    const { status } = mountWith("offline");
-    expect(status()).toMatchObject({
+    const status = statusWith("offline");
+    expect(status).toMatchObject({
       isPending: false,
       error: "This environment is not connected. Totals include its last reported usage.",
       summary,
     });
-    expect(usageEnvironmentProgress(status())).toEqual({ phase: "inactive" });
+    expect(usageEnvironmentProgress(status)).toEqual({ phase: "inactive" });
   });
 });
