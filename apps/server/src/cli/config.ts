@@ -140,7 +140,7 @@ const EnvServerConfig = Config.all({
   port: Config.Port("T3CODE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
   host: Config.String("T3CODE_HOST").pipe(Config.option, Config.map(Option.getOrUndefined)),
   t3Home: Config.String("T3CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  managedAccessToken: Config.String("T3CODE_MANAGED_ACCESS_TOKEN").pipe(
+  managedAccessToken: Config.Redacted("T3CODE_MANAGED_ACCESS_TOKEN").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
@@ -286,10 +286,11 @@ export const normalizeServerCwdArgument = Effect.fn("config.normalizeServerCwdAr
 });
 
 const resolveManagedAccessToken = Effect.fn("config.resolveManagedAccessToken")(function* (
-  inlineToken: string | undefined,
+  inlineToken: Redacted.Redacted<string> | undefined,
   tokenFile: string | undefined,
 ) {
-  const token = inlineToken?.trim() || undefined;
+  const trimmed = inlineToken === undefined ? "" : Redacted.value(inlineToken).trim();
+  const token = trimmed.length > 0 ? Redacted.make(trimmed) : undefined;
   const file = tokenFile?.trim() || undefined;
   if (file === undefined) {
     return token;
@@ -316,7 +317,7 @@ const resolveManagedAccessToken = Effect.fn("config.resolveManagedAccessToken")(
       cause: `T3CODE_MANAGED_ACCESS_TOKEN_FILE is empty: ${file}`,
     });
   }
-  return fileToken;
+  return Redacted.make(fileToken);
 });
 
 export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(function* (
