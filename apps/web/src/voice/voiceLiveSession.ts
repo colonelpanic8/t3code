@@ -10,8 +10,10 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, VoiceLiveHost } from "@t3tools/contracts";
+import { msg } from "gt-react";
 
 import { connectionAtomRuntime } from "../connection/runtime";
+import { m } from "../i18n/messages";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentPresentations } from "../state/presentation";
 import { useVoiceLiveStore } from "./voiceLiveStore";
@@ -38,7 +40,7 @@ interface ActiveVoiceLiveSession {
 
 let activeSession: ActiveVoiceLiveSession | null = null;
 
-export const VOICE_LIVE_INSECURE_CONTEXT_REASON = "Voice needs HTTPS or localhost";
+export const VOICE_LIVE_INSECURE_CONTEXT_REASON = msg("Voice needs HTTPS or localhost");
 
 function listVoiceLiveHosts(): ReadonlyArray<VoiceLiveHost> {
   return voiceLiveHostsFromPresentations(
@@ -50,7 +52,7 @@ function errorMessageOf(error: unknown): string {
   if (error instanceof Error && error.message.length > 0) {
     return error.message;
   }
-  return "Live Voice call failed.";
+  return m(msg("Live Voice call failed."));
 }
 
 async function waitForIceGatheringComplete(peer: RTCPeerConnection): Promise<void> {
@@ -157,7 +159,7 @@ export async function startVoiceLiveCall(target: {
   }
   const store = useVoiceLiveStore.getState();
   if (!window.isSecureContext) {
-    store.fail(VOICE_LIVE_INSECURE_CONTEXT_REASON);
+    store.fail(m(VOICE_LIVE_INSECURE_CONTEXT_REASON));
     return;
   }
   store.beginConnecting(target.environmentId, target.label);

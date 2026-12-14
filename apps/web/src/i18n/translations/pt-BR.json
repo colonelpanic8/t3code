@@ -23477,5 +23477,30 @@
     "Atualize o T3 Code manualmente para a versão ",
     ["version"],
     " nesta máquina."
-  ]
+  ],
+  "7207f1807f734b99": "Já há uma chamada ativa",
+  "e8966f5c03810754": "Nenhum host conectado é compatível com Voz ao vivo",
+  "020c69faa2c6c16b": "Voz ao vivo",
+  "6b9c5a9b5a965220": ["Iniciar uma chamada em ", ["label"]],
+  "728fa2da214443b9": "Você",
+  "5fc5725f1e1102e3": "Agente",
+  "943b44c0ccb32806": "Falha na chamada",
+  "2c3d7e08899a3e2a": "Ao vivo · mudo",
+  "a579ebd24bbb5e9e": "Ao vivo",
+  "4e1d7af158e38ec7": "Recolher transcrição",
+  "7033f1b478ced26a": "Expandir transcrição",
+  "077f9ec884e17e9e": "Ativar microfone",
+  "7777229329a92acb": "Silenciar microfone",
+  "cc542f625db37f50": "Encerrar chamada",
+  "c82537e11f9e7ce7": [
+    "Voz ao vivo · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "22a128c49ebdb947": "Voz ao vivo",
+  "f77a32cecb8e8e8d": "O navegador pausou o áudio. Toque para ativar o som",
+  "96742540514d0fa0": "A voz requer HTTPS ou localhost",
+  "6248c476f83eb3c4": "A chamada de Voz ao vivo falhou."
 }

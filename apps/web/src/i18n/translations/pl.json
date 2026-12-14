@@ -25147,5 +25147,34 @@
   "50423d47fe8e463f": "Ta kopia nie może instalować aktualizacji. Uruchom plik AppImage bezpośrednio lub zainstaluj pakiet .deb w Ubuntu lub Debianie.",
   "c38ec1ad5100c82e": "Wymagana ręczna aktualizacja",
   "bfd4ecb7c3b3287e": "Otwórz stronę pobierania",
-  "f463760dbdf1e4fa": ["Zaktualizuj ręcznie T3 Code do wersji ", ["version"], " na tym komputerze."]
+  "f463760dbdf1e4fa": [
+    "Zaktualizuj ręcznie T3 Code do wersji ",
+    ["version"],
+    " na tym komputerze."
+  ],
+  "7207f1807f734b99": "Połączenie jest już aktywne",
+  "e8966f5c03810754": "Żaden połączony host nie obsługuje funkcji Głos na żywo",
+  "020c69faa2c6c16b": "Głos na żywo",
+  "6b9c5a9b5a965220": ["Rozpocznij połączenie na ", ["label"]],
+  "728fa2da214443b9": "Ty",
+  "5fc5725f1e1102e3": "Agent",
+  "943b44c0ccb32806": "Połączenie nie powiodło się",
+  "2c3d7e08899a3e2a": "Na żywo · wyciszony",
+  "a579ebd24bbb5e9e": "Na żywo",
+  "4e1d7af158e38ec7": "Zwiń transkrypcję",
+  "7033f1b478ced26a": "Rozwiń transkrypcję",
+  "077f9ec884e17e9e": "Wyłącz wyciszenie mikrofonu",
+  "7777229329a92acb": "Wycisz mikrofon",
+  "cc542f625db37f50": "Zakończ połączenie",
+  "c82537e11f9e7ce7": [
+    "Głos na żywo · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "22a128c49ebdb947": "Głos na żywo",
+  "f77a32cecb8e8e8d": "Przeglądarka wstrzymała dźwięk. Dotknij, aby włączyć dźwięk",
+  "96742540514d0fa0": "Głos wymaga HTTPS lub localhost",
+  "6248c476f83eb3c4": "Połączenie Głos na żywo nie powiodło się."
 }
