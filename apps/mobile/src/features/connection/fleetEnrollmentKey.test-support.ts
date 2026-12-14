@@ -7,7 +7,11 @@ import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import { beforeEach, expect, it } from "vite-plus/test";
 
-import { decryptFleetEnrollmentFile, importEnrollmentIdentity } from "./fleetEnrollmentKey";
+import {
+  decryptFleetEnrollmentFile,
+  type EnrollmentIdentityStore,
+  importEnrollmentIdentity,
+} from "./fleetEnrollmentKey";
 
 /**
  * Decryption cases shared by one test file per runtime shape. Noble probes for an RNG at load, so
@@ -26,11 +30,24 @@ export const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(Effe
 export const failureReason = <A>(result: Result.Result<A, { readonly reason: string }>) =>
   Result.isFailure(result) ? result.failure.reason : "succeeded";
 
-export function itDecryptsFleetEnrollmentFiles() {
-  const decrypt = (bytes: Uint8Array) => run(decryptFleetEnrollmentFile(bytes));
+export function makeMemoryIdentityStore(): EnrollmentIdentityStore {
+  let identity: string | null = null;
+  return {
+    read: async () => identity,
+    write: async (value) => {
+      identity = value;
+    },
+    remove: async () => {
+      identity = null;
+    },
+  };
+}
+
+export function itDecryptsFleetEnrollmentFiles(store = makeMemoryIdentityStore()) {
+  const decrypt = (bytes: Uint8Array) => run(decryptFleetEnrollmentFile(bytes, store));
 
   beforeEach(async () => {
-    const imported = await run(importEnrollmentIdentity(Redacted.make(phoneIdentity)));
+    const imported = await run(importEnrollmentIdentity(Redacted.make(phoneIdentity), store));
     expect(Result.isSuccess(imported)).toBe(true);
   });
 

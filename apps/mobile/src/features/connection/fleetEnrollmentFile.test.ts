@@ -1,33 +1,29 @@
 import * as Result from "effect/Result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-const mocks = vi.hoisted(() => ({
-  pick: vi.fn(),
-  read: vi.fn(),
-  open: vi.fn(),
-  close: vi.fn(),
-  remove: vi.fn(),
-  fetch: vi.fn(),
-}));
-
-vi.mock("expo-secure-store", () => import("./fleetEnrollmentKey.secure-store-mock"));
-vi.mock("expo-document-picker", () => ({ getDocumentAsync: mocks.pick }));
-vi.mock("expo/fetch", () => ({ fetch: mocks.fetch }));
-vi.mock("expo-file-system", () => ({
-  FileMode: { ReadOnly: "read" },
-  File: class {
-    open = mocks.open;
-    delete = mocks.remove;
-  },
-}));
-
 import { parseFleetEnrollmentUrl } from "./fleetEnrollmentLink";
 import {
   checkFleetEnrollmentFile,
   downloadFleetEnrollmentFile,
   FLEET_ENROLLMENT_FILE_MAX_BYTES,
+  type FleetEnrollmentFileDeps,
   pickFleetEnrollmentFile,
 } from "./fleetEnrollmentFile";
+
+const mocks = {
+  pick: vi.fn<FleetEnrollmentFileDeps["pickDocument"]>(),
+  read: vi.fn<(length: number) => Promise<Uint8Array>>(),
+  open: vi.fn<Awaited<ReturnType<FleetEnrollmentFileDeps["openCacheFile"]>>["open"]>(),
+  close: vi.fn<() => void>(),
+  remove: vi.fn<() => void>(),
+  fetch: vi.fn<FleetEnrollmentFileDeps["fetch"]>(),
+};
+
+const deps: FleetEnrollmentFileDeps = {
+  pickDocument: mocks.pick,
+  openCacheFile: async () => ({ open: mocks.open, delete: mocks.remove }),
+  fetch: mocks.fetch,
+};
 
 function ageFile(byteLength: number): Uint8Array {
   const bytes = new Uint8Array(byteLength).fill(0x41);
@@ -64,7 +60,7 @@ describe("fleet file cache cleanup", () => {
 
   it("deletes a rejected file containing credentials after closing the reader", async () => {
     mocks.read.mockResolvedValueOnce(new TextEncoder().encode('{"token":"fixture-secret"}'));
-    const result = await pickFleetEnrollmentFile();
+    const result = await pickFleetEnrollmentFile(deps);
     expect(result !== null && Result.isFailure(result)).toBe(true);
     expect(mocks.close).toHaveBeenCalledOnce();
     expect(mocks.remove).toHaveBeenCalledOnce();
@@ -79,7 +75,7 @@ describe("fleet file cache cleanup", () => {
       mocks[step].mockImplementationOnce(() => {
         throw new Error("fixture failure");
       });
-      const result = await pickFleetEnrollmentFile();
+      const result = await pickFleetEnrollmentFile(deps);
       expect(result !== null && Result.isFailure(result)).toBe(true);
       expect(mocks.remove).toHaveBeenCalledOnce();
     },
@@ -91,13 +87,13 @@ describe("fleet file cache cleanup", () => {
   ])("hands a %s age file to enrollment and deletes the copy", async (_format, contents) => {
     const bytes = new TextEncoder().encode(contents);
     mocks.read.mockResolvedValueOnce(bytes);
-    expect(await pickFleetEnrollmentFile()).toEqual(Result.succeed(bytes));
+    expect(await pickFleetEnrollmentFile(deps)).toEqual(Result.succeed(bytes));
     expect(mocks.remove).toHaveBeenCalledOnce();
   });
 
   it("leaves files alone when the picker is canceled", async () => {
     mocks.pick.mockResolvedValueOnce({ canceled: true });
-    expect(await pickFleetEnrollmentFile()).toBeNull();
+    expect(await pickFleetEnrollmentFile(deps)).toBeNull();
     expect(mocks.open).not.toHaveBeenCalled();
     expect(mocks.remove).not.toHaveBeenCalled();
   });
@@ -117,13 +113,13 @@ describe("downloadFleetEnrollmentFile", () => {
   it("hands a downloaded age file to enrollment", async () => {
     const bytes = new TextEncoder().encode("age-encryption.org/v1\n-> X25519 fixture\n");
     mocks.fetch.mockResolvedValueOnce(new Response(bytes));
-    expect(await downloadFleetEnrollmentFile(url)).toEqual(Result.succeed(bytes));
+    expect(await downloadFleetEnrollmentFile(url, deps)).toEqual(Result.succeed(bytes));
     expect(mocks.fetch.mock.calls[0]?.[0]).toBe("https://example.test/fleet.age");
   });
 
   it("reports the status of a failed download", async () => {
     mocks.fetch.mockResolvedValueOnce(new Response("missing", { status: 404 }));
-    expect(await downloadFleetEnrollmentFile(url)).toEqual(
+    expect(await downloadFleetEnrollmentFile(url, deps)).toEqual(
       Result.fail("Could not download the fleet file (HTTP 404)."),
     );
   });
@@ -134,7 +130,7 @@ describe("downloadFleetEnrollmentFile", () => {
       pull: (controller) => controller.enqueue(chunk),
     });
     mocks.fetch.mockResolvedValueOnce(new Response(body, { headers: { "Content-Length": "64" } }));
-    expect(await downloadFleetEnrollmentFile(url)).toEqual(
+    expect(await downloadFleetEnrollmentFile(url, deps)).toEqual(
       Result.fail("That fleet enrollment file is too large."),
     );
   });
@@ -147,7 +143,7 @@ describe("downloadFleetEnrollmentFile", () => {
           init.signal.addEventListener("abort", () => reject(new Error("aborted")));
         }),
     );
-    const result = downloadFleetEnrollmentFile(url);
+    const result = downloadFleetEnrollmentFile(url, deps);
     await vi.advanceTimersByTimeAsync(15_000);
     expect(await result).toEqual(Result.fail("Downloading the fleet file timed out."));
   });
