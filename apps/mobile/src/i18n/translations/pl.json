@@ -7879,6 +7879,7 @@
   "b069ded57ef01684": "Przejrzyj teksty wprowadzenia",
   "01f591cca48d38b4": "Przenieś edytor na nowe API",
   "10205cfa484b5416": "Sprawdź, dlaczego pasek boczny skacze przy zmianie rozmiaru okna w widoku podzielonym",
+  "7a94b9df115fc804": "Host",
   "df4fdf30955a7955": "Kompaktowanie przed wygaśnięciem cache…",
   "01072a167f10eb08": "Kompaktowanie…",
   "cd7b04b6cf312a8e": "Automatycznie skompaktowano przed wygaśnięciem cache",
@@ -11217,6 +11218,16 @@
   "16da8b4d8924a6a2": "Czat",
   "e16a5f04ad34bea6": "Edytuj zaplanowane zadanie",
   "fc4d22d805be5987": "Konto",
+  "c1899370994a56c8": "Dostawca",
+  "381805cd2c671623": "Okres",
+  "867635f7b1a0258b": "Godzina",
+  "1a0bf0162853daed": "Dzień",
+  "c98d609b6b792cae": "Tydzień",
+  "70626b45a7dfa95e": "Miesiąc",
+  "d57eef71f53204b9": "Koszt",
+  "f22f04439026c7a9": "Tokeny",
+  "f4d4f25184218000": ["Tydzień od ", ["day"]],
+  "e050f4aa371e7fb9": "Razem",
   "62a91d7d9601d676": "Komponenty UI",
   "2fbd421139ce3c29": "Wróć",
   "515074fe681f38bb": "Wróć na stronę główną",
@@ -14248,6 +14259,45 @@
     ["timeLeft"],
     "% okna"
   ],
+  "65291f0b943893cd": "Sortuj",
+  "0e204dce257c09f5": "Podziel według",
+  "70d6dd2d241b0b8d": "Sortuj podział",
+  "6042c5ba090df959": "Rosnąco",
+  "54f7e3a2acde2ffc": "Malejąco",
+  "0f80253bfc75844a": "Podział",
+  "d0811369456c266d": ["Pokaż wszystkie wiersze (", ["total"], ")"],
+  "fa9f7f538b97854d": [["share"], " tokenów · brak znanych stawek"],
+  "537e46319d96bb6d": [["share"], " tokenów · ", ["cost"]],
+  "b210ab1cf587d134": [
+    "brak znanych stawek · ",
+    [
+      "count",
+      "plural",
+      {
+        "few": [["tokens"], " tokeny"],
+        "many": [["tokens"], " tokenów"],
+        "one": [["tokens"], " token"],
+        "other": [["tokens"], " tokena"]
+      }
+    ]
+  ],
+  "e4d82c03a322f9d1": [
+    ["share"],
+    " kosztu · ",
+    [
+      "count",
+      "plural",
+      {
+        "few": [["tokens"], " tokeny"],
+        "many": [["tokens"], " tokenów"],
+        "one": [["tokens"], " token"],
+        "other": [["tokens"], " tokena"]
+      }
+    ]
+  ],
+  "f144193ca84271f5": "Koszt",
+  "25cd63a8c071c50f": "Udział",
+  "b4ae29a86f8a6ade": "Tokeny",
   "94cdb67e3a37baf6": "Pokaż szczegóły konta",
   "4dc2eff55b627972": [
     "Segment ",
@@ -14344,6 +14394,14 @@
   "79846f578813afa9": "Ukryj etykietę konta",
   "405bf172f0f71621": "Odkryj etykietę konta",
   "fd121a8a212b5242": "To połączenie nie może zarządzać kontami dostawców.",
+  "68fe54fc4a6d82fb": "Przetworzone tokeny godzinne",
+  "f1c45cccbcfd7a51": "Koszt godzinny",
+  "0c581a229e4b9f18": "Przetworzone tokeny dzienne",
+  "49d64133cd934a93": "Koszt dzienny",
+  "7998f09c9d622805": "Przetworzone tokeny tygodniowe",
+  "561f1b7b065f92c9": "Koszt tygodniowy",
+  "49a0a04c1e439017": "Przetworzone tokeny miesięczne",
+  "06683ce977090d58": "Koszt miesięczny",
   "808c9b0a602e6e89": "Ostatnie 24 godziny",
   "dffc5fdf9ef947ab": "Ostatnie 7 dni",
   "64b1023f84cd0e93": "Ostatnie 30 dni",
@@ -14357,6 +14415,9 @@
   "76e9afff0ee7238b": "Aktualizowanie użycia…",
   "ce252445ae0cc578": "Użycie aktualne",
   "a271445be61b4592": "Filtruj środowiska użycia",
+  "8cf97afa530b72f0": "Wykres według",
+  "f958deb0c5b4f33f": "Ukrywa go na wykresie",
+  "1e119167850f840d": "Pokazuje go na wykresie",
   "0bc681fd24f62161": ["Tokeny zapisane w cache: ", ["tokens"]],
   "6ae2efb2b48d3ff6": [
     "Liczone raz w środowiskach współdzielących katalog transkrypcji:",
@@ -14367,6 +14428,8 @@
     }
   ],
   "d1c32e217a2344a5": "Skanowanie transkrypcji dostawców…",
+  "76996ba07f5a4fbe": "Wszyscy dostawcy są ukryci na wykresie.",
+  "49c4cd88ca4d260a": "Brak aktywności w tym oknie.",
   "a3edb5a4f8bb2dce": "Odrzuć błąd wejścia głosowego",
   "e530f384a0d19632": "Anuluj dyktowanie",
   "27462e1470f4846e": "Przygotowywanie wejścia głosowego",
