@@ -23,6 +23,7 @@ import {
   type UsagePivotMetric,
   type UsageTotals,
 } from "@t3tools/shared/usagePivot";
+import { part, plural, T, useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -30,16 +31,23 @@ import { ProviderIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
 import { cn } from "../../lib/cn";
+import type { MessageResolver } from "../../i18n/messages";
 import { SettingsSection } from "../settings/components/SettingsSection";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";
 
 // A phone renders every row; past this the list waits for "Show all".
 const MAX_VISIBLE_ROWS = 25;
 
-function dimensionName(dimension: UsageDimension, context: UsageLabelContext): string {
-  return dimension === "period"
-    ? USAGE_GROUPING_NAMES[context.grouping]
-    : USAGE_DIMENSION_NAMES[dimension];
+function dimensionName(
+  dimension: UsageDimension,
+  context: UsageLabelContext,
+  resolve: MessageResolver,
+): string {
+  return resolve(
+    dimension === "period"
+      ? USAGE_GROUPING_NAMES[context.grouping]
+      : USAGE_DIMENSION_NAMES[dimension],
+  );
 }
 
 export function UsageBreakdownSection(props: {
@@ -52,6 +60,8 @@ export function UsageBreakdownSection(props: {
   readonly wide: boolean;
   readonly onViewChange: (patch: UsageTableViewPatch) => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const { view, context, metric } = props;
   const [showAllRows, setShowAllRows] = useState(false);
   if (props.entries.length === 0) return null;
@@ -65,21 +75,21 @@ export function UsageBreakdownSection(props: {
   const primary = view.sort[0];
   const sortLabel =
     primary === undefined
-      ? "Sort"
-      : `${usageSortFieldName(primary.field, context.grouping)} ${primary.direction === "ascending" ? "↑" : "↓"}`;
+      ? gt({ context: "verb, opens the sort menu" })`Sort`
+      : `${usageSortFieldName(primary.field, context.grouping, m)} ${primary.direction === "ascending" ? "↑" : "↓"}`;
 
   const controls = (
     <View className="flex-row gap-2">
       <ListFilterMenu
         label={
           dimensions.length === 0
-            ? "Total"
-            : dimensions.map((dimension) => dimensionName(dimension, context)).join(" · ")
+            ? gt`Total`
+            : dimensions.map((dimension) => dimensionName(dimension, context, m)).join(" · ")
         }
-        accessibilityLabel="Break down by"
+        accessibilityLabel={gt`Break down by`}
         actions={USAGE_DIMENSIONS.map((dimension) => ({
           id: dimension,
-          title: dimensionName(dimension, context),
+          title: dimensionName(dimension, context, m),
           state: dimensions.includes(dimension) ? ("on" as const) : ("off" as const),
         }))}
         onSelect={(id) => {
@@ -97,14 +107,14 @@ export function UsageBreakdownSection(props: {
       />
       <ListFilterMenu
         label={sortLabel}
-        accessibilityLabel="Sort breakdown"
+        accessibilityLabel={gt`Sort breakdown`}
         actions={USAGE_SORT_FIELDS.map((field) => ({
           id: field,
-          title: usageSortFieldName(field, context.grouping),
+          title: usageSortFieldName(field, context.grouping, m),
           ...(primary?.field === field
             ? {
                 state: "on" as const,
-                subtitle: primary.direction === "ascending" ? "Ascending" : "Descending",
+                subtitle: primary.direction === "ascending" ? gt`Ascending` : gt`Descending`,
               }
             : { state: "off" as const }),
         }))}
@@ -118,17 +128,23 @@ export function UsageBreakdownSection(props: {
 
   return (
     <View className="gap-2">
-      <SettingsSection title="Breakdown" trailing={controls}>
+      <SettingsSection title={gt`Breakdown`} trailing={controls}>
         {props.wide ? (
           <View className="flex-row items-center gap-4 border-b border-border-subtle px-4 py-2">
             <Text className="min-w-0 flex-1 text-xs text-foreground-tertiary" numberOfLines={1}>
               {dimensions.length === 0
-                ? "Total"
-                : dimensions.map((dimension) => dimensionName(dimension, context)).join(" · ")}
+                ? gt`Total`
+                : dimensions.map((dimension) => dimensionName(dimension, context, m)).join(" · ")}
             </Text>
-            <Text className="w-24 text-right text-xs text-foreground-tertiary">Cost</Text>
-            <Text className="w-16 text-right text-xs text-foreground-tertiary">Share</Text>
-            <Text className="w-20 text-right text-xs text-foreground-tertiary">Tokens</Text>
+            <Text className="w-24 text-right text-xs text-foreground-tertiary">
+              <T>Cost</T>
+            </Text>
+            <Text className="w-16 text-right text-xs text-foreground-tertiary">
+              <T context="portion of the total">Share</T>
+            </Text>
+            <Text className="w-20 text-right text-xs text-foreground-tertiary">
+              <T>Tokens</T>
+            </Text>
           </View>
         ) : null}
         {groups.map((group, groupIndex) => (
@@ -161,7 +177,7 @@ export function UsageBreakdownSection(props: {
         <View className="items-start">
           <Button
             tone="text"
-            label={`Show all ${formatCount(table.rowCount)} rows`}
+            label={gt`Show all ${{ total: formatCount(table.rowCount) }} rows`}
             onPress={() => setShowAllRows(true)}
           />
         </View>
@@ -183,12 +199,15 @@ function BreakdownRow(props: {
   readonly indented?: boolean;
   readonly bordered: boolean;
 }) {
+  const gt = useGT();
   const { name, totals, metric } = props;
   const share = usageShare(totals, metric);
   const unpriced = isModelCostUnknown(totals);
-  const cost = unpriced ? "Unpriced" : formatUsd(totals.costUsd);
+  const cost = unpriced
+    ? gt({ context: "model with no known price" })`Unpriced`
+    : formatUsd(totals.costUsd);
   const tokens = formatTokens(totals.totalTokens);
-  const tokenLabel = Math.round(totals.totalTokens) === 1 ? "token" : "tokens";
+  const count = Math.round(totals.totalTokens);
   const nameView = (
     <View className="min-w-0 flex-1 flex-row items-center gap-2">
       {name.color === undefined ? null : (
@@ -250,10 +269,12 @@ function BreakdownRow(props: {
         {props.heading ? null : (
           <Text className="text-sm text-foreground-muted">
             {metric === "tokens"
-              ? `${formatPercent(totals.tokenShare)} of tokens · ${unpriced ? "no known rates" : formatUsd(totals.costUsd)}`
+              ? unpriced
+                ? gt`${{ share: formatPercent(totals.tokenShare) }} of tokens · no known rates`
+                : gt`${{ share: formatPercent(totals.tokenShare) }} of tokens · ${{ cost: formatUsd(totals.costUsd) }}`
               : unpriced
-                ? `no known rates · ${tokens} ${tokenLabel}`
-                : `${formatPercent(share ?? 0)} of cost · ${tokens} ${tokenLabel}`}
+                ? gt`no known rates · ${plural({ count }, { one: part`${{ tokens }} token`, other: part`${{ tokens }} tokens` })}`
+                : gt`${{ share: formatPercent(share ?? 0) }} of cost · ${plural({ count }, { one: part`${{ tokens }} token`, other: part`${{ tokens }} tokens` })}`}
           </Text>
         )}
       </View>
