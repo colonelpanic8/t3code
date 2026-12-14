@@ -1,4 +1,5 @@
 import { AudioLinesIcon } from "lucide-react";
+import { useGT, useMessages } from "gt-react";
 import { memo } from "react";
 
 import { SidebarMenuButton, SidebarMenuItem, useSidebar } from "../components/ui/sidebar";
@@ -17,6 +18,8 @@ export const VoiceLiveButton = memo(function VoiceLiveButton() {
   const { environments } = useEnvironments();
   const status = useVoiceLiveStore((state) => state.status);
   const { isMobile, setOpenMobile } = useSidebar();
+  const gt = useGT();
+  const m = useMessages();
 
   const eligibleHosts = environments.filter(
     (environment) =>
@@ -33,11 +36,11 @@ export const VoiceLiveButton = memo(function VoiceLiveButton() {
 
   const callActive = status === "connecting" || status === "active";
   const disabledReason = callActive
-    ? "A call is already active"
+    ? gt`A call is already active`
     : !window.isSecureContext
-      ? VOICE_LIVE_INSECURE_CONTEXT_REASON
+      ? m(VOICE_LIVE_INSECURE_CONTEXT_REASON)
       : eligibleHosts.length === 0
-        ? "No connected host supports Live Voice"
+        ? gt`No connected host supports Live Voice`
         : null;
 
   if (disabledReason !== null) {
@@ -46,7 +49,7 @@ export const VoiceLiveButton = memo(function VoiceLiveButton() {
         <Tooltip>
           <TooltipTrigger
             render={
-              <SidebarMenuButton aria-label="Live Voice" disabled size="icon">
+              <SidebarMenuButton aria-label={gt`Live Voice`} disabled size="icon">
                 <AudioLinesIcon />
               </SidebarMenuButton>
             }
@@ -65,7 +68,7 @@ export const VoiceLiveButton = memo(function VoiceLiveButton() {
           <TooltipTrigger
             render={
               <SidebarMenuButton
-                aria-label="Live Voice"
+                aria-label={gt`Live Voice`}
                 onClick={() => startCall(host)}
                 size="icon"
               >
@@ -73,7 +76,7 @@ export const VoiceLiveButton = memo(function VoiceLiveButton() {
               </SidebarMenuButton>
             }
           />
-          <TooltipPopup side="top">{`Start a call on ${host.label}`}</TooltipPopup>
+          <TooltipPopup side="top">{gt`Start a call on ${{ label: host.label }}`}</TooltipPopup>
         </Tooltip>
       </SidebarMenuItem>
     );
@@ -82,7 +85,7 @@ export const VoiceLiveButton = memo(function VoiceLiveButton() {
   return (
     <SidebarMenuItem className="shrink-0">
       <Menu>
-        <MenuTrigger render={<SidebarMenuButton aria-label="Live Voice" size="icon" />}>
+        <MenuTrigger render={<SidebarMenuButton aria-label={gt`Live Voice`} size="icon" />}>
           <AudioLinesIcon />
         </MenuTrigger>
         <MenuPopup align="start" side="top">

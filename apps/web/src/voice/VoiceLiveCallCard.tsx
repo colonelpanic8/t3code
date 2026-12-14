@@ -6,6 +6,7 @@ import {
   PhoneOffIcon,
   XIcon,
 } from "lucide-react";
+import { T, Var, useGT } from "gt-react";
 import { memo, useState } from "react";
 
 import { Button } from "../components/ui/button";
@@ -13,10 +14,6 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip"
 import { cn } from "../lib/utils";
 import { resumeVoiceLiveAudio, setVoiceLiveMuted, stopVoiceLiveCall } from "./voiceLiveSession";
 import { useVoiceLiveStore, type VoiceLiveTranscriptEntry } from "./voiceLiveStore";
-
-function transcriptRoleLabel(entry: VoiceLiveTranscriptEntry): string {
-  return entry.role === "user" ? "You" : "Agent";
-}
 
 /**
  * Global active-call surface. Rendered from the root route so it survives
@@ -32,6 +29,11 @@ export const VoiceLiveCallCard = memo(function VoiceLiveCallCard() {
   const autoplayBlocked = useVoiceLiveStore((state) => state.autoplayBlocked);
   const errorMessage = useVoiceLiveStore((state) => state.errorMessage);
   const [expanded, setExpanded] = useState(false);
+  const gt = useGT();
+  const transcriptRoleLabel = (entry: VoiceLiveTranscriptEntry) =>
+    entry.role === "user"
+      ? gt({ context: "speaker in a voice call transcript" })`You`
+      : gt({ context: "speaker in a voice call transcript" })`Agent`;
 
   // Newest-first for the column-reverse scroller, which pins to the bottom
   // (the latest line) natively without scroll effects.
@@ -52,12 +54,12 @@ export const VoiceLiveCallCard = memo(function VoiceLiveCallCard() {
         : "bg-destructive";
   const statusLine =
     status === "error"
-      ? (errorMessage ?? "Call failed")
+      ? (errorMessage ?? gt`Call failed`)
       : status === "connecting"
-        ? "Connecting..."
+        ? gt`Connecting...`
         : muted
-          ? "Live · muted"
-          : "Live";
+          ? gt({ context: "voice call status" })`Live · muted`
+          : gt({ context: "voice call status" })`Live`;
 
   return (
     <div className="fixed right-3 bottom-3 z-[120] w-80 max-w-[calc(100vw-1.5rem)] rounded-lg border border-border bg-popover text-popover-foreground shadow-lg">
@@ -65,7 +67,13 @@ export const VoiceLiveCallCard = memo(function VoiceLiveCallCard() {
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", statusDotClass)} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-medium">
-            Live Voice{environmentLabel ? ` · ${environmentLabel}` : ""}
+            {environmentLabel ? (
+              <T>
+                Live Voice · <Var>{environmentLabel}</Var>
+              </T>
+            ) : (
+              <T>Live Voice</T>
+            )}
           </div>
           {status === "error" ? (
             <Tooltip>
@@ -83,13 +91,18 @@ export const VoiceLiveCallCard = memo(function VoiceLiveCallCard() {
           )}
         </div>
         {status === "error" ? (
-          <Button aria-label="Dismiss" onClick={stopVoiceLiveCall} size="icon-xs" variant="ghost">
+          <Button
+            aria-label={gt`Dismiss`}
+            onClick={stopVoiceLiveCall}
+            size="icon-xs"
+            variant="ghost"
+          >
             <XIcon />
           </Button>
         ) : (
           <>
             <Button
-              aria-label={expanded ? "Collapse transcript" : "Expand transcript"}
+              aria-label={expanded ? gt`Collapse transcript` : gt`Expand transcript`}
               disabled={transcripts.length === 0}
               onClick={() => setExpanded((current) => !current)}
               size="icon-xs"
@@ -98,7 +111,7 @@ export const VoiceLiveCallCard = memo(function VoiceLiveCallCard() {
               {expanded ? <ChevronDownIcon /> : <ChevronUpIcon />}
             </Button>
             <Button
-              aria-label={muted ? "Unmute microphone" : "Mute microphone"}
+              aria-label={muted ? gt`Unmute microphone` : gt`Mute microphone`}
               onClick={() => setVoiceLiveMuted(!muted)}
               size="icon-xs"
               variant="ghost"
@@ -106,7 +119,7 @@ export const VoiceLiveCallCard = memo(function VoiceLiveCallCard() {
               {muted ? <MicOffIcon className="text-destructive-foreground" /> : <MicIcon />}
             </Button>
             <Button
-              aria-label="End call"
+              aria-label={gt`End call`}
               onClick={stopVoiceLiveCall}
               size="icon-xs"
               variant="ghost"
@@ -124,7 +137,7 @@ export const VoiceLiveCallCard = memo(function VoiceLiveCallCard() {
           }}
           type="button"
         >
-          The browser paused audio. Tap to unmute
+          <T>The browser paused audio. Tap to unmute</T>
         </button>
       ) : null}
       {status !== "error" ? (

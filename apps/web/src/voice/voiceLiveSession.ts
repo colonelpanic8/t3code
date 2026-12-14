@@ -10,6 +10,7 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, VoiceLiveHost } from "@t3tools/contracts";
+import { getMessages, msg, type M } from "gt-react";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
@@ -38,7 +39,7 @@ interface ActiveVoiceLiveSession {
 
 let activeSession: ActiveVoiceLiveSession | null = null;
 
-export const VOICE_LIVE_INSECURE_CONTEXT_REASON = "Voice needs HTTPS or localhost";
+export const VOICE_LIVE_INSECURE_CONTEXT_REASON = msg("Voice needs HTTPS or localhost");
 
 function listVoiceLiveHosts(): ReadonlyArray<VoiceLiveHost> {
   return voiceLiveHostsFromPresentations(
@@ -46,11 +47,11 @@ function listVoiceLiveHosts(): ReadonlyArray<VoiceLiveHost> {
   );
 }
 
-function errorMessageOf(error: unknown): string {
+function errorMessageOf(error: unknown, m: M): string {
   if (error instanceof Error && error.message.length > 0) {
     return error.message;
   }
-  return "Live Voice call failed.";
+  return m(msg("Live Voice call failed."));
 }
 
 async function waitForIceGatheringComplete(peer: RTCPeerConnection): Promise<void> {
@@ -105,6 +106,7 @@ function disposeSessionMedia(session: ActiveVoiceLiveSession): void {
 function settleSession(
   session: ActiveVoiceLiveSession,
   result: AtomCommandResult<VoiceLiveCallEnd, unknown>,
+  m: M,
 ): void {
   disposeSessionMedia(session);
   if (activeSession === session) {
@@ -115,7 +117,7 @@ function settleSession(
     if (isAtomCommandInterrupted(result)) {
       store.reset();
     } else {
-      store.fail(errorMessageOf(squashAtomCommandFailure(result)));
+      store.fail(errorMessageOf(squashAtomCommandFailure(result), m));
     }
     return;
   }
@@ -130,7 +132,7 @@ function settleSession(
   store.reset();
 }
 
-async function applyAnswer(session: ActiveVoiceLiveSession, sdp: string): Promise<void> {
+async function applyAnswer(session: ActiveVoiceLiveSession, sdp: string, m: M): Promise<void> {
   if (session.disposed) {
     return;
   }
@@ -143,7 +145,7 @@ async function applyAnswer(session: ActiveVoiceLiveSession, sdp: string): Promis
     });
     useVoiceLiveStore.getState().markActive();
   } catch (error) {
-    useVoiceLiveStore.getState().fail(errorMessageOf(error));
+    useVoiceLiveStore.getState().fail(errorMessageOf(error, m));
     session.handle?.stop();
   }
 }
@@ -157,16 +159,17 @@ export async function startVoiceLiveCall(target: {
   }
   const store = useVoiceLiveStore.getState();
   if (!window.isSecureContext) {
-    store.fail(VOICE_LIVE_INSECURE_CONTEXT_REASON);
+    store.fail((await getMessages())(VOICE_LIVE_INSECURE_CONTEXT_REASON));
     return;
   }
   store.beginConnecting(target.environmentId, target.label);
+  const m = await getMessages();
 
   let localStream: MediaStream;
   try {
     localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (error) {
-    useVoiceLiveStore.getState().fail(errorMessageOf(error));
+    useVoiceLiveStore.getState().fail(errorMessageOf(error, m));
     return;
   }
 
@@ -221,7 +224,7 @@ export async function startVoiceLiveCall(target: {
       },
       {
         onAnswer: (sdp) => {
-          void applyAnswer(session, sdp);
+          void applyAnswer(session, sdp, m);
         },
         onTranscript: ({ role, text }) => {
           if (text.trim().length > 0) {
@@ -234,14 +237,14 @@ export async function startVoiceLiveCall(target: {
       },
     );
     void session.handle.result.then((result) => {
-      settleSession(session, result);
+      settleSession(session, result, m);
     });
   } catch (error) {
     disposeSessionMedia(session);
     if (activeSession === session) {
       activeSession = null;
     }
-    useVoiceLiveStore.getState().fail(errorMessageOf(error));
+    useVoiceLiveStore.getState().fail(errorMessageOf(error, m));
   }
 }
 
