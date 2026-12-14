@@ -4066,6 +4066,7 @@
   "4b827ffba959c157": "Genomsöker leverantörstranskript…",
   "7c77c69eb7aa0d05": "Anslut en miljö för att se användning.",
   "9f69134e21a5865e": "Välj en miljö för att se användning.",
+  "5a9045f4f6b16e72": "Användning är inte tillgänglig för de valda miljöerna. Kontrollera deras anslutningsstatus i miljöfiltret eller dra för att uppdatera.",
   "85cec19205032d9a": "Användning",
   "2a9c310dfe03acff": "Delad användning i ChatGPT",
   "3ef8f53ea80006dd": [["accounts"], ". Öppna ChatGPT med kontot du anslöt."],
