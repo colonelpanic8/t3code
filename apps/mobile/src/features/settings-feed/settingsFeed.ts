@@ -3,17 +3,14 @@ import * as Result from "effect/Result";
 
 import { readStream } from "../connection/fleetEnrollmentFile";
 import { decryptFleetEnrollmentFile, isAgeEncryptedFile } from "../connection/fleetEnrollmentKey";
-import type {
-  ManagedPreferences,
-  Preferences,
-  SettingsFeedState,
-} from "../../persistence/mobile-preferences";
+import {
+  type ManagedPreferences,
+  sanitizeManagedPreferences,
+} from "../../persistence/managed-preferences";
+import type { Preferences, SettingsFeedState } from "../../persistence/mobile-preferences";
 
 const DOWNLOAD_TIMEOUT_MS = 15_000;
 const MAX_FEED_BYTES = 128 * 1024;
-
-/** Keeps only valid values for keys a feed may manage; the app passes `sanitizeManagedPreferences`. */
-export type SanitizeManagedPreferences = (preferences: Preferences) => ManagedPreferences;
 
 /** A settings feed is a plain https:// file, age-encrypted to the fleet key or plain JSON. */
 export function parseSettingsFeedUrl(value: string): Result.Result<string, string> {
@@ -29,10 +26,7 @@ export function parseSettingsFeedUrl(value: string): Result.Result<string, strin
 }
 
 /** `{ "version": 1, "preferences": { ... } }`; keys a feed cannot manage are ignored. */
-export function decodeSettingsFeed(
-  text: string,
-  sanitize: SanitizeManagedPreferences,
-): Result.Result<ManagedPreferences, string> {
+export function decodeSettingsFeed(text: string): Result.Result<ManagedPreferences, string> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -52,12 +46,11 @@ export function decodeSettingsFeed(
   ) {
     return Result.fail("The settings feed has no preferences.");
   }
-  return Result.succeed(sanitize(parsed.preferences as Preferences));
+  return Result.succeed(sanitizeManagedPreferences(parsed.preferences as Preferences));
 }
 
 export async function fetchSettingsFeed(
   url: string,
-  sanitize: SanitizeManagedPreferences,
 ): Promise<Result.Result<ManagedPreferences, string>> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DOWNLOAD_TIMEOUT_MS);
@@ -88,7 +81,7 @@ export async function fetchSettingsFeed(
     if (Result.isFailure(decrypted)) return Result.fail(decrypted.failure.message);
     bytes = decrypted.success;
   }
-  return decodeSettingsFeed(new TextDecoder().decode(bytes), sanitize);
+  return decodeSettingsFeed(new TextDecoder().decode(bytes));
 }
 
 /** A failed refresh keeps the last good values so the phone stays configured offline. */
