@@ -1,6 +1,8 @@
 import { FLEET_ENROLLMENT_MAX_BYTES } from "@t3tools/shared/fleetEnrollment";
 import * as Result from "effect/Result";
+import { msg } from "gt-react-native";
 
+import { m } from "../../i18n/messages";
 import { beginForegroundHandoff } from "../../lib/foreground-handoff";
 import { isAgeEncryptedFile } from "./fleetEnrollmentKey";
 import type { FleetEnrollmentUrl } from "./fleetEnrollmentLink";
@@ -66,7 +68,7 @@ export async function pickFleetEnrollmentFile(
     if (asset === undefined) return null;
     uri = asset.uri;
   } catch {
-    return Result.fail("Could not open the file picker.");
+    return Result.fail(m(msg("Could not open the file picker.")));
   } finally {
     endHandoff();
   }
@@ -78,7 +80,7 @@ export async function pickFleetEnrollmentFile(
       FLEET_ENROLLMENT_FILE_MAX_BYTES + 1,
     );
   } catch {
-    return Result.fail("Could not read that file.");
+    return Result.fail(m(msg("Could not read that file.")));
   }
   return checkFleetEnrollmentFile(bytes);
 }
@@ -98,7 +100,9 @@ export async function downloadFleetEnrollmentFile(
     if (!response.ok) {
       // An unread error body holds the connection open until GC otherwise.
       void response.body?.cancel().catch(() => undefined);
-      return Result.fail(`Could not download the fleet file (HTTP ${response.status}).`);
+      return Result.fail(
+        m(msg`Could not download the fleet file (HTTP ${{ status: response.status }}).`),
+      );
     }
     return checkFleetEnrollmentFile(
       await readStream(response.body, FLEET_ENROLLMENT_FILE_MAX_BYTES + 1),
@@ -106,8 +110,8 @@ export async function downloadFleetEnrollmentFile(
   } catch {
     return Result.fail(
       controller.signal.aborted
-        ? "Downloading the fleet file timed out."
-        : "Could not download the fleet file.",
+        ? m(msg("Downloading the fleet file timed out."))
+        : m(msg("Could not download the fleet file.")),
     );
   } finally {
     clearTimeout(timeout);
@@ -120,10 +124,12 @@ export async function downloadFleetEnrollmentFile(
  */
 export function checkFleetEnrollmentFile(bytes: Uint8Array): Result.Result<Uint8Array, string> {
   if (!isAgeEncryptedFile(bytes)) {
-    return Result.fail("That file is not an encrypted T3 Code fleet enrollment.");
+    return Result.fail(
+      m(msg`That file is not an encrypted ${{ product: "T3 Code" }} fleet enrollment.`),
+    );
   }
   return bytes.byteLength > FLEET_ENROLLMENT_FILE_MAX_BYTES
-    ? Result.fail("That fleet enrollment file is too large.")
+    ? Result.fail(m(msg("That fleet enrollment file is too large.")))
     : Result.succeed(bytes);
 }
 
