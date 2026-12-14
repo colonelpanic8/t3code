@@ -226,6 +226,12 @@ import * as ServerSettings from "../../serverSettings.ts";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import { spawnAndCollect } from "@t3tools/provider-core/server/snapshotProbe";
 import { signalProcessGroup } from "@t3tools/provider-core/server/processGroup";
+import { AgentProfileError } from "../../provider/AgentProfileFiles.ts";
+import {
+  type ClaudeAgentProfile,
+  claudeProfileDirectory,
+  prepareClaudeAgentProfile,
+} from "../../provider/Drivers/ClaudeProfileContext.ts";
 import {
   claudeLocalSettingsDirectory,
   claudeSignedOutMessage,
@@ -2860,7 +2866,9 @@ export function makeClaudeQueryOptions(input: {
    * CLAUDE_CODE_ENABLE_CFC=1. Claude Code still lets user and managed settings turn it off.
    */
   readonly claudeInChrome?: boolean;
+  readonly agentProfile?: ClaudeAgentProfile;
 }): ClaudeAgentSdkQueryOptions {
+  const { agentProfile } = input;
   const compiledSelection = compileClaudeModelSelection(input.modelSelection, input.modelCatalog);
   const {
     // claudeLaunchArgDirectories reads every --add-dir into additionalDirectories.
@@ -2894,6 +2902,8 @@ export function makeClaudeQueryOptions(input: {
     input.settings === undefined ? [] : claudeLaunchArgPluginDirectories(input.settings.launchArgs);
   // A bare --plugin-dir still reaches Claude, which reports the missing path.
   if (launchArgPluginDir === null) extraArgs["plugin-dir"] = null;
+  // The user's Claude in Chrome setting would otherwise add its browser tools.
+  if (agentProfile !== undefined) extraArgs["no-chrome"] = null;
   const threadIdentity: ClaudeAgentSdkThreadIdentity = input.resume
     ? { resume: input.nativeThreadId }
     : { sessionId: input.nativeThreadId };
@@ -2929,7 +2939,7 @@ export function makeClaudeQueryOptions(input: {
             compiledSelection.pinnedAlias,
         };
   // A settings file path cannot take extra keys, so it goes through unchanged.
-  const effectiveQuerySettings =
+  const toolSearchQuerySettings =
     (input.toolSearchOverride === undefined &&
       aliasOverrideEnv === undefined &&
       autoCompactWindow === undefined) ||
@@ -2953,10 +2963,27 @@ export function makeClaudeQueryOptions(input: {
     input.mcpServers !== undefined && input.browserToolsAvailable === true;
   const deviceInstructions = input.mcpServers !== undefined && input.deviceToolsAvailable === true;
   const environment =
-    input.claudeInChrome === true && browserInstructions && input.environment !== undefined
+    input.claudeInChrome === true &&
+    agentProfile === undefined &&
+    browserInstructions &&
+    input.environment !== undefined
       ? { ...input.environment, CLAUDE_CODE_ENABLE_CFC: "1" }
       : input.environment;
   const agentFeedback = input.mcpServers === undefined ? "off" : (input.agentFeedback ?? "off");
+  const effectiveQuerySettings =
+    agentProfile === undefined || typeof toolSearchQuerySettings === "string"
+      ? toolSearchQuerySettings
+      : ({
+          ...agentProfile.settings,
+          ...toolSearchQuerySettings,
+          autoMemoryDirectory: agentProfile.memoryDirectory,
+        } as ClaudeSdkSettings);
+  const mcpServers =
+    agentProfile?.mcpServers === undefined
+      ? input.mcpServers
+      : ({ ...agentProfile.mcpServers, ...input.mcpServers } as NonNullable<
+          ClaudeQueryOptions["mcpServers"]
+        >);
   const options: ClaudeAgentSdkQueryOptions = {
     model: compiledSelection.apiModelId,
     // T3 names threads; a supplied title skips Claude's redundant naming request.
@@ -3005,25 +3032,33 @@ export function makeClaudeQueryOptions(input: {
       ? { pathToClaudeCodeExecutable: input.settings.binaryPath }
       : {}),
     ...(environment === undefined ? {} : { env: environment }),
-    ...(input.mcpServers === undefined ? {} : { mcpServers: input.mcpServers }),
+    ...(mcpServers === undefined ? {} : { mcpServers }),
+    // Without user settings Claude skips the user's CLAUDE.md, skills, agents,
+    // plugins, hooks, and MCP servers; the profile supplies its own.
+    ...(agentProfile === undefined ? {} : { settingSources: ["project", "local"] }),
     systemPrompt: {
       type: "preset" as const,
       preset: "claude_code" as const,
       append: [
-        buildRuntimeInstructions({
-          harness: "Claude Code",
-          agentFeedback,
-          runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
-        }) +
-          (input.mcpServers?.[CLAUDE_T3_MCP_SERVER] === undefined
-            ? ""
-            : T3_CODE_ORCHESTRATION_INSTRUCTIONS +
-              CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS +
-              CLAUDE_SEND_TO_USER_INSTRUCTIONS +
-              (browserInstructions ? `\n${CLAUDE_BROWSER_INSTRUCTIONS}\n` : "") +
-              (deviceInstructions
-                ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH}\n`
-                : "")),
+        ...(agentProfile?.instructions === undefined ? [] : [agentProfile.instructions]),
+        ...(agentProfile?.t3Context === false
+          ? []
+          : [
+              buildRuntimeInstructions({
+                harness: "Claude Code",
+                agentFeedback,
+                runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
+              }) +
+                (input.mcpServers?.[CLAUDE_T3_MCP_SERVER] === undefined
+                  ? ""
+                  : T3_CODE_ORCHESTRATION_INSTRUCTIONS +
+                    CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS +
+                    CLAUDE_SEND_TO_USER_INSTRUCTIONS +
+                    (browserInstructions ? `\n${CLAUDE_BROWSER_INSTRUCTIONS}\n` : "") +
+                    (deviceInstructions
+                      ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH}\n`
+                      : "")),
+            ]),
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
@@ -3062,6 +3097,7 @@ export function makeClaudeQueryOptions(input: {
     ...(input.workspace?.extraRoots ?? []),
     ...(input.attachmentsDir === undefined ? [] : [input.attachmentsDir]),
     ...claudeLaunchArgDirectories(input.settings?.launchArgs),
+    ...(agentProfile === undefined ? [] : [agentProfile.directory]),
   ];
   const withDirectories =
     additionalDirectories.length === 0 ? options : { ...options, additionalDirectories };
@@ -6723,6 +6759,8 @@ export interface ClaudeAdapterV2Options {
   readonly modelCatalog?: Effect.Effect<ClaudeModelCatalog>;
   readonly environment: NodeJS.ProcessEnv;
   readonly attachmentsDir: string;
+  /** Holds agent profiles; profile threads fail without it. */
+  readonly stateDir?: string;
   readonly fileSystem: FileSystem.FileSystem;
   readonly path: Path.Path;
   readonly random: SecureRandom.SecureRandom["Service"];
@@ -6937,6 +6975,26 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
     Effect.provideService(FileSystem.FileSystem, fileSystem),
     Effect.provideService(Path.Path, path),
   );
+  const resolveAgentProfile = Effect.fn("ClaudeAdapterV2.resolveAgentProfile")(function* (
+    runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy,
+  ) {
+    const profileId = runtimePolicy.agentProfile;
+    if (profileId === undefined) return undefined;
+    if (adapterOptions.stateDir === undefined) {
+      return yield* new AgentProfileError({
+        profileId,
+        detail: "this Claude instance has no state directory for profiles",
+      });
+    }
+    return yield* prepareClaudeAgentProfile({
+      profileId,
+      stateDir: adapterOptions.stateDir,
+      cwd: runtimePolicy.cwd,
+    }).pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    );
+  });
 
   const resolveAutoCompactWindow = Effect.fn("ClaudeAdapterV2.resolveAutoCompactWindow")(function* (
     cwd: string | null,
@@ -7005,11 +7063,18 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
     return "";
   });
 
-  const userInvocableSkills = (cwd: string | null) =>
+  const userInvocableSkills = (runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy) =>
     discoverClaudeSkills(
       adapterOptions.settings,
-      cwd ?? undefined,
+      runtimePolicy.cwd ?? undefined,
       adapterOptions.environment,
+      runtimePolicy.agentProfile === undefined || adapterOptions.stateDir === undefined
+        ? undefined
+        : path.join(
+            claudeProfileDirectory(path, adapterOptions.stateDir, runtimePolicy.agentProfile),
+            ".claude",
+            "skills",
+          ),
     ).pipe(
       Effect.map(
         (skills) =>
@@ -15523,7 +15588,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           }
 
           // Read before closing the live process so a bad path leaves it running.
-          const [appendSystemPromptFileText, toolSearchOverride, claudeInChrome] =
+          const [appendSystemPromptFileText, toolSearchOverride, claudeInChrome, agentProfile] =
             yield* Effect.all(
               [
                 readClaudeAppendSystemPromptFile({
@@ -15537,6 +15602,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                   mcpSession?.capabilities?.has("preview") === true,
                   turnInput.runtimePolicy.cwd,
                 ),
+                resolveAgentProfile(turnInput.runtimePolicy),
               ],
               { concurrency: "unbounded" },
             );
@@ -15630,6 +15696,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             ...(appendSystemPromptFileText === undefined ? {} : { appendSystemPromptFileText }),
             ...(toolSearchOverride === undefined ? {} : { toolSearchOverride }),
             claudeInChrome,
+            ...(agentProfile === undefined ? {} : { agentProfile }),
           });
           if (shouldResume) {
             yield* adoptClaudeSessionTaskList({
@@ -15983,7 +16050,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             }
             // Plain prompts can launch Claude while skill discovery runs; promotion still needs the
             // installed names cached before the turn begins accepting steers.
-            const loadTurnSkills = userInvocableSkills(turnInput.runtimePolicy.cwd).pipe(
+            const loadTurnSkills = userInvocableSkills(turnInput.runtimePolicy).pipe(
               Effect.tap((loaded) =>
                 Effect.sync(() => {
                   runningTurnSkills.set(turnInput.providerThread.id, {
@@ -16565,7 +16632,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             // A skill expands only from a `/name` block, which Claude Code holds for a turn of its own,
             // so a steer naming one would sit unread until this turn ends. Declining runs it next.
             if (hasClaudeSkillMention(turnInput.message.text)) {
-              const skills = yield* userInvocableSkills(currentTurn.input.runtimePolicy.cwd);
+              const skills = yield* userInvocableSkills(currentTurn.input.runtimePolicy);
               if (planClaudeSkillDispatch(turnInput.message.text, skills) !== undefined) {
                 return yield* new ProviderAdapter.ProviderAdapterSteerDeclinedError({
                   driver: CLAUDE_PROVIDER,
@@ -18017,6 +18084,7 @@ export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
       settings: { ...config, enabled, binaryPath },
       environment: claudeEnvironment,
       attachmentsDir: serverConfig.attachmentsDir,
+      stateDir: serverConfig.stateDir,
       fileSystem,
       path,
       random,
