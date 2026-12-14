@@ -7991,10 +7991,16 @@
   "67869bdb794465ef": "Suchergebnisse für Threads",
   "234faf7d865dd9e7": "Thread-Nachrichten konnten nicht durchsucht werden",
   "783b07af89f80cc1": "Keine Threads gefunden",
+  "658c2224cb7963c3": "Keine aktiven Threads in diesem Filter",
+  "54e3c2b830383218": "Noch keine Threads in diesem Filter",
   "ca631f58b4dc43da": "Keine aktiven Threads in diesen Projekten",
   "90ed733a01d81862": ["Keine aktiven Threads in ", ["project"]],
   "88ebc386a522f422": "Noch keine Threads in diesen Projekten",
   "cbe7b2d6bc34a814": ["Noch keine Threads in ", ["project"]],
+  "fd60d0176a7aafce": "Keine aktiven Threads in diesen Umgebungen",
+  "cf9f619d923e517d": ["Keine aktiven Threads auf ", ["environment"]],
+  "1060736c9514bdd2": "Noch keine Threads in diesen Umgebungen",
+  "bde993d8a8360e4e": ["Noch keine Threads auf ", ["environment"]],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -8015,6 +8021,7 @@
   "b655b62eded46c1a": "Ältere Threads konnten nicht geladen werden. Erneut versuchen",
   "08ff4b5e32bc46b8": "Keine passenden Projekte.",
   "6392f9e0f61ae70c": "Noch keine Projekte",
+  "3fe9728594a7340c": "Filter zurücksetzen",
   "19df05d390e2c3ae": "Alle Projekte anzeigen",
   "84fa7d3765db7e84": "Noch keine Threads",
   "5a1318ba39deca58": [
@@ -9198,6 +9205,9 @@
   "636ff2633ab8e813": "Mitgeliefertes Frontend verwenden",
   "e1ee7933d7e81c9e": "Fehlerbericht",
   "dc51ec5b41e61ba0": "Start",
+  "c103372644b38441": "Deine Umgebungsgruppen sind ausgeblendet",
+  "19163f6c4871e3d8": "Blende unter „Verbindungen“ eine Gruppe ein, um ihre Projekte und Threads anzuzeigen.",
+  "2def50d4868ee6a0": "Umgebungsgruppen verwalten",
   "a1c2e064ead9e88d": "Neuer Thread konnte nicht gestartet werden",
   "c9f0735ef91f895b": "Das Projekt ist noch verfügbar. Versuche, den Entwurf erneut zu öffnen.",
   "b3036052b23a9f21": "Der Link konnte nicht geöffnet werden",
@@ -16962,6 +16972,36 @@
   "a0115a6c72e4a254": "Sitzungen werden über das Expo-Konto des Projekts abgerechnet. „Aus dem Projekt des Threads“ liest extra.eas.projectId aus der App-Konfiguration des Projekts.",
   "0e195fc3051aab63": "Expo-Simulatoren erfordern ein kostenpflichtiges Expo-Konto. Eine Sitzung läuft bis zu 115 Minuten und endet früher, wenn sie für die Leerlaufminuten inaktiv ist. Daher müssen die Leerlaufminuten kleiner als die Sitzungsminuten sein.",
   "51871067d54921fa": "Speichern startet diesen Host neu und beendet seine laufenden Sitzungen.",
+  "8897f1a9f4d8b3d5": "Umgebungsgruppen",
+  "ddef604ffce76eac": "Umgebungsgruppen importieren",
+  "3b1d24de76a24f01": "Die Gruppendatei konnte nicht gelesen werden.",
+  "92e00e21b49d7d70": "Umgebungsgruppen konnten nicht geladen werden",
+  "dd1c427ad2264be6": "Versuche es erneut, um deine eingestellte Sichtbarkeit wiederherzustellen.",
+  "2f01e1eb91c3d514": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Umgebung · ", ["missingCount"], " nicht auf diesem Gerät gespeichert"],
+        "other": [
+          ["count"],
+          " Umgebungen · ",
+          ["missingCount"],
+          " nicht auf diesem Gerät gespeichert"
+        ]
+      }
+    ]
+  ],
+  "2cc08647bf57a097": [
+    ["count", "plural", { "one": [["count"], " Umgebung"], "other": [["count"], " Umgebungen"] }]
+  ],
+  "54867d7f40248637": [["label"], " für diese Sitzung anzeigen"],
+  "4834b47aca24c026": "Sichtbarkeit zurücksetzen",
+  "597eb9205f164739": "Gruppen importieren",
+  "ef3eb9bbde420a6f": "Blende Gruppen für diese Sitzung ein oder aus. Verbindungen und laufende Arbeit bleiben aktiv. Nach einem Neuladen oder Neustart gelten wieder die festgelegten Standardwerte.",
+  "d435b58b9654da62": "Standardmäßig eingeblendet",
+  "f09a137cd80710a4": "Standardmäßig ausgeblendet",
+  "03aef69acc3bac4e": "Importiere eine Gruppendeklaration oder lege environmentGroups in deinen Client-Einstellungen fest.",
   "36e52cafc2686202": "Verbinde dich mit dieser Umgebung, um ihr Symbol zu ändern.",
   "3668294eefc55e68": "Deine Sitzung in dieser Umgebung kann ihre Einstellungen nicht ändern.",
   "9296fad97c2a6585": "erkannt",
@@ -21447,6 +21487,7 @@
   "f3ad6fb1c4a347e5": "localhost loopback portweiterleitung auf diesem gerät öffnen browser tabs streamen sicherheit port forwarding",
   "c9830652a255727f": "verbindungen server backend lokal remote zugriff administrativ berechtigungen bereich kopplungslinks qr-code autorisierte clients sitzungen widerrufen endpunkt",
   "7a08bf5ecf7df3eb": "verknüpfen peer anderer rechner vps agenten dort arbeiten übergabe kopplungscode",
+  "fc28825bf38f8b47": "Rechner Gruppen Familie Sichtbarkeit anzeigen ausblenden Sitzung Standard deklarativ importieren",
   "e20f0878193be8ee": "hinzufügen koppeln backend host code ssh konfiguration agent tunnel gespeichert t3 connect",
   "4bfcc5874edbfbc4": "Lastverteilung",
   "71d313d6073a3f20": "automatisch rechner umgebung ressourcen cpu speicher kapazität präferenz gewichtung gemeinsame projekte",
@@ -21542,6 +21583,25 @@
   ],
   "edb38fdc9f7c97fa": "Nicht gesendeter Entwurf",
   "90a349d827d1dcf5": "Entwurf verwerfen",
+  "8d47b0931ba49de4": ["Umgebungen: ", ["environments"]],
+  "fd3b1cff76b7b37f": [
+    "Umgebungen (",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ausgeblendete Gruppe"],
+        "other": [["count"], " ausgeblendete Gruppen"]
+      }
+    ],
+    ")"
+  ],
+  "8c8b51efe337c0ca": "Umgebungen durchsuchen...",
+  "14e18b1d49893f00": [["group"], " für diese Sitzung ausblenden"],
+  "9bde7e4265e0d9d0": [["group"], " für diese Sitzung anzeigen"],
+  "2a77840dab9695b4": "Keine passenden Umgebungen.",
+  "baa7f4c5029d2c34": "Ausgeblendet",
+  "f73d6b88be0287ff": "Gruppensichtbarkeit zurücksetzen",
   "849be05c37ee95a4": "Ordner ablegen erfordert die Desktop-App",
   "02851d34961b46f1": "Browser geben keine Ordnerpfade weiter. Verwende „Projekt hinzufügen“, um einen Ordner zu wählen.",
   "559c03ba240f117f": "Der Server dieses Computers ist noch nicht verbunden",
@@ -23448,6 +23508,9 @@
   "d1f5354a78226035": "Dieser Thread ist in einem eigenen Fenster",
   "8f854df0cff4fba4": "Hierher zurückholen",
   "42b160509203f90d": "Fenster anzeigen",
+  "bcaa4abe78b19e62": "Diese Umgebung ist ausgeblendet",
+  "7fab00db7060c5b7": [{ "i": 1, "v": "v" }, " anzeigen, um diesen Thread zu öffnen."],
+  "71b62e3df3db9731": [{ "i": 1, "v": "v" }, " für diese Sitzung anzeigen"],
   "4e4aef4304d3d46b": "Zurück zum Hauptfenster",
   "fdce7a834dd0dc4e": "In eigenem Fenster öffnen",
   "1fc9a5b50f2757e7": "Das Thread-Fenster konnte nicht geöffnet werden",
