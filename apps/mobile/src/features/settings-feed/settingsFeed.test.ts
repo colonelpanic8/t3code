@@ -1,31 +1,54 @@
 import * as Result from "effect/Result";
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  decodeSettingsFeed,
-  nextSettingsFeedState,
-  parseSettingsFeedUrl,
-  type SanitizeManagedPreferences,
-} from "./settingsFeed";
+import { decodeSettingsFeed, nextSettingsFeedState, parseSettingsFeedUrl } from "./settingsFeed";
 
-const keepThemeMode: SanitizeManagedPreferences = (preferences) =>
-  preferences.themeMode === undefined ? {} : { themeMode: preferences.themeMode };
+const decodePreferences = (preferences: unknown) =>
+  decodeSettingsFeed(JSON.stringify({ version: 1, preferences }));
 
 describe("settings feed", () => {
-  it("returns the sanitized preferences of a version 1 feed", () => {
-    const decoded = decodeSettingsFeed(
-      JSON.stringify({ version: 1, preferences: { themeMode: "dark", followUpBehavior: "steer" } }),
-      keepThemeMode,
+  it("keeps only the preferences a feed may manage", () => {
+    const decoded = decodePreferences({
+      followUpBehavior: "steer",
+      themeMode: "dark",
+      collapsedProjectGroups: ["a"],
+      composerEnterBehavior: "sideways",
+    });
+    expect(decoded).toEqual(Result.succeed({ followUpBehavior: "steer", themeMode: "dark" }));
+  });
+
+  it("drops managed values of the wrong shape", () => {
+    expect(
+      decodePreferences({
+        themeId: "no-such-theme",
+        baseFontSize: "16",
+        terminalFontSize: null,
+        codeWordBreak: "yes",
+        pullRequestMergeMethod: "rebase",
+        projectGroupingMode: "flat",
+        modelFavorites: [
+          { provider: "codex", model: "gpt-5" },
+          { provider: "", model: "missing-provider" },
+          { provider: "claude", model: "  " },
+          "not-an-object",
+        ],
+      }),
+    ).toEqual(
+      Result.succeed({
+        terminalFontSize: null,
+        pullRequestMergeMethod: "rebase",
+        modelFavorites: [{ provider: "codex", model: "gpt-5" }],
+      }),
     );
-    expect(decoded).toEqual(Result.succeed({ themeMode: "dark" }));
   });
 
   it("rejects files that are not a version 1 feed", () => {
-    const decode = (text: string) => decodeSettingsFeed(text, keepThemeMode);
-    expect(Result.isFailure(decode("not json"))).toBe(true);
-    expect(Result.isFailure(decode(JSON.stringify({ version: 2, preferences: {} })))).toBe(true);
-    expect(Result.isFailure(decode(JSON.stringify({ version: 1 })))).toBe(true);
-    expect(Result.isFailure(decode(JSON.stringify({ version: 1, preferences: [] })))).toBe(true);
+    expect(Result.isFailure(decodeSettingsFeed("not json"))).toBe(true);
+    expect(
+      Result.isFailure(decodeSettingsFeed(JSON.stringify({ version: 2, preferences: {} }))),
+    ).toBe(true);
+    expect(Result.isFailure(decodeSettingsFeed(JSON.stringify({ version: 1 })))).toBe(true);
+    expect(Result.isFailure(decodePreferences([]))).toBe(true);
   });
 
   it("keeps the last good values when a refresh fails", () => {
