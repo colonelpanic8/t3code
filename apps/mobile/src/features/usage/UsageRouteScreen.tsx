@@ -407,8 +407,10 @@ function UsageScreen(props: {
                         ),
                     ) ? (
                     <Text className="py-16 text-center text-base text-foreground-muted">
-                      Usage is unavailable for the selected environments. Check their connection
-                      status in the environment filter or pull to refresh.
+                      <T>
+                        Usage is unavailable for the selected environments. Check their connection
+                        status in the environment filter or pull to refresh.
+                      </T>
                     </Text>
                   ) : hiddenProviders.size > 0 &&
                     merged.providers.length === 0 &&

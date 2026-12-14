@@ -4135,6 +4135,7 @@
   "4b827ffba959c157": "Analyse des transcriptions des fournisseurs…",
   "7c77c69eb7aa0d05": "Connectez un environnement pour voir l’utilisation.",
   "9f69134e21a5865e": "Sélectionnez un environnement pour voir l’utilisation.",
+  "5a9045f4f6b16e72": "L’utilisation n’est pas disponible pour les environnements sélectionnés. Vérifiez leur état de connexion dans le filtre d’environnements ou tirez pour actualiser.",
   "85cec19205032d9a": "Utilisation",
   "2a9c310dfe03acff": "Utilisation partagée ChatGPT",
   "3ef8f53ea80006dd": [["accounts"], ". Ouvrez ChatGPT avec le compte que vous avez connecté."],
