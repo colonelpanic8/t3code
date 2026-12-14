@@ -154,6 +154,12 @@ import {
   materializeCodexShadowHome,
   resolveCodexHomeLayout,
 } from "../../provider/Drivers/CodexHomeLayout.ts";
+import { agentProfileRoot } from "../../provider/AgentProfileFiles.ts";
+import {
+  codexProfileHomePath,
+  codexProfileThreadConfig,
+  materializeCodexProfileHome,
+} from "../../provider/Drivers/CodexProfileHome.ts";
 import {
   boundProviderEventForLogging,
   shouldPersistProviderEvent,
@@ -1881,6 +1887,7 @@ function codexThreadRuntimeParams(input: {
   readonly mcpServerNames?: CodexMcpServerNames;
   readonly modelSelection?: { readonly model: string };
   readonly runtimePolicy?: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
+  readonly profileConfig: Readonly<Record<string, Schema.Json>>;
   readonly reasoningEffort?: string | undefined;
   readonly backgroundCompaction: boolean;
 }): {
@@ -1927,6 +1934,7 @@ function codexThreadRuntimeParams(input: {
     config: {
       ...CODEX_THREAD_CONFIG,
       ...(input.backgroundCompaction ? CODEX_BACKGROUND_COMPACTION_CONFIG : {}),
+      ...input.profileConfig,
       ...(input.reasoningEffort === undefined
         ? {}
         : { model_reasoning_effort: input.reasoningEffort }),
@@ -2005,6 +2013,38 @@ function codexUserMcpServers(
     ]),
   );
 }
+
+/** Points a profile thread's app-server at a profile home built over the instance's home. */
+const prepareCodexProfileSession = Effect.fn("CodexAdapterV2.prepareCodexProfileSession")(
+  function* (input: {
+    readonly instanceId: ProviderInstanceId;
+    readonly stateDir: string;
+    readonly settings: CodexSettings;
+    readonly environment: NodeJS.ProcessEnv;
+    readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
+  }) {
+    const profileId = input.runtimePolicy.agentProfile;
+    if (profileId === undefined) {
+      return { settings: input.settings, profileConfig: {} };
+    }
+    const path = yield* Path.Path;
+    const homeDirectory = yield* HostProcess.HomeDirectory;
+    const profileHomePath = codexProfileHomePath(path, input.stateDir, input.instanceId, profileId);
+    yield* materializeCodexProfileHome({
+      profileId,
+      profileRoot: agentProfileRoot(path, input.stateDir, profileId),
+      baseHomePath:
+        input.settings.homePath.trim() ||
+        input.environment.CODEX_HOME?.trim() ||
+        path.join(homeDirectory, ".codex"),
+      profileHomePath,
+    });
+    return {
+      settings: { ...input.settings, homePath: profileHomePath },
+      profileConfig: yield* codexProfileThreadConfig(homeDirectory),
+    };
+  },
+);
 
 const decodeCodexResumeMetadata = Schema.decodeUnknownEffect(
   Schema.Struct({ thread: Schema.Struct({ id: Schema.String, updatedAt: Schema.Number }) }),
@@ -2419,6 +2459,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
   const readMcpSession = (threadId: ThreadId | null) =>
     threadId === null ? Effect.undefined : mcpSessions.read(threadId);
   const { clientFactory, digest, fileSystem, idAllocator, serverConfig } = adapterOptions;
+  const path = yield* Path.Path;
   const continuationRequests = adapterOptions.continuationRequests;
   return ProviderAdapter.ProviderAdapterV2.of({
     instanceId: adapterOptions.instanceId,
@@ -2447,13 +2488,32 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                     }),
                 ),
               );
+        const environment = resolvedRuntime?.environment ?? adapterOptions.environment;
+        const { settings, profileConfig } = yield* prepareCodexProfileSession({
+          instanceId: adapterOptions.instanceId,
+          stateDir: serverConfig.stateDir,
+          settings: resolvedRuntime?.config ?? adapterOptions.settings,
+          environment,
+          runtimePolicy: input.runtimePolicy,
+        }).pipe(
+          Effect.provideService(FileSystem.FileSystem, fileSystem),
+          Effect.provideService(Path.Path, path),
+          Effect.mapError(
+            (cause) =>
+              new ProviderAdapter.ProviderAdapterOpenSessionError({
+                driver: CODEX_PROVIDER,
+                providerSessionId: input.providerSessionId,
+                cause,
+              }),
+          ),
+        );
         const client = yield* clientFactory.open({
           instanceId: adapterOptions.instanceId,
           threadId: input.threadId,
           providerSessionId: input.providerSessionId,
           runtimePolicy: input.runtimePolicy,
-          settings: resolvedRuntime?.config ?? adapterOptions.settings,
-          environment: resolvedRuntime?.environment ?? adapterOptions.environment,
+          settings,
+          environment,
         });
         const backgroundCompactionEnabled = input.backgroundCompaction ?? Effect.succeed(false);
         const codexZone = codexTimeZone(resolvedRuntime?.environment ?? adapterOptions.environment);
@@ -8847,6 +8907,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 excludeTurns: true,
                 ...codexThreadRuntimeParams({
                   backgroundCompaction: asyncCompaction,
+                  profileConfig,
                   threadId: turnInput.threadId,
                   mcpSession,
                   mcpServerNames,
@@ -9297,6 +9358,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                     excludeTurns: true,
                     ...codexThreadRuntimeParams({
                       backgroundCompaction,
+                      profileConfig,
                       threadId: providerThread.appThreadId,
                       mcpSession,
                       mcpServerNames,
@@ -9482,6 +9544,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                   .request("thread/start", {
                     ...codexThreadRuntimeParams({
                       backgroundCompaction,
+                      profileConfig,
                       threadId: threadInput.threadId,
                       mcpSession,
                       mcpServerNames,
@@ -9539,6 +9602,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 excludeTurns: true,
                 ...codexThreadRuntimeParams({
                   backgroundCompaction: asyncCompaction,
+                  profileConfig,
                   threadId: appThreadId,
                   mcpSession: yield* readMcpSession(appThreadId),
                   mcpServerNames,
@@ -10780,6 +10844,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                   excludeTurns: true,
                   ...codexThreadRuntimeParams({
                     backgroundCompaction: asyncCompaction,
+                    profileConfig,
                     threadId: threadInput.providerThread.appThreadId,
                     mcpSession: yield* readMcpSession(threadInput.providerThread.appThreadId),
                     mcpServerNames,
@@ -10835,6 +10900,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 ...(boundary.lastTurnId === undefined ? {} : { lastTurnId: boundary.lastTurnId }),
                 ...codexThreadRuntimeParams({
                   backgroundCompaction: forkBackgroundCompaction,
+                  profileConfig,
                   threadId: threadInput.targetThreadId,
                   mcpSession: yield* mcpSessions.read(threadInput.targetThreadId),
                   mcpServerNames,
