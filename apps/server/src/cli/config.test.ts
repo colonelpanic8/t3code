@@ -533,6 +533,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           logWebSocketEvents: Option.none(),
           tailscaleServeEnabled: Option.none(),
           tailscaleServePort: Option.none(),
+          sharedSettingsFile: Option.none(),
           lan: Option.none(),
         },
         Option.none(),
