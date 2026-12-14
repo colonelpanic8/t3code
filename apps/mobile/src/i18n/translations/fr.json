@@ -14154,5 +14154,7 @@
     "."
   ],
   "21b356f469c39669": "Non lu",
-  "32f0cde520fa2f89": "Ouvrir l’automatisation"
+  "32f0cde520fa2f89": "Ouvrir l’automatisation",
+  "af6bacc949867547": "Laisser EVA exécuter des fils",
+  "b93fb957abc27fc5": "L’assistant EVA peut démarrer des fils et envoyer des messages sans ouvrir T3 Code, même lorsque le téléphone est verrouillé. Seule l’app EVA signée peut l’utiliser."
 }

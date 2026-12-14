@@ -14101,5 +14101,7 @@
   "a244ed9424fae977": "Restablecer acciones al deslizar",
   "2e7e31ce49484ffa": ["Abre el hilo. Desliza a la izquierda para ver ", ["actions"], "."],
   "21b356f469c39669": "No leído",
-  "32f0cde520fa2f89": "Abrir automatización"
+  "32f0cde520fa2f89": "Abrir automatización",
+  "af6bacc949867547": "Permitir que EVA ejecute hilos",
+  "b93fb957abc27fc5": "El asistente EVA puede iniciar hilos y enviar mensajes sin abrir T3 Code, incluso con el teléfono bloqueado. Solo la app EVA firmada puede usarlo."
 }

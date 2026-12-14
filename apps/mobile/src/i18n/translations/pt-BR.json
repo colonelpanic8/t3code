@@ -14085,5 +14085,7 @@
     "."
   ],
   "21b356f469c39669": "Não lida",
-  "32f0cde520fa2f89": "Abrir automação"
+  "32f0cde520fa2f89": "Abrir automação",
+  "af6bacc949867547": "Permitir que a EVA execute threads",
+  "b93fb957abc27fc5": "O assistente EVA pode iniciar threads e enviar mensagens sem abrir o T3 Code, mesmo com o telefone bloqueado. Somente o app EVA assinado pode usar isso."
 }
