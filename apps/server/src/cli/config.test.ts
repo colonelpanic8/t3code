@@ -12,6 +12,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
@@ -39,6 +40,11 @@ import { resolveServerConfig } from "./config.ts";
 
 const deriveExplicitServerPaths = (baseDir: string, devUrl: URL | undefined) =>
   deriveServerPaths(baseDir, devUrl, { baseDirIsExplicit: true });
+
+const revealManagedAccessToken = (config: {
+  readonly managedAccessToken: Redacted.Redacted<string> | undefined;
+}) =>
+  config.managedAccessToken === undefined ? undefined : Redacted.value(config.managedAccessToken);
 
 const encodeDesktopBootstrap = Schema.encodeEffect(Schema.fromJsonString(DesktopBackendBootstrap));
 const encodeUnknownJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
@@ -314,9 +320,9 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         ),
       );
       yield* fs.writeFileString(tokenPath, "  first-fleet-secret\n");
-      expect((yield* resolve).managedAccessToken).toBe("first-fleet-secret");
+      expect(revealManagedAccessToken(yield* resolve)).toBe("first-fleet-secret");
       yield* fs.writeFileString(tokenPath, "rotated-fleet-secret\n");
-      expect((yield* resolve).managedAccessToken).toBe("rotated-fleet-secret");
+      expect(revealManagedAccessToken(yield* resolve)).toBe("rotated-fleet-secret");
     }),
   );
   it.effect("rejects an ambiguous, empty, or unreadable managed access token source", () =>
