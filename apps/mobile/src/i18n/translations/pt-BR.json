@@ -14085,5 +14085,12 @@
     "."
   ],
   "21b356f469c39669": "Não lida",
-  "32f0cde520fa2f89": "Abrir automação"
+  "32f0cde520fa2f89": "Abrir automação",
+  "2e84a0491191bfc3": "Build montado",
+  "27127fc6f406249b": ["Branches incluídos (", ["count"], ")"],
+  "600975065074c8cd": "Mesclados nesta ordem sobre a base do upstream.",
+  "6436bf1587140b6a": "Commit montado",
+  "907668c5af140865": "Este build não foi feito a partir de um commit publicado.",
+  "69e81f576f55dcc7": "Diff em relação ao upstream",
+  "d0954161620877d3": "Base do upstream"
 }

@@ -14101,5 +14101,12 @@
   "a244ed9424fae977": "Restablecer acciones al deslizar",
   "2e7e31ce49484ffa": ["Abre el hilo. Desliza a la izquierda para ver ", ["actions"], "."],
   "21b356f469c39669": "No leído",
-  "32f0cde520fa2f89": "Abrir automatización"
+  "32f0cde520fa2f89": "Abrir automatización",
+  "2e84a0491191bfc3": "Build ensamblado",
+  "27127fc6f406249b": ["Ramas incluidas (", ["count"], ")"],
+  "600975065074c8cd": "Fusionadas en este orden sobre la base de upstream.",
+  "6436bf1587140b6a": "Commit ensamblado",
+  "907668c5af140865": "Este build no se creó a partir de un commit publicado.",
+  "69e81f576f55dcc7": "Diff respecto a upstream",
+  "d0954161620877d3": "Base de upstream"
 }
