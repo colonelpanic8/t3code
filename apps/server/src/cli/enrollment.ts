@@ -287,7 +287,7 @@ type FleetEnrollmentExportResult = Effect.Success<ReturnType<typeof writeFleetEn
 
 const formatExport = (result: FleetEnrollmentExportResult, json: boolean) =>
   json
-    ? `${JSON.stringify({
+    ? JSON.stringify({
         id: result.id,
         label: result.label,
         expiresAt: DateTime.formatIso(result.expiresAt),
@@ -296,7 +296,7 @@ const formatExport = (result: FleetEnrollmentExportResult, json: boolean) =>
           label: result.environment.label,
         },
         path: result.path,
-      })}`
+      })
     : [
         `Exported fleet enrollment ${result.id} (${result.label}).`,
         `  machine: ${result.environment.label} (${result.environment.environmentId})`,
