@@ -475,6 +475,7 @@ function parseRepositoryList(value: string): string[] {
 }
 
 function HiddenPullRequestRepositoriesRow() {
+  const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const { targets } = useSettingsScope();
   const settings = useScopedSettings();
@@ -488,13 +489,13 @@ function HiddenPullRequestRepositoriesRow() {
   return (
     <SettingsRow
       {...searchableSetting("pull-request-hidden-repositories")}
-      description="Leave these repositories out of the Pull Requests list unless you filter to their project. Use owner/name, separated by commas."
+      description={gt`Leave these repositories out of the Pull Requests list unless you filter to their project. Use owner/name, separated by commas.`}
       serverScoped
       settingKeys={["hiddenPullRequestRepositories"]}
       resetAction={
         mixed || hidden.length > 0 ? (
           <SettingResetButton
-            ariaLabel="Reset hidden repositories to default"
+            ariaLabel={gt`Reset hidden repositories to default`}
             onClick={() => updateSettings({ hiddenPullRequestRepositories: [] })}
           />
         ) : null
@@ -502,10 +503,10 @@ function HiddenPullRequestRepositoriesRow() {
       control={
         <Input
           key={`${scopeKey}:${mixed}:${current}`}
-          aria-label="Hidden pull request repositories"
+          aria-label={gt`Hidden pull request repositories`}
           autoCapitalize="none"
           spellCheck={false}
-          placeholder={mixed ? "Mixed" : "None"}
+          placeholder={mixed ? gt`Mixed` : gt`None`}
           defaultValue={mixed ? "" : current}
           onChange={() => {
             edited.current = true;
@@ -742,7 +743,7 @@ export function SourceControlSettingsPanel() {
         <IssueTrackerSettings key={environmentId} environmentId={environmentId} />
       )}
 
-      <SettingsSection title="Pull requests">
+      <SettingsSection title={gt`Pull requests`}>
         <HiddenPullRequestRepositoriesRow />
       </SettingsSection>
 
