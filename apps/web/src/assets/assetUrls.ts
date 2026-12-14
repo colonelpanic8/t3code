@@ -7,6 +7,7 @@ import {
   EMPTY_ASSET_URL_ATOM,
   isAssetUrlRefused,
   makeRevisionedAssetUrlFamily,
+  projectFaviconResource,
   resolveAssetUrl,
   retainShownAssetUrl,
   type ShownAssetUrl,
@@ -17,10 +18,11 @@ import { AssetResource, EnvironmentId } from "@t3tools/contracts";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useState } from "react";
 
-import { assetEnvironment } from "~/state/assets";
+import { assetEnvironment, assetUrlRevalidate } from "~/state/assets";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { environmentPresentations } from "~/state/presentation";
 import { usePreparedConnection } from "~/state/session";
+import { useAtomCommand } from "~/state/use-atom-command";
 import { useAtomQueryRunner } from "~/state/use-atom-query-runner";
 
 export { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
@@ -103,6 +105,29 @@ export function useAssetUrlRefresh(
     const result = await refresh({ environmentId, input: { resource } });
     if (result._tag === "Failure") throw squashAtomCommandFailure(result);
     return resolveAssetUrl(httpBaseUrl, result.value.relativeUrl);
+  };
+}
+
+/**
+ * Project icon URLs name the file the server found and a hash of its bytes, and the server caches
+ * that lookup. Revalidating first re-runs the lookup, so the shared query refresh that follows picks
+ * up an icon that was added, replaced, or moved, and a changed hash gets past every image cache.
+ */
+export function useProjectFaviconRefresh(project: {
+  readonly environmentId: EnvironmentId;
+  readonly workspaceRoot: string;
+  readonly faviconPath?: string | null | undefined;
+}): () => void {
+  const resource = projectFaviconResource(project.workspaceRoot, project.faviconPath);
+  const revalidate = useAtomCommand(assetUrlRevalidate, { reportFailure: false });
+  const refresh = useAssetUrlRefresh(project.environmentId, resource);
+  return () => {
+    void revalidate({
+      environmentId: project.environmentId,
+      input: { resource, revalidate: true },
+    })
+      .then(() => refresh())
+      .catch(() => {});
   };
 }
 
