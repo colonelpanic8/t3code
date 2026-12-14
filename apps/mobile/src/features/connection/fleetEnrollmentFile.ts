@@ -1,6 +1,5 @@
 import { FLEET_ENROLLMENT_MAX_BYTES } from "@t3tools/shared/fleetEnrollment";
 import * as Result from "effect/Result";
-import { fetch } from "expo/fetch";
 
 import { beginForegroundHandoff } from "../../lib/foreground-handoff";
 import { isAgeEncryptedFile } from "./fleetEnrollmentKey";
@@ -10,17 +9,58 @@ const DOWNLOAD_TIMEOUT_MS = 15_000;
 // Armor grows the plaintext by about a third, plus one stanza per recipient.
 export const FLEET_ENROLLMENT_FILE_MAX_BYTES = 2 * FLEET_ENROLLMENT_MAX_BYTES;
 
+interface CacheFile {
+  readonly open: () => {
+    readonly readBytes: (length: number) => Promise<Uint8Array>;
+    readonly close: () => void;
+  };
+  readonly delete: () => void;
+}
+
+export interface FleetEnrollmentFileDeps {
+  readonly pickDocument: () => Promise<
+    | { readonly canceled: true }
+    | { readonly canceled: false; readonly assets: ReadonlyArray<{ readonly uri: string }> }
+  >;
+  readonly openCacheFile: (uri: string) => Promise<CacheFile>;
+  readonly fetch: (
+    url: string,
+    init: { readonly signal: AbortSignal },
+  ) => Promise<{
+    readonly ok: boolean;
+    readonly status: number;
+    readonly body: ReadableStream<Uint8Array> | null;
+  }>;
+}
+
+const nativeDeps: FleetEnrollmentFileDeps = {
+  pickDocument: async () => {
+    const { getDocumentAsync } = await import("expo-document-picker");
+    return getDocumentAsync({ copyToCacheDirectory: true });
+  },
+  openCacheFile: async (uri) => {
+    const { File, FileMode } = await import("expo-file-system");
+    const file = new File(uri);
+    return { open: () => file.open(FileMode.ReadOnly), delete: () => file.delete() };
+  },
+  fetch: async (url, init) => {
+    const { fetch } = await import("expo/fetch");
+    return fetch(url, init);
+  },
+};
+
 /**
  * Lets the user pick an encrypted fleet enrollment. Reads stop one byte past
  * the size limit, so an oversized pick is never loaded whole. Resolves null
  * when the user cancels.
  */
-export async function pickFleetEnrollmentFile(): Promise<Result.Result<Uint8Array, string> | null> {
+export async function pickFleetEnrollmentFile(
+  deps: FleetEnrollmentFileDeps = nativeDeps,
+): Promise<Result.Result<Uint8Array, string> | null> {
   const endHandoff = beginForegroundHandoff();
   let uri: string;
   try {
-    const { getDocumentAsync } = await import("expo-document-picker");
-    const picked = await getDocumentAsync({ copyToCacheDirectory: true });
+    const picked = await deps.pickDocument();
     if (picked.canceled) return null;
     const asset = picked.assets[0];
     if (asset === undefined) return null;
@@ -33,7 +73,10 @@ export async function pickFleetEnrollmentFile(): Promise<Result.Result<Uint8Arra
 
   let bytes: Uint8Array;
   try {
-    bytes = await readAndDeleteCacheCopy(uri, FLEET_ENROLLMENT_FILE_MAX_BYTES + 1);
+    bytes = await readAndDeleteCacheCopy(
+      await deps.openCacheFile(uri),
+      FLEET_ENROLLMENT_FILE_MAX_BYTES + 1,
+    );
   } catch {
     return Result.fail("Could not read that file.");
   }
@@ -46,11 +89,12 @@ export async function pickFleetEnrollmentFile(): Promise<Result.Result<Uint8Arra
  */
 export async function downloadFleetEnrollmentFile(
   url: FleetEnrollmentUrl,
+  deps: FleetEnrollmentFileDeps = nativeDeps,
 ): Promise<Result.Result<Uint8Array, string>> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DOWNLOAD_TIMEOUT_MS);
   try {
-    const response = await fetch(url, { signal: controller.signal });
+    const response = await deps.fetch(url, { signal: controller.signal });
     if (!response.ok) {
       // An unread error body holds the connection open until GC otherwise.
       void response.body?.cancel().catch(() => undefined);
@@ -83,11 +127,9 @@ export function checkFleetEnrollmentFile(bytes: Uint8Array): Result.Result<Uint8
     : Result.succeed(bytes);
 }
 
-async function readAndDeleteCacheCopy(uri: string, maxBytes: number): Promise<Uint8Array> {
-  const { File, FileMode } = await import("expo-file-system");
-  const file = new File(uri);
+async function readAndDeleteCacheCopy(file: CacheFile, maxBytes: number): Promise<Uint8Array> {
   try {
-    const reader = file.open(FileMode.ReadOnly);
+    const reader = file.open();
     try {
       const chunks: Uint8Array[] = [];
       let total = 0;
