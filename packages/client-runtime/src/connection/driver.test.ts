@@ -57,6 +57,7 @@ describe("ConnectionDriver", () => {
                 new ConnectionTransientError({ reason: "transport", detail: "Timed out." }),
               );
         },
+        () => Effect.void,
       ).pipe(Effect.scoped, Effect.flip);
 
       // A refusal does not retry, so the silent route still gets its chance to connect.
@@ -99,6 +100,7 @@ describe("ConnectionDriver", () => {
           attempted.push(route.target === dead ? "dead-tailnet" : "slow-lan");
           return Effect.succeed(connection);
         },
+        () => Effect.void,
       ).pipe(Effect.scoped, Effect.forkChild);
 
       yield* TestClock.adjust("600 millis");
@@ -191,6 +193,7 @@ describe("ConnectionDriver", () => {
             attempted.push("second-late");
             return Effect.succeed(connection);
           },
+          () => Effect.void,
           routeOrder,
         ).pipe(Effect.scoped, Effect.forkChild);
 
@@ -253,6 +256,7 @@ describe("ConnectionDriver", () => {
               route.target === relay.target ? "unchecked" : "silent",
             ),
           (route) => Effect.fail(routes.find(({ target }) => target === route.target)!.failure),
+          () => Effect.void,
         ).pipe(Effect.scoped, Effect.flip);
 
         expect(error).toBe(expected);
@@ -281,6 +285,7 @@ describe("ConnectionDriver", () => {
             route.target === usable
               ? Effect.succeed(connection)
               : Effect.fail(route.target === relay.target ? relay.failure : unreachable.failure),
+          () => Effect.void,
         ).pipe(Effect.scoped);
 
         expect(lease.prepared).toBe(connection.prepared);
@@ -332,6 +337,7 @@ describe("ConnectionDriver", () => {
             Layer.succeed(RpcSession.RpcSessionFactory, {
               connect: () =>
                 Effect.succeed({
+                  opened: Effect.fail(transportFailure),
                   ready: Effect.fail(transportFailure),
                 } as unknown as RpcSession.RpcSession),
             }),
