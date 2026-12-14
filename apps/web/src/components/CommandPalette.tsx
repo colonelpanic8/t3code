@@ -1825,7 +1825,7 @@ function OpenCommandPaletteDialog(props: {
       kind: "action",
       value: "action:copy-thread-markdown",
       searchTerms: ["copy", "export", "thread", "markdown", "transcript", "conversation"],
-      title: "Copy thread as Markdown",
+      title: gt`Copy thread as Markdown`,
       icon: <FileTextIcon className={ITEM_ICON_CLASS} />,
       run: () => copyThreadMarkdown(threadRef),
     });

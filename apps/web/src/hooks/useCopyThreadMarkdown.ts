@@ -2,21 +2,30 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { threadTranscriptMarkdown } from "@t3tools/shared/threadTranscript";
+import { msg } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
+import { m } from "../i18n/messages";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { useAtomCommand } from "../state/use-atom-command";
-import { namedClipboardTarget, writeTextToClipboard } from "./useCopyToClipboard";
+import { type ClipboardTarget, writeTextToClipboard } from "./useCopyToClipboard";
 import { useStableCallback } from "./useStableCallback";
+
+const THREAD_MARKDOWN_CLIPBOARD_TARGET: ClipboardTarget = {
+  target: "thread as Markdown",
+  unavailableMessage: msg("Clipboard API is unavailable while copying thread as Markdown."),
+  failureMessage: msg("Failed to copy thread as Markdown to the clipboard."),
+};
 
 function copyFailureToast(error: unknown) {
   toastManager.add(
     stackedThreadToast({
       type: "error",
-      title: "Failed to copy thread as Markdown",
-      description: error instanceof Error ? error.message : "An error occurred.",
+      title: m(msg("Failed to copy thread as Markdown")),
+      description: thrownErrorMessage(error, m) ?? m(msg("An error occurred.")),
     }),
   );
 }
@@ -37,12 +46,12 @@ export function useCopyThreadMarkdown() {
     try {
       const didCopy = await writeTextToClipboard(
         threadTranscriptMarkdown(result.value),
-        namedClipboardTarget("thread as Markdown"),
+        THREAD_MARKDOWN_CLIPBOARD_TARGET,
       );
       if (!didCopy) return;
       toastManager.add({
         type: "success",
-        title: "Thread copied as Markdown",
+        title: m(msg("Thread copied as Markdown")),
         description: result.value.title,
       });
     } catch (error) {
