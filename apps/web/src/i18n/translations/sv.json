@@ -19832,6 +19832,9 @@
   "3273d954445bbc67": "Kunde inte genomsöka servermiljön",
   "af28cc71f5d384a9": "Inget har identifierats än",
   "e66ec0ee0c0d48bf": "Installera Git på servern, lägg till valfria värdintegrationer eller autentiseringsuppgifter som din arbetsyta behöver och sök sedan igen.",
+  "430207ea85cda2a9": "Utelämna de här repona från listan över pull requests om du inte filtrerar på deras projekt. Ange owner/name, separerade med kommatecken.",
+  "bf023dbbdd0ba10f": "Återställ dolda repon till standard",
+  "cb947770165ee30f": "Dolda repon för pull requests",
   "9f34376031ff77dd": "Genomsök servermiljön igen",
   "3de25d9875977472": "Leverantörer av versionshantering",
   "b1341a2ae07d83d1": [
@@ -21224,6 +21227,8 @@
   "05687ad16a38bd2d": "pull request merge squash rebase senast vald",
   "8741aa00df2aae1a": "linear jira ärenden ärendehanterare team api-nyckel anslut koppla projekt issues",
   "c3b53d05717c10dd": "Versionshantering",
+  "bccad4c8356752af": "Dolda repon",
+  "072d07f372e86ad4": "pull requests lista dölj exkludera repon repo brusiga upstream",
   "21eb8942d936fa12": "Intervall för Git-fetch",
   "ae890328c0aa7f00": "automatisk fjärrgren uppdatera bakgrund autentiseringsuppgifter säkerhetsnycklar sekunder av fetch",
   "da27e07cec27dd20": "statisk semantisk prefix anpassad prompt instruktioner feat fix refactor chore",
