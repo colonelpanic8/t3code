@@ -43,12 +43,16 @@ function ChatIndexRouteView() {
       <SidebarInset className="h-dvh">
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>Your environment groups are hidden</EmptyTitle>
+            <EmptyTitle>
+              <T>Your environment groups are hidden</T>
+            </EmptyTitle>
             <EmptyDescription>
-              Show a group in Connections to bring its projects and threads into view.
+              <T>Show a group in Connections to bring its projects and threads into view.</T>
             </EmptyDescription>
           </EmptyHeader>
-          <Button render={<Link to="/settings/connections" />}>Manage environment groups</Button>
+          <Button render={<Link to="/settings/connections" />}>
+            <T>Manage environment groups</T>
+          </Button>
         </Empty>
       </SidebarInset>
     );

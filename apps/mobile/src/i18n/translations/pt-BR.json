@@ -12959,6 +12959,9 @@
   "004a7c346792b455": ["Não foi possível alcançar ", ["environment"]],
   "b0ef7fe4b1bf4c1d": "A thread abre quando a conexão for feita.",
   "4f612bf1873cfdc6": "Tentando novamente…",
+  "5fda12cba3ce118e": "Este ambiente está oculto",
+  "5405e175bb8390b5": ["Mostre ", ["label"], " para abrir esta thread."],
+  "54867d7f40248637": ["Mostrar ", ["label"], " nesta sessão"],
   "4e7c2a355bae7758": ["Subagente de ", ["title"]],
   "6dc6e15aee107fc5": ["De ", ["origin"]],
   "41205c2f80ac7c09": "Não foi possível retomar a thread",
@@ -13777,6 +13780,32 @@
   "d386d27d93fd803a": ["Fixar ", ["environment"]],
   "3f48a92617b7e6ce": "Fixados",
   "f505b62311ba6476": "Outros ambientes",
+  "4bdbc8439bd24a34": "Não foi possível importar os grupos",
+  "8897f1a9f4d8b3d5": "Grupos de ambientes",
+  "5017862c2440b630": "A visibilidade dura até o app ser reiniciado. Ambientes ocultos continuam conectados e o trabalho deles segue em execução.",
+  "3a1e3f9e217d3a2b": "Tentar carregar os grupos novamente",
+  "0118d7f880284aac": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ambiente · ", "visível por padrão"],
+        "other": [["count"], " ambientes · ", "visível por padrão"]
+      }
+    ]
+  ],
+  "324b3984a72f7bec": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ambiente · ", "oculto por padrão"],
+        "other": [["count"], " ambientes · ", "oculto por padrão"]
+      }
+    ]
+  ],
+  "e393bff44afcc3a2": "Redefinir visibilidade",
+  "84d12d339f4a2ba0": "Importar grupos",
   "3b4b7b3a42fdd919": ["Desafixar ", ["title"]],
   "d026e4c5624bd14c": ["Fixar ", ["title"]],
   "4b3c32488aeb6888": ["A sessão deste dispositivo em ", ["host"], " expirou"],
