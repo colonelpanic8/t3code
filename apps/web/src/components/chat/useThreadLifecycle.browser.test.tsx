@@ -136,7 +136,7 @@ function RestoreBranchHarness(props: {
         getSendContext: () => ({ providerAvailable: true, selectedModelSelection: null }),
       },
     } as never,
-    composerDraftTarget: { kind: "thread", ref: props.thread.activeThreadRef } as never,
+    composerDraftTarget: props.thread.activeThreadRef,
     sendInFlightRef: { current: false },
     setOptimisticUserMessages: () => undefined,
     setThreadError: props.setThreadError ?? (() => undefined),
