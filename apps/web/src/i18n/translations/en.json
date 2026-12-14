@@ -23202,5 +23202,30 @@
   "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
   "c38ec1ad5100c82e": "Manual update required",
   "bfd4ecb7c3b3287e": "Open downloads",
-  "f463760dbdf1e4fa": ["Update T3 Code to ", ["version"], " manually on this machine."]
+  "f463760dbdf1e4fa": ["Update T3 Code to ", ["version"], " manually on this machine."],
+  "7207f1807f734b99": "A call is already active",
+  "e8966f5c03810754": "No connected host supports Live Voice",
+  "020c69faa2c6c16b": "Live Voice",
+  "6b9c5a9b5a965220": ["Start a call on ", ["label"]],
+  "728fa2da214443b9": "You",
+  "5fc5725f1e1102e3": "Agent",
+  "943b44c0ccb32806": "Call failed",
+  "2c3d7e08899a3e2a": "Live · muted",
+  "a579ebd24bbb5e9e": "Live",
+  "4e1d7af158e38ec7": "Collapse transcript",
+  "7033f1b478ced26a": "Expand transcript",
+  "077f9ec884e17e9e": "Unmute microphone",
+  "7777229329a92acb": "Mute microphone",
+  "cc542f625db37f50": "End call",
+  "c82537e11f9e7ce7": [
+    "Live Voice · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "22a128c49ebdb947": "Live Voice",
+  "f77a32cecb8e8e8d": "The browser paused audio. Tap to unmute",
+  "96742540514d0fa0": "Voice needs HTTPS or localhost",
+  "6248c476f83eb3c4": "Live Voice call failed."
 }
