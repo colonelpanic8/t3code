@@ -23577,5 +23577,30 @@
   "50423d47fe8e463f": "Diese Kopie kann keine Updates installieren. Starte das AppImage direkt oder installiere unter Ubuntu oder Debian das .deb-Paket.",
   "c38ec1ad5100c82e": "Manuelles Update erforderlich",
   "bfd4ecb7c3b3287e": "Downloads öffnen",
-  "f463760dbdf1e4fa": ["Aktualisiere T3 Code auf diesem Computer manuell auf ", ["version"], "."]
+  "f463760dbdf1e4fa": ["Aktualisiere T3 Code auf diesem Computer manuell auf ", ["version"], "."],
+  "7207f1807f734b99": "Es läuft bereits ein Anruf",
+  "e8966f5c03810754": "Kein verbundener Host unterstützt Live-Sprache",
+  "020c69faa2c6c16b": "Live-Sprache",
+  "6b9c5a9b5a965220": ["Anruf auf ", ["label"], " starten"],
+  "728fa2da214443b9": "Du",
+  "5fc5725f1e1102e3": "Agent",
+  "943b44c0ccb32806": "Anruf fehlgeschlagen",
+  "2c3d7e08899a3e2a": "Live · stummgeschaltet",
+  "a579ebd24bbb5e9e": "Live",
+  "4e1d7af158e38ec7": "Transkript einklappen",
+  "7033f1b478ced26a": "Transkript ausklappen",
+  "077f9ec884e17e9e": "Stummschaltung des Mikrofons aufheben",
+  "7777229329a92acb": "Mikrofon stummschalten",
+  "cc542f625db37f50": "Anruf beenden",
+  "c82537e11f9e7ce7": [
+    "Live-Sprache · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "22a128c49ebdb947": "Live-Sprache",
+  "f77a32cecb8e8e8d": "Der Browser hat die Audiowiedergabe angehalten. Tippe, um den Ton einzuschalten",
+  "96742540514d0fa0": "Sprache erfordert HTTPS oder localhost",
+  "6248c476f83eb3c4": "Live-Sprache-Anruf fehlgeschlagen."
 }
