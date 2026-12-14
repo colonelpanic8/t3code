@@ -14290,5 +14290,7 @@
   "2856eaec062492f4": "Não foi possível carregar os projetos",
   "a20db2ec4e457672": "Carregando projetos",
   "2756cf9333ee6462": "Carregando projetos do ambiente selecionado.",
-  "de173ba7c2adbf18": "O ambiente selecionado não informou nenhum projeto."
+  "de173ba7c2adbf18": "O ambiente selecionado não informou nenhum projeto.",
+  "af6bacc949867547": "Permitir que a EVA execute threads",
+  "b93fb957abc27fc5": "O assistente EVA pode iniciar threads e enviar mensagens sem abrir o T3 Code, mesmo com o telefone bloqueado. Somente o app EVA assinado pode usar isso."
 }
