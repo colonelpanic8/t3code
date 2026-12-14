@@ -2340,6 +2340,23 @@
   "c6dc5a0c83a29571": "Zaloguj się raz, aby połączyć się ze wszystkimi swoimi komputerami.",
   "7359ca37864018a9": "Zamiast tego połącz lokalnie",
   "099277a4acd415fa": "Sparuj za pomocą kodu QR lub adresu",
+  "0321251ed3113b52": "Nie udało się odczytać tego pliku.",
+  "a63bedd22daac65f": ["Nie udało się pobrać pliku floty (HTTP ", ["status"], ")."],
+  "a601d84a26deef7d": "Przekroczono limit czasu pobierania pliku floty.",
+  "1a2b830214321df2": "Nie udało się pobrać pliku floty.",
+  "a94782e22430ab13": ["Ten plik nie jest zaszyfrowaną rejestracją floty ", ["product"], "."],
+  "cb76bd95268fe03f": "Ten plik rejestracji floty jest za duży.",
+  "ec44c736992e2f4c": [
+    "To nie jest tożsamość age. Wklej wiersz ",
+    ["prefix"],
+    " z kopii zapasowej."
+  ],
+  "04db78fba6d8b444": "Nie udało się uzyskać dostępu do klucza rejestracji floty na tym urządzeniu.",
+  "0d03baacde154f6f": "Najpierw zaimportuj klucz rejestracji floty.",
+  "44c8683b9cc91469": "Ten plik nie został zaszyfrowany dla klucza rejestracji floty tego urządzenia.",
+  "4e9d42631bca4716": "Ten plik rejestracji floty jest uszkodzony.",
+  "85b938046e128fb9": "To urządzenie nie może otwierać plików rejestracji floty.",
+  "b5a26bcfa9d9451e": "Ten link rejestracji floty nie jest zwykłym adresem https://.",
   "51152091b17b1cf2": "Połącz się automatycznie ze wszystkimi swoimi komputerami.",
   "f98291ef4a631feb": [
     "Na komputerze otwórz Udostępnianie i dostęp lub uruchom ",

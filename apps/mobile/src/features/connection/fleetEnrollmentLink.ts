@@ -1,5 +1,8 @@
 import * as Brand from "effect/Brand";
 import * as Result from "effect/Result";
+import { msg } from "gt-react-native";
+
+import { m } from "../../i18n/messages";
 
 /**
  * A fleet enrollment link names where to download a fleet file. It reaches
@@ -14,7 +17,9 @@ const FleetEnrollmentUrl = Brand.nominal<FleetEnrollmentUrl>();
 
 /** Validates a deep link's `fleetEnrollment` param, which is the file URL itself. */
 export function parseFleetEnrollmentUrl(value: unknown): Result.Result<FleetEnrollmentUrl, string> {
-  const invalid = Result.fail("That fleet enrollment link is not a plain https:// address.");
+  const invalid = Result.fail(
+    m(msg("That fleet enrollment link is not a plain https:// address.")),
+  );
   if (typeof value !== "string") return invalid;
   let url: URL;
   try {

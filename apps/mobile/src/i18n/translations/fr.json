@@ -2242,6 +2242,27 @@
   "c6dc5a0c83a29571": "Une seule connexion suffit pour accéder à tous vos ordinateurs.",
   "7359ca37864018a9": "Se connecter en local",
   "099277a4acd415fa": "Associez un appareil avec un code QR ou une adresse",
+  "0321251ed3113b52": "Impossible de lire ce fichier.",
+  "a63bedd22daac65f": ["Impossible de télécharger le fichier de flotte (HTTP ", ["status"], ")."],
+  "a601d84a26deef7d": "Le téléchargement du fichier de flotte a expiré.",
+  "1a2b830214321df2": "Impossible de télécharger le fichier de flotte.",
+  "a94782e22430ab13": [
+    "Ce fichier n’est pas une inscription chiffrée à une flotte ",
+    ["product"],
+    "."
+  ],
+  "cb76bd95268fe03f": "Ce fichier d’inscription à la flotte est trop volumineux.",
+  "ec44c736992e2f4c": [
+    "Ce n’est pas une identité age. Collez la ligne ",
+    ["prefix"],
+    " de votre sauvegarde."
+  ],
+  "04db78fba6d8b444": "Impossible d’accéder à la clé d’inscription à la flotte sur cet appareil.",
+  "0d03baacde154f6f": "Importez d’abord votre clé d’inscription à la flotte.",
+  "44c8683b9cc91469": "Ce fichier n’a pas été chiffré pour la clé d’inscription à la flotte de cet appareil.",
+  "4e9d42631bca4716": "Ce fichier d’inscription à la flotte est endommagé.",
+  "85b938046e128fb9": "Cet appareil ne peut pas ouvrir les fichiers d’inscription à la flotte.",
+  "b5a26bcfa9d9451e": "Ce lien d’inscription à la flotte n’est pas une simple adresse https://.",
   "51152091b17b1cf2": "Connectez-vous automatiquement à tous vos ordinateurs.",
   "f98291ef4a631feb": ["Sur l’ordinateur, ouvrez Partage et accès ou exécutez ", ["command"], "."],
   "be83fe1c42b81898": "Ou saisissez l’adresse et le code",
