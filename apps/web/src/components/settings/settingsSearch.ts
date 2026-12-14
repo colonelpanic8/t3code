@@ -1455,6 +1455,14 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "pull-request-hidden-repositories",
+    title: msg("Hidden repositories"),
+    to: "/settings/source-control",
+    searchTerms: [msg("pull requests list hide exclude repositories repo noisy upstream")],
+    environmentOnly: true,
+    scope: "environment-defaults",
+  },
+  {
     id: "git-fetch-interval",
     title: msg("Git fetch interval"),
     to: "/settings/maintenance",

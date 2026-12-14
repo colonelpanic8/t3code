@@ -20026,6 +20026,9 @@
   "3273d954445bbc67": "Impossible d’analyser l’environnement serveur",
   "af28cc71f5d384a9": "Rien de détecté pour l’instant",
   "e66ec0ee0c0d48bf": "Installez Git sur le serveur, ajoutez les intégrations d’hébergement ou identifiants facultatifs dont votre espace de travail a besoin, puis relancez l’analyse.",
+  "430207ea85cda2a9": "Exclut ces dépôts de la liste des pull requests, sauf si vous filtrez sur leur projet. Utilisez owner/name, séparés par des virgules.",
+  "bf023dbbdd0ba10f": "Réinitialiser les dépôts masqués par défaut",
+  "cb947770165ee30f": "Dépôts masqués des pull requests",
   "9f34376031ff77dd": "Analyser à nouveau l’environnement serveur",
   "3de25d9875977472": "Fournisseurs de gestion de versions",
   "b1341a2ae07d83d1": [
@@ -21438,6 +21441,8 @@
   "05687ad16a38bd2d": "pull request fusion squash rebase dernière sélection",
   "8741aa00df2aae1a": "linear jira tickets gestionnaire équipe clé api connecter lier projet",
   "c3b53d05717c10dd": "Gestion de versions",
+  "bccad4c8356752af": "Dépôts masqués",
+  "072d07f372e86ad4": "pull requests liste masquer exclure dépôts dépôt bruyant upstream",
   "21eb8942d936fa12": "Intervalle de git fetch",
   "ae890328c0aa7f00": "automatique branche distante actualisation arrière-plan identifiants clés de sécurité secondes désactivé",
   "da27e07cec27dd20": "statique sémantique préfixe prompt personnalisé instructions feat fix refactor chore",
