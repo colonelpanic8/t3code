@@ -1,8 +1,10 @@
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
+import { msg } from "gt-react-native";
 
 import { readStream } from "../connection/fleetEnrollmentFile";
 import { decryptFleetEnrollmentFile, isAgeEncryptedFile } from "../connection/fleetEnrollmentKey";
+import { m } from "../../i18n/messages";
 import {
   type ManagedPreferences,
   sanitizeManagedPreferences,
@@ -14,7 +16,7 @@ const MAX_FEED_BYTES = 128 * 1024;
 
 /** A settings feed is a plain https:// file, age-encrypted to the fleet key or plain JSON. */
 export function parseSettingsFeedUrl(value: string): Result.Result<string, string> {
-  const invalid = Result.fail("Enter a plain https:// address.");
+  const invalid = Result.fail(m(msg("Enter a plain https:// address.")));
   let url: URL;
   try {
     url = new URL(value.trim());
@@ -31,20 +33,22 @@ export function decodeSettingsFeed(text: string): Result.Result<ManagedPreferenc
   try {
     parsed = JSON.parse(text);
   } catch {
-    return Result.fail("The settings feed is not valid JSON.");
+    return Result.fail(m(msg("The settings feed is not valid JSON.")));
   }
   if (typeof parsed !== "object" || parsed === null || !("version" in parsed)) {
-    return Result.fail("The settings feed has no version.");
+    return Result.fail(m(msg("The settings feed has no version.")));
   }
   if (parsed.version !== 1)
-    return Result.fail(`Unsupported settings feed version ${String(parsed.version)}.`);
+    return Result.fail(
+      m(msg`Unsupported settings feed version ${{ version: String(parsed.version) }}.`),
+    );
   if (
     !("preferences" in parsed) ||
     typeof parsed.preferences !== "object" ||
     parsed.preferences === null ||
     Array.isArray(parsed.preferences)
   ) {
-    return Result.fail("The settings feed has no preferences.");
+    return Result.fail(m(msg("The settings feed has no preferences.")));
   }
   return Result.succeed(sanitizeManagedPreferences(parsed.preferences as Preferences));
 }
@@ -63,19 +67,22 @@ export async function fetchSettingsFeed(
     });
     if (!response.ok) {
       void response.body?.cancel().catch(() => undefined);
-      return Result.fail(`Could not download the settings feed (HTTP ${response.status}).`);
+      return Result.fail(
+        m(msg`Could not download the settings feed (HTTP ${{ status: response.status }}).`),
+      );
     }
     bytes = await readStream(response.body, MAX_FEED_BYTES + 1);
   } catch {
     return Result.fail(
       controller.signal.aborted
-        ? "Downloading the settings feed timed out."
-        : "Could not download the settings feed.",
+        ? m(msg("Downloading the settings feed timed out."))
+        : m(msg("Could not download the settings feed.")),
     );
   } finally {
     clearTimeout(timeout);
   }
-  if (bytes.byteLength > MAX_FEED_BYTES) return Result.fail("The settings feed is too large.");
+  if (bytes.byteLength > MAX_FEED_BYTES)
+    return Result.fail(m(msg("The settings feed is too large.")));
   if (isAgeEncryptedFile(bytes)) {
     const decrypted = await Effect.runPromise(Effect.result(decryptFleetEnrollmentFile(bytes)));
     if (Result.isFailure(decrypted)) return Result.fail(decrypted.failure.message);
