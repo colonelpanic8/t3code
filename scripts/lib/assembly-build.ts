@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Build configs read this before an Effect runtime exists.
+// oxlint-disable effecttsgo/node-builtin-import -- Build configs read this before an Effect runtime exists.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
