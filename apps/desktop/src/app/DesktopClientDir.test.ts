@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - the pre-ready password-store read uses synchronous Node IO.
+// oxlint-disable effecttsgo/node-builtin-import -- the pre-ready password-store read uses synchronous Node IO.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
