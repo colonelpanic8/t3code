@@ -1,11 +1,13 @@
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
 import * as Result from "effect/Result";
+import { msg, part, plural, T, useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";
+import { m, type MessageResolver } from "../../i18n/messages";
 import type { ManageablePreferenceKey } from "../../persistence/mobile-preferences";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -15,36 +17,68 @@ import { parseSettingsFeedUrl } from "./settingsFeed";
 import { refreshSettingsFeed, useManagedPreferenceKeys } from "./SettingsFeedSync";
 
 const KEY_LABELS: Record<ManageablePreferenceKey, string> = {
-  pullRequestHideTestFiles: "Hide test files in pull requests",
-  pullRequestMergeMethod: "Merge method",
-  liveActivitiesEnabled: "Live Activities",
-  themeId: "Theme",
-  lightThemeId: "Light theme",
-  darkThemeId: "Dark theme",
-  themeMode: "Appearance",
-  baseFontSize: "Text size",
-  terminalFontSize: "Terminal text size",
-  markdownFontSize: "Message text size",
-  codeFontSize: "Code text size",
-  codeWordBreak: "Wrap code",
-  composerEnterBehavior: "Return key",
-  followUpBehavior: "Follow-ups",
-  projectGroupingEnabled: "Project grouping",
-  projectGroupingMode: "Project grouping mode",
-  workingShelfEnabled: "Working shelf",
-  modelFavorites: "Favorite models",
+  pullRequestHideTestFiles: msg("Hide test files in pull requests"),
+  pullRequestMergeMethod: msg("Merge method"),
+  liveActivitiesEnabled: msg("Live Activities"),
+  themeId: msg("Theme"),
+  lightThemeId: msg("Light theme"),
+  darkThemeId: msg("Dark theme"),
+  themeMode: msg("Appearance"),
+  baseFontSize: msg("Text size"),
+  terminalFontSize: msg("Terminal text size"),
+  markdownFontSize: msg("Message text size"),
+  codeFontSize: msg("Code text size"),
+  codeWordBreak: msg("Wrap code"),
+  composerEnterBehavior: msg("Return key"),
+  followUpBehavior: msg("Follow-ups"),
+  projectGroupingEnabled: msg("Project grouping"),
+  projectGroupingMode: msg("Project grouping mode"),
+  workingShelfEnabled: msg("Working shelf"),
+  modelFavorites: msg("Favorite models"),
 };
 
-function formatAge(fetchedAt: number): string {
+function formatUpdated(fetchedAt: number, resolve: MessageResolver = m): string {
   const minutes = Math.round((Date.now() - fetchedAt) / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1) return resolve(msg("Updated just now"));
+  if (minutes < 60) {
+    return resolve(
+      msg`${plural(
+        { count: minutes },
+        {
+          one: part`Updated ${{ count: minutes }} min ago`,
+          other: part`Updated ${{ count: minutes }} min ago`,
+        },
+      )}`,
+    );
+  }
   const hours = Math.round(minutes / 60);
-  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`;
+  if (hours < 48) {
+    return resolve(
+      msg`${plural(
+        { count: hours },
+        {
+          one: part`Updated ${{ count: hours }} h ago`,
+          other: part`Updated ${{ count: hours }} h ago`,
+        },
+      )}`,
+    );
+  }
+  const days = Math.round(hours / 24);
+  return resolve(
+    msg`${plural(
+      { count: days },
+      {
+        one: part`Updated ${{ count: days }} day ago`,
+        other: part`Updated ${{ count: days }} days ago`,
+      },
+    )}`,
+  );
 }
 
 /** Tracks a settings file kept outside the app, such as one generated from dotfiles. */
 export function SettingsFeedSection() {
+  const gt = useGT();
+  const messages = useMessages();
   const preferences = useAtomValue(mobilePreferencesAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const managedKeys = useManagedPreferenceKeys();
@@ -75,9 +109,9 @@ export function SettingsFeedSection() {
 
   const confirmStop = () =>
     Dialog.confirm({
-      title: "Stop tracking settings?",
-      message: "Settings it controlled go back to the values you chose on this device.",
-      confirmText: "Stop tracking",
+      title: gt`Stop tracking settings?`,
+      message: gt`Settings it controlled go back to the values you chose on this device.`,
+      confirmText: gt`Stop tracking`,
       destructive: true,
       onConfirm: () => {
         void savePreferences({ settingsFeed: undefined });
@@ -86,11 +120,11 @@ export function SettingsFeedSection() {
 
   return (
     <View className="mt-5 gap-3">
-      <SettingsSection title="Settings feed">
+      <SettingsSection title={gt`Settings feed`}>
         {feed === undefined ? (
           <View className="gap-3 p-4">
             <TextInput
-              accessibilityLabel="Settings feed address"
+              accessibilityLabel={gt`Settings feed address`}
               placeholder="https://…/settings.age"
               value={draft}
               onChangeText={(value) => {
@@ -108,7 +142,11 @@ export function SettingsFeedSection() {
                 {error}
               </Text>
             ) : null}
-            <Button label="Track settings" disabled={draft.trim().length === 0} onPress={track} />
+            <Button
+              label={gt`Track settings`}
+              disabled={draft.trim().length === 0}
+              onPress={track}
+            />
           </View>
         ) : (
           <>
@@ -123,8 +161,8 @@ export function SettingsFeedSection() {
               </Text>
               <Text className="text-sm text-foreground">
                 {feed.fetchedAt === undefined
-                  ? "Not loaded yet"
-                  : `Updated ${formatAge(feed.fetchedAt)}`}
+                  ? gt`Not loaded yet`
+                  : formatUpdated(feed.fetchedAt, messages)}
               </Text>
               {feed.error !== undefined ? (
                 <Text accessibilityRole="alert" className="text-sm text-danger-foreground">
@@ -133,7 +171,7 @@ export function SettingsFeedSection() {
               ) : null}
               {managedKeys.size > 0 ? (
                 <Text className="text-sm text-foreground-muted">
-                  Controls: {[...managedKeys].map((key) => KEY_LABELS[key]).join(", ")}
+                  {gt`Controls: ${{ keys: [...managedKeys].map((key) => messages(KEY_LABELS[key])).join(", ") }}`}
                 </Text>
               ) : null}
             </View>
@@ -145,7 +183,7 @@ export function SettingsFeedSection() {
               className="p-4 active:opacity-70"
             >
               <Text className="text-base text-foreground">
-                {refreshing ? "Refreshing…" : "Refresh now"}
+                {refreshing ? gt`Refreshing…` : gt`Refresh now`}
               </Text>
             </Pressable>
             <View className="ml-4 border-t border-border-subtle" />
@@ -154,14 +192,18 @@ export function SettingsFeedSection() {
               onPress={confirmStop}
               className="p-4 active:opacity-70"
             >
-              <Text className="text-base text-danger-foreground">Stop tracking</Text>
+              <Text className="text-base text-danger-foreground">
+                <T>Stop tracking</T>
+              </Text>
             </Pressable>
           </>
         )}
       </SettingsSection>
       <Text className="px-2 text-sm text-foreground-muted">
-        Settings this file sets are read-only here and follow the file. An encrypted file opens with
-        the fleet enrollment key.
+        <T>
+          Settings this file sets are read-only here and follow the file. An encrypted file opens
+          with the fleet enrollment key.
+        </T>
       </Text>
     </View>
   );
