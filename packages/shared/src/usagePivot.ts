@@ -1,4 +1,3 @@
-// @effect-diagnostics globalDate:off -- Week starts are UTC calendar arithmetic on `YYYY-MM-DD` days, not instants.
 /**
  * Pivots merged usage entries by any combination of environment, provider,
  * model, and period, for the Usage page's breakdown table and stacked chart.
@@ -6,6 +5,7 @@
  * @module usagePivot
  */
 import type { EnvironmentId, UsageProviderKind } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 
 import { bucketTokens, type UsageEntry } from "./usageMerge.ts";
 
@@ -79,9 +79,9 @@ const DIMENSIONS: {
 function periodOfDay(day: string, grouping: UsageDayGrouping): string {
   if (grouping === "day") return day;
   if (grouping === "month") return `${day.slice(0, 7)}-01`;
-  const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
-  return date.toISOString().slice(0, 10);
+  return DateTime.formatIsoDateUtc(
+    DateTime.startOf(DateTime.makeUnsafe(`${day}T00:00:00Z`), "week", { weekStartsOn: 1 }),
+  );
 }
 
 /**
