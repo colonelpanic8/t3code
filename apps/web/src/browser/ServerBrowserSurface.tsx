@@ -27,6 +27,8 @@ import {
   type MouseEvent,
   type PointerEvent,
   type Ref,
+  createContext,
+  use,
   useEffect,
   useEffectEvent,
   useImperativeHandle,
@@ -193,6 +195,9 @@ function offerDownload(download: PreviewStreamDownload) {
   });
 }
 
+/** Where the surface's menus render, when it is shown in another window. */
+export const ServerBrowserPortalContainer = createContext<HTMLElement | null>(null);
+
 export function ServerBrowserSurface(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: string;
@@ -227,6 +232,7 @@ export function ServerBrowserSurface(props: {
   } = props;
   const gt = useGT();
   const resolve = useMessages();
+  const portalContainer = use(ServerBrowserPortalContainer);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const keySentRef = useRef(false);
@@ -277,7 +283,7 @@ export function ServerBrowserSurface(props: {
   const [unavailable, setUnavailable] = useState<string | null>(null);
   const pendingMoveRef = useRef<MouseInput | null>(null);
   const pendingWheelRef = useRef<WheelInput | null>(null);
-  const inputFrameRef = useRef<number | null>(null);
+  const inputFrameRef = useRef<{ readonly id: number; readonly view: Window } | null>(null);
   const mouseButtonsRef = useRef(0);
   const mouseClicksRef = useRef({ left: 1, middle: 1, right: 1, none: 1 });
   const lastMousePointRef = useRef<{ x: number; y: number } | null>(null);
@@ -314,14 +320,19 @@ export function ServerBrowserSurface(props: {
   const capRef = useRef<{ width: number; height: number } | null>(null);
   const [capGeneration, setCapGeneration] = useState(0);
 
+  const cancelInputFrame = () => {
+    const frame = inputFrameRef.current;
+    inputFrameRef.current = null;
+    frame?.view.cancelAnimationFrame(frame.id);
+  };
+
   // Keep clearInput stable: a new identity reconnects the stream.
   const send = (input: PreviewStreamInput) => {
     clientRef.current?.send(input);
   };
 
   const clearInput = () => {
-    if (inputFrameRef.current !== null) cancelAnimationFrame(inputFrameRef.current);
-    inputFrameRef.current = null;
+    cancelInputFrame();
     pendingMoveRef.current = pendingWheelRef.current = null;
     mouseButtonsRef.current = 0;
     mouseClicksRef.current = { left: 1, middle: 1, right: 1, none: 1 };
@@ -335,8 +346,7 @@ export function ServerBrowserSurface(props: {
   };
 
   const flushInput = () => {
-    if (inputFrameRef.current !== null) cancelAnimationFrame(inputFrameRef.current);
-    inputFrameRef.current = null;
+    cancelInputFrame();
     const move = pendingMoveRef.current;
     const wheel = pendingWheelRef.current;
     pendingMoveRef.current = null;
@@ -383,7 +393,10 @@ export function ServerBrowserSurface(props: {
   };
 
   const scheduleFlush = () => {
-    if (inputFrameRef.current === null) inputFrameRef.current = requestAnimationFrame(flushInput);
+    if (inputFrameRef.current !== null) return;
+    // A popped-out surface's own window keeps drawing while the app's window is hidden.
+    const view = canvasRef.current?.ownerDocument.defaultView ?? window;
+    inputFrameRef.current = { id: view.requestAnimationFrame(flushInput), view };
   };
 
   const queueWheel = (point: PagePoint, deltaX: number, deltaY: number, modifiers: number) => {
@@ -436,7 +449,7 @@ export function ServerBrowserSurface(props: {
 
   const focusInput = () => inputRef.current?.focus({ preventScroll: true });
   const focusAuthUsername = useStableCallback((field: HTMLInputElement | null) => {
-    if (field && document.activeElement === inputRef.current) {
+    if (field && field.ownerDocument.activeElement === inputRef.current) {
       field.focus({ preventScroll: true });
     }
   });
@@ -465,7 +478,7 @@ export function ServerBrowserSurface(props: {
       capTimer = null;
       const size = sizeRef.current;
       if (!size) return;
-      const ratio = window.devicePixelRatio || 1;
+      const ratio = element.ownerDocument.defaultView?.devicePixelRatio || 1;
       const width = Math.max(1, Math.round(size.width * ratio));
       const height = Math.max(1, Math.round(size.height * ratio));
       const current = capRef.current;
@@ -695,7 +708,8 @@ export function ServerBrowserSurface(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- cancels the pending input animation frame when the component unmounts
   useEffect(
     () => () => {
-      if (inputFrameRef.current !== null) cancelAnimationFrame(inputFrameRef.current);
+      const frame = inputFrameRef.current;
+      frame?.view.cancelAnimationFrame(frame.id);
     },
     [],
   );
@@ -1042,6 +1056,7 @@ export function ServerBrowserSurface(props: {
         {selectMenu && control?.controller === "you" ? (
           <Menu open modal={false} onOpenChange={(open) => !open && setSelectMenu(null)}>
             <MenuPopup
+              {...(portalContainer ? { container: portalContainer } : {})}
               anchor={() => selectMenuAnchor(selectMenu, canvasRef.current, viewportRef.current)}
               align="start"
               sideOffset={0}
