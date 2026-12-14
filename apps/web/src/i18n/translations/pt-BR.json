@@ -9241,6 +9241,7 @@
   "a77f3a8c8a54e566": "Preparando a thread do pull request",
   "516ba3b741c07f77": "Entrada de inicialização do terminal inválida",
   "49413c094f376c9d": "Este ambiente não conseguiu informar o uso.",
+  "26c1b8861a284dc7": "Este ambiente não está conectado. Os totais incluem o último uso informado.",
   "78a3c5c5e2ef4710": "Esta conexão não pode alterar threads nem projetos.",
   "6299380f954608f7": "Não foi possível acessar este ambiente. Tente novamente.",
   "697606d455431465": "Este link de login está incompleto",
@@ -22264,6 +22265,7 @@
   "75c9bfc379dc7215": "Entrada sem cache",
   "4d2f2a8680252882": "Saída",
   "3871b65032981a52": "Economia com cache",
+  "b8e822e8b45a7d19": [["environment"], ": mostrando o último uso informado até que se conecte."],
   "59e2cb8caa77614c": [
     "Contado uma vez entre ambientes que compartilham um diretório de transcrições: ",
     ["sources"]
