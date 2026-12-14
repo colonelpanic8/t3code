@@ -250,7 +250,7 @@ export function WorkspaceToolbar(props: {
           {voiceLiveAvailable ? (
             <Toolbar.Button
               identifier="workspace-voice-live"
-              accessibilityLabel="Start Live Voice"
+              accessibilityLabel={gt`Start Live Voice`}
               icon="waveform"
               onPress={voiceLiveStoreActions.openPicker}
             />

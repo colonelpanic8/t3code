@@ -3,6 +3,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { getMessages, msg, type M } from "gt-react-native";
 import { PermissionsAndroid, Platform } from "react-native";
 
 import { retainCallActivity } from "../../connection/background-activity";
@@ -62,6 +63,7 @@ export async function startVoiceCall(target: {
   activeCall = call;
 
   try {
+    const m = await getMessages();
     const rtc = await loadVoiceWebRtc();
     if (rtc === null) {
       finishCall(call, VOICE_WEBRTC_UNAVAILABLE_MESSAGE);
@@ -147,7 +149,7 @@ export async function startVoiceCall(target: {
             call.lastError ??
               (isAtomCommandInterrupted(result)
                 ? null
-                : errorMessageOf(squashAtomCommandFailure(result))),
+                : errorMessageOf(squashAtomCommandFailure(result), m)),
           );
           return;
         }
@@ -246,11 +248,11 @@ function stopTracks(stream: LocalStream): void {
   }
 }
 
-function errorMessageOf(error: unknown): string {
+function errorMessageOf(error: unknown, m: M): string {
   if (error instanceof Error && error.message.length > 0) {
     return error.message;
   }
-  return "Live Voice call failed.";
+  return m(msg("Live Voice call failed."));
 }
 
 async function requestMicrophonePermission(): Promise<boolean> {
