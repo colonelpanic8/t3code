@@ -2,6 +2,7 @@ import { msg, plural, part } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import {
+  type AgentProfileId,
   type EnvironmentId,
   type ModelSelection,
   type RuntimeMode,
@@ -57,6 +58,7 @@ interface MultipleModelSendInput {
   readonly runtimeMode: RuntimeMode;
   readonly startFromOrigin: boolean;
   readonly worktreeRepositories: ReadonlyArray<{ readonly path: string }> | undefined;
+  readonly agentProfile: AgentProfileId | undefined;
   readonly resetLocalDispatch: ReturnType<typeof useLocalDispatchState>["resetLocalDispatch"];
   readonly setThreadError: ReturnType<typeof makeThreadErrorSetter>;
 }
@@ -78,6 +80,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     runtimeMode,
     startFromOrigin,
     worktreeRepositories,
+    agentProfile,
     resetLocalDispatch,
     setThreadError,
   } = input;
@@ -206,6 +209,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                       worktreePath: null,
                       createdAt: createdAt,
                       ...(group ? { group } : {}),
+                      ...(agentProfile === undefined ? {} : { agentProfile }),
                     },
                     prepareWorktree: {
                       projectCwd: project.workspaceRoot,
