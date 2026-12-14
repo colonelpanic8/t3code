@@ -215,6 +215,7 @@ it("rejects a picked POSIX folder whose name ends in a space instead of adding i
     },
   ];
   using _bridge = stubGlobal("desktopBridge", {
+    getLocalEnvironmentEnabled: () => true,
     getWslState: async () => null,
     pickFolder: async () => "/workspace/demo ",
   });
