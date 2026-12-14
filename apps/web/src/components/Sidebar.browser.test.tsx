@@ -1395,3 +1395,77 @@ describe("sidebar thread hover card", () => {
     await expect.poll(() => cardLine()?.getAttribute("dir")).toBe("rtl");
   });
 });
+
+describe("sidebar environment filtering", () => {
+  it("filters listed threads to the chosen environment and clears from the empty state", async () => {
+    using stack = new DisposableStack();
+    const RYZEN = EnvironmentId.make("env-ryzen");
+    const MACBOOK = EnvironmentId.make("env-macbook");
+    const FAMILY = EnvironmentId.make("env-family");
+    const makeProject = (environmentId: EnvironmentId, id: string): Project => ({
+      ...project(id),
+      environmentId,
+    });
+    const initialUi = useUiStateStore.getState();
+    stack.defer(() => useUiStateStore.setState(initialUi, true));
+    useUiStateStore.getState().setSidebarProjectScopeKeys([]);
+    useUiStateStore.getState().setSidebarEnvironmentScopeIds([]);
+
+    const ryzenProject = makeProject(RYZEN, "app");
+    const macProject = makeProject(MACBOOK, "docs");
+    const ryzenThread = makeThreadFixture({
+      environmentId: RYZEN,
+      projectId: ryzenProject.id,
+      id: ThreadId.make("thread-ryzen"),
+      title: "Ryzen build fix",
+    });
+    const macThread = makeThreadFixture({
+      environmentId: MACBOOK,
+      projectId: macProject.id,
+      id: ThreadId.make("thread-mac"),
+      title: "MacBook design notes",
+    });
+
+    vi.mocked(useEnvironmentIdentities).mockReturnValue([
+      { environmentId: RYZEN, label: "Ryzen" },
+      { environmentId: MACBOOK, label: "MacBook" },
+      { environmentId: FAMILY, label: "Family PC" },
+    ]);
+    stack.defer(() => vi.mocked(useEnvironmentIdentities).mockRestore());
+    vi.mocked(useProjects).mockReturnValue([ryzenProject, macProject]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([ryzenThread, macThread]);
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: null,
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn().mockResolvedValue(null),
+      routeDraftId: null,
+      routeThreadRef: null,
+    });
+
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+
+    await expect.element(screen.getByText("Ryzen build fix")).toBeVisible();
+    await expect.element(screen.getByText("MacBook design notes")).toBeVisible();
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Environments" }));
+    await userEvent.click(page.getByRole("option", { name: "Ryzen" }));
+
+    await expect.element(screen.getByText("Ryzen build fix")).toBeVisible();
+    await expect.element(screen.getByText("MacBook design notes")).not.toBeInTheDocument();
+
+    // Filter to an environment with no threads and clear via the empty-state button.
+    await userEvent.click(screen.getByRole("combobox", { name: "Environments: Ryzen" }));
+    await userEvent.click(page.getByRole("option", { name: "Family PC" }));
+
+    await expect.element(screen.getByText("No threads on Family PC yet")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Show all environments" }));
+    await expect.element(screen.getByText("Ryzen build fix")).toBeVisible();
+    await expect.element(screen.getByText("MacBook design notes")).toBeVisible();
+  });
+});
