@@ -436,6 +436,7 @@ export function useComposerSend(input: ComposerSendInput) {
     runtimeMode,
     startFromOrigin,
     worktreeRepositories,
+    agentProfile: activeThread?.agentProfile,
     resetLocalDispatch,
     setThreadError,
   });
@@ -1628,6 +1629,9 @@ export function useComposerSend(input: ComposerSendInput) {
                       worktreePath: activeThread.worktreePath,
                       createdAt: activeThread.createdAt,
                       ...(sendGroup ? { group: sendGroup } : {}),
+                      ...(activeThread.agentProfile === undefined
+                        ? {}
+                        : { agentProfile: activeThread.agentProfile }),
                     },
                   }
                 : {
