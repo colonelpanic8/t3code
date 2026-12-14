@@ -15,6 +15,7 @@ import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import * as TestConsole from "effect/testing/TestConsole";
 import { Command } from "effect/cli";
+import { FetchHttpClient } from "effect/http";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
 import { makeCli } from "../binCli.ts";
@@ -32,6 +33,7 @@ const SELF = {
 // The agent running these tests may itself export T3CODE_* variables.
 const layerIsolatedEnv = Layer.mergeAll(
   NetService.layer,
+  FetchHttpClient.layer,
   ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })),
 );
 
