@@ -1,35 +1,31 @@
 import * as Result from "effect/Result";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
-vi.mock("expo/fetch", () => ({ fetch: vi.fn() }));
-vi.mock("expo-secure-store", () => ({ WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0 }));
-vi.mock("expo-document-picker", () => ({}));
-vi.mock("expo-file-system", () => ({}));
+import {
+  decodeSettingsFeed,
+  nextSettingsFeedState,
+  parseSettingsFeedUrl,
+  type SanitizeManagedPreferences,
+} from "./settingsFeed";
 
-import { decodeSettingsFeed, nextSettingsFeedState, parseSettingsFeedUrl } from "./settingsFeed";
+const keepThemeMode: SanitizeManagedPreferences = (preferences) =>
+  preferences.themeMode === undefined ? {} : { themeMode: preferences.themeMode };
 
 describe("settings feed", () => {
-  it("keeps only the preferences a feed may manage", () => {
+  it("returns the sanitized preferences of a version 1 feed", () => {
     const decoded = decodeSettingsFeed(
-      JSON.stringify({
-        version: 1,
-        preferences: {
-          followUpBehavior: "steer",
-          themeMode: "dark",
-          collapsedProjectGroups: ["a"],
-          composerEnterBehavior: "sideways",
-        },
-      }),
+      JSON.stringify({ version: 1, preferences: { themeMode: "dark", followUpBehavior: "steer" } }),
+      keepThemeMode,
     );
-    expect(decoded).toEqual(Result.succeed({ followUpBehavior: "steer", themeMode: "dark" }));
+    expect(decoded).toEqual(Result.succeed({ themeMode: "dark" }));
   });
 
   it("rejects files that are not a version 1 feed", () => {
-    expect(Result.isFailure(decodeSettingsFeed("not json"))).toBe(true);
-    expect(
-      Result.isFailure(decodeSettingsFeed(JSON.stringify({ version: 2, preferences: {} }))),
-    ).toBe(true);
-    expect(Result.isFailure(decodeSettingsFeed(JSON.stringify({ version: 1 })))).toBe(true);
+    const decode = (text: string) => decodeSettingsFeed(text, keepThemeMode);
+    expect(Result.isFailure(decode("not json"))).toBe(true);
+    expect(Result.isFailure(decode(JSON.stringify({ version: 2, preferences: {} })))).toBe(true);
+    expect(Result.isFailure(decode(JSON.stringify({ version: 1 })))).toBe(true);
+    expect(Result.isFailure(decode(JSON.stringify({ version: 1, preferences: [] })))).toBe(true);
   });
 
   it("keeps the last good values when a refresh fails", () => {
