@@ -1,10 +1,39 @@
-import { PullRequestMergeMethod, type SidebarProjectGroupingMode } from "@t3tools/contracts";
+import {
+  type ProviderInstanceId,
+  PullRequestMergeMethod,
+  type SidebarProjectGroupingMode,
+} from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 
 import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
 import type { FollowUpBehavior } from "../lib/followUpBehavior";
-import { MOBILE_THEME_IDS, type MobileThemeMode } from "../lib/mobileTheme";
-import type { Preferences } from "./mobile-preferences";
+import { MOBILE_THEME_IDS, type MobileThemeId, type MobileThemeMode } from "../lib/mobileTheme";
+
+// The feed-managed subset of mobile-preferences' Preferences, declared here so this
+// module stays free of that one's native imports (and of an import cycle with it).
+export interface ManagedPreferences {
+  readonly pullRequestHideTestFiles?: boolean;
+  readonly pullRequestMergeMethod?: PullRequestMergeMethod;
+  readonly liveActivitiesEnabled?: boolean;
+  readonly themeId?: MobileThemeId;
+  readonly lightThemeId?: MobileThemeId;
+  readonly darkThemeId?: MobileThemeId;
+  readonly themeMode?: MobileThemeMode;
+  readonly baseFontSize?: number;
+  readonly terminalFontSize?: number | null;
+  readonly markdownFontSize?: number;
+  readonly codeFontSize?: number | null;
+  readonly codeWordBreak?: boolean;
+  readonly composerEnterBehavior?: ComposerEnterBehavior;
+  readonly followUpBehavior?: FollowUpBehavior;
+  readonly projectGroupingEnabled?: boolean;
+  readonly projectGroupingMode?: SidebarProjectGroupingMode;
+  readonly workingShelfEnabled?: boolean;
+  readonly modelFavorites?: ReadonlyArray<{
+    readonly provider: ProviderInstanceId;
+    readonly model: string;
+  }>;
+}
 
 /** Preferences a settings feed may set. Device-local state never comes from a feed. */
 export const MANAGEABLE_PREFERENCE_KEYS = [
@@ -26,9 +55,8 @@ export const MANAGEABLE_PREFERENCE_KEYS = [
   "projectGroupingMode",
   "workingShelfEnabled",
   "modelFavorites",
-] as const satisfies ReadonlyArray<keyof Preferences>;
+] as const satisfies ReadonlyArray<keyof ManagedPreferences>;
 export type ManageablePreferenceKey = (typeof MANAGEABLE_PREFERENCE_KEYS)[number];
-export type ManagedPreferences = Partial<Pick<Preferences, ManageablePreferenceKey>>;
 
 const keep =
   <T>(is: (value: unknown) => value is T) =>
@@ -44,7 +72,7 @@ const isNumberOrNull = (value: unknown): value is number | null =>
   typeof value === "number" || value === null;
 const isThemeId = oneOf(MOBILE_THEME_IDS);
 
-type ModelFavorite = NonNullable<Preferences["modelFavorites"]>[number];
+type ModelFavorite = NonNullable<ManagedPreferences["modelFavorites"]>[number];
 const isModelFavorite = (favorite: unknown): favorite is ModelFavorite =>
   typeof favorite === "object" &&
   favorite !== null &&
@@ -57,7 +85,7 @@ const isModelFavorite = (favorite: unknown): favorite is ModelFavorite =>
 
 // Mirrors the checks `sanitizePreferences` applies to the same keys.
 const SANITIZERS: {
-  readonly [K in ManageablePreferenceKey]: (value: unknown) => Preferences[K] | undefined;
+  readonly [K in ManageablePreferenceKey]: (value: unknown) => ManagedPreferences[K] | undefined;
 } = {
   pullRequestHideTestFiles: keep(isBoolean),
   pullRequestMergeMethod: keep(Schema.is(PullRequestMergeMethod)),
@@ -82,7 +110,9 @@ const SANITIZERS: {
 };
 
 /** Keeps the manageable keys whose values are valid; everything else in `parsed` is dropped. */
-export function sanitizeManagedPreferences(parsed: Preferences): ManagedPreferences {
+export function sanitizeManagedPreferences(
+  parsed: Partial<Record<ManageablePreferenceKey, unknown>>,
+): ManagedPreferences {
   const managed: Record<string, unknown> = {};
   for (const key of MANAGEABLE_PREFERENCE_KEYS) {
     const value = SANITIZERS[key](parsed[key]);
