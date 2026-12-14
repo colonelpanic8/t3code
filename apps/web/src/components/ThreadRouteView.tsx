@@ -5,7 +5,7 @@ import { threadErrorText, visibilityParentKey } from "@t3tools/client-runtime/st
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
-import { T, useMessages } from "gt-react";
+import { T, useMessages, Var } from "gt-react";
 import { useEffect, useState } from "react";
 import { environmentCatalog } from "../connection/catalog";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -109,11 +109,19 @@ export function ThreadRouteView({
       >
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>This environment is hidden</EmptyTitle>
-            <EmptyDescription>Show {group.label} to open this thread.</EmptyDescription>
+            <EmptyTitle>
+              <T>This environment is hidden</T>
+            </EmptyTitle>
+            <EmptyDescription>
+              <T>
+                Show <Var>{group.label}</Var> to open this thread.
+              </T>
+            </EmptyDescription>
           </EmptyHeader>
           <Button onClick={() => void setVisible({ groupId, visible: true })}>
-            Show {group.label} for this session
+            <T>
+              Show <Var>{group.label}</Var> for this session
+            </T>
           </Button>
         </Empty>
       </SidebarInset>

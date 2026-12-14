@@ -1655,10 +1655,10 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "environment-groups",
-    title: "Environment groups",
+    title: msg("Environment groups"),
     to: "/settings/connections",
     searchTerms: [
-      "machines groups family visibility show hide session defaults declarative import",
+      msg("machines groups family visibility show hide session defaults declarative import"),
     ],
   },
   {

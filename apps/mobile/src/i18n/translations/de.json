@@ -12852,6 +12852,9 @@
   "004a7c346792b455": [["environment"], " nicht erreichbar"],
   "b0ef7fe4b1bf4c1d": "Der Thread wird geöffnet, sobald die Verbindung steht.",
   "4f612bf1873cfdc6": "Erneuter Versuch…",
+  "5fda12cba3ce118e": "Diese Umgebung ist ausgeblendet",
+  "5405e175bb8390b5": [["label"], " anzeigen, um diesen Thread zu öffnen."],
+  "54867d7f40248637": [["label"], " für diese Sitzung anzeigen"],
   "4e7c2a355bae7758": ["Subagent von ", ["title"]],
   "6dc6e15aee107fc5": ["Von ", ["origin"]],
   "41205c2f80ac7c09": "Thread konnte nicht fortgesetzt werden",
@@ -13670,6 +13673,32 @@
   "d386d27d93fd803a": [["environment"], " anheften"],
   "3f48a92617b7e6ce": "Angeheftet",
   "f505b62311ba6476": "Andere Umgebungen",
+  "4bdbc8439bd24a34": "Gruppen konnten nicht importiert werden",
+  "8897f1a9f4d8b3d5": "Umgebungsgruppen",
+  "5017862c2440b630": "Die Sichtbarkeit gilt bis zum Neustart der App. Ausgeblendete Umgebungen bleiben verbunden und ihre Arbeit läuft weiter.",
+  "3a1e3f9e217d3a2b": "Gruppen erneut laden",
+  "0118d7f880284aac": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Umgebung · Standardmäßig ", "eingeblendet"],
+        "other": [["count"], " Umgebungen · Standardmäßig ", "eingeblendet"]
+      }
+    ]
+  ],
+  "324b3984a72f7bec": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Umgebung · Standardmäßig ", "ausgeblendet"],
+        "other": [["count"], " Umgebungen · Standardmäßig ", "ausgeblendet"]
+      }
+    ]
+  ],
+  "e393bff44afcc3a2": "Sichtbarkeit zurücksetzen",
+  "84d12d339f4a2ba0": "Gruppen importieren",
   "3b4b7b3a42fdd919": [["title"], " loslösen"],
   "d026e4c5624bd14c": [["title"], " anheften"],
   "4b3c32488aeb6888": ["Die Sitzung dieses Geräts auf ", ["host"], " ist abgelaufen"],
