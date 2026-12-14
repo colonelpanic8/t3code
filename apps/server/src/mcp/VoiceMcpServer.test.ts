@@ -44,36 +44,51 @@ const mainServer = McpHttpServer.layerMcpTransport(
 ).pipe(
   Layer.provide(ServerSettings.layerTest()),
   Layer.provide(
-    Layer.mock(McpSessionRegistry.McpSessionRegistry)({
-      resolve: (token) =>
-        Effect.succeed(
-          token === providerToken
-            ? {
-                environmentId: EnvironmentId.make("environment-voice-test"),
-                requestNamespace: "provider-session",
-                thread: {
-                  threadId: ThreadId.make("thread-voice-test"),
-                  providerSessionId: "provider-session",
-                  providerInstanceId: ProviderInstanceId.make("codex"),
-                },
-                client: undefined,
-                capabilities: new Set(["orchestration"] as const),
-                issuedAt: 1,
-              }
-            : undefined,
-        ),
-    }),
+    Layer.succeed(
+      McpSessionRegistry.McpSessionRegistry,
+      McpSessionRegistry.McpSessionRegistry.of({
+        issue: () => Effect.die("unused"),
+        touch: () => Effect.void,
+        revokeProviderSession: () => Effect.void,
+        revokeThread: () => Effect.void,
+        revokeAll: Effect.void,
+        resolve: (token) =>
+          Effect.succeed(
+            token === providerToken
+              ? {
+                  environmentId: EnvironmentId.make("environment-voice-test"),
+                  requestNamespace: "provider-session",
+                  thread: {
+                    threadId: ThreadId.make("thread-voice-test"),
+                    providerSessionId: "provider-session",
+                    providerInstanceId: ProviderInstanceId.make("codex"),
+                  },
+                  client: undefined,
+                  capabilities: new Set(["orchestration"] as const),
+                  issuedAt: 1,
+                }
+              : undefined,
+          ),
+      }),
+    ),
   ),
 );
 
-const voiceLiveService = Layer.mock(VoiceLiveService)({
-  resolveVoiceCredential: (token) =>
-    Effect.succeed(
-      token === voiceToken
-        ? { liveSessionId: VoiceLiveSessionId.make("live-session-test") }
-        : undefined,
-    ),
-});
+const voiceLiveService = Layer.succeed(
+  VoiceLiveService,
+  VoiceLiveService.of({
+    start: () => Effect.die("unused"),
+    stop: () => Effect.die("unused"),
+    respond: () => Effect.die("unused"),
+    routeExecute: () => Effect.die("unused"),
+    resolveVoiceCredential: (token) =>
+      Effect.succeed(
+        token === voiceToken
+          ? { liveSessionId: VoiceLiveSessionId.make("live-session-test") }
+          : undefined,
+      ),
+  }),
+);
 
 it.effect("keeps the /mcp and /mcp/voice tool catalogs apart", () =>
   Effect.gen(function* () {

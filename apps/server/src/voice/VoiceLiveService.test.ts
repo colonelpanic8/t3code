@@ -1,18 +1,12 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import {
-  AuthSessionId,
-  RpcClientId,
-  ServerSettings,
-  type VoiceLiveStreamEvent,
-} from "@t3tools/contracts";
+import { AuthSessionId, RpcClientId, type VoiceLiveStreamEvent } from "@t3tools/contracts";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
-import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import { HttpServer } from "effect/http";
@@ -21,7 +15,7 @@ import * as NetAddress from "effect/net/NetAddress";
 import * as ServerConfig from "../config.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
-import { ServerSettingsService } from "../serverSettings.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import type {
   CodexRealtimeEvent,
   CodexRealtimeHost,
@@ -38,8 +32,6 @@ const otherOwner: VoiceLiveService.VoiceLiveOwner = {
   sessionId: AuthSessionId.make("session-1"),
   rpcClientId: RpcClientId.make(2),
 };
-
-const defaultSettings = Schema.decodeSync(ServerSettings)({});
 
 const fakeHttpServer = HttpServer.HttpServer.of({
   address: NetAddress.inetAddressFromIpStringUnsafe("127.0.0.1", 43123),
@@ -96,9 +88,12 @@ const dependencies = Layer.mergeAll(
   ServerConfig.layerTest(process.cwd(), { prefix: "t3code-voice-live-test-" }).pipe(
     Layer.provide(NodeServices.layer),
   ),
-  Layer.mock(ServerSettingsService)({ getSettings: Effect.succeed(defaultSettings) }),
-  Layer.mock(ThreadManagementService.ThreadManagementService)({}),
-  Layer.mock(ProjectStore.ProjectStoreV2)({}),
+  ServerSettings.layerTest(),
+  Layer.succeed(
+    ThreadManagementService.ThreadManagementService,
+    {} as ThreadManagementService.ThreadManagementService["Service"],
+  ),
+  Layer.succeed(ProjectStore.ProjectStoreV2, {} as ProjectStore.ProjectStoreV2["Service"]),
 );
 
 const makeService = (openHost: VoiceLiveService.OpenVoiceRealtimeHost) =>

@@ -38,15 +38,22 @@ const withExecutor = <A, E>(
     ),
   );
 
-const emptyMocks = Layer.mergeAll(
-  Layer.mock(ThreadManagementService.ThreadManagementService)({}),
-  Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),
-  Layer.mock(ProjectStore.ProjectStoreV2)({}),
-);
+type Threads = ThreadManagementService.ThreadManagementService["Service"];
+
+/** The executor's stores; a test supplies only the thread reads it drives. */
+const hostServices = (threads: Partial<Threads> = {}) =>
+  Layer.mergeAll(
+    Layer.succeed(ThreadManagementService.ThreadManagementService, threads as Threads),
+    Layer.succeed(
+      ThreadLaunchService.ThreadLaunchService,
+      {} as ThreadLaunchService.ThreadLaunchService["Service"],
+    ),
+    Layer.succeed(ProjectStore.ProjectStoreV2, {} as ProjectStore.ProjectStoreV2["Service"]),
+  );
 
 describe("VoiceLiveToolExecutor", () => {
   it.effect("returns an isError result naming the valid tools for an unknown tool", () =>
-    withExecutor(emptyMocks, (executor) =>
+    withExecutor(hostServices(), (executor) =>
       Effect.gen(function* () {
         const result = yield* executor.execute("reboot_host", {});
         assert.strictEqual(result.isError, true);
@@ -60,7 +67,7 @@ describe("VoiceLiveToolExecutor", () => {
   );
 
   it.effect("returns an isError result for invalid arguments", () =>
-    withExecutor(emptyMocks, (executor) =>
+    withExecutor(hostServices(), (executor) =>
       Effect.gen(function* () {
         const result = yield* executor.execute("read_thread", { threadId: 42 });
         assert.strictEqual(result.isError, true);
@@ -96,13 +103,9 @@ describe("VoiceLiveToolExecutor", () => {
           },
         ],
       } as unknown as OrchestrationV2ThreadProjection;
-      const dependencies = Layer.mergeAll(
-        Layer.mock(ThreadManagementService.ThreadManagementService)({
-          getThreadProjection: () => Effect.succeed(projection),
-        }),
-        Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),
-        Layer.mock(ProjectStore.ProjectStoreV2)({}),
-      );
+      const dependencies = hostServices({
+        getThreadProjection: () => Effect.succeed(projection),
+      });
       yield* withExecutor(dependencies, (executor) =>
         Effect.gen(function* () {
           const result = yield* executor.execute("read_thread", { threadId });
@@ -143,20 +146,16 @@ describe("VoiceLiveToolExecutor", () => {
         ],
         archivedThreads: [],
       } as unknown as OrchestrationV2ThreadShellSnapshot;
-      const dependencies = Layer.mergeAll(
-        Layer.mock(ThreadManagementService.ThreadManagementService)({
-          getShellSnapshot: () => Effect.succeed(snapshot),
-          sendToThread: (input) =>
-            Ref.update(sent, (all) => [...all, input]).pipe(
-              Effect.as({
-                run: { id: "run-1", status: "running" },
-                delivery: "started",
-              } as never),
-            ),
-        }),
-        Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),
-        Layer.mock(ProjectStore.ProjectStoreV2)({}),
-      );
+      const dependencies = hostServices({
+        getShellSnapshot: () => Effect.succeed(snapshot),
+        sendToThread: (input) =>
+          Ref.update(sent, (all) => [...all, input]).pipe(
+            Effect.as({
+              run: { id: "run-1", status: "running" },
+              delivery: "started",
+            } as never),
+          ),
+      });
       yield* withExecutor(dependencies, (executor) =>
         Effect.gen(function* () {
           const result = yield* executor.execute("send_message", {
