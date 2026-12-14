@@ -102,7 +102,7 @@ export class ServerConfig extends Context.Service<
     readonly desktopBootstrapSecret?: string | undefined;
     readonly desktopReadinessSecret?: string | undefined;
     readonly shellEnvironmentPrepared?: boolean | undefined;
-    readonly managedAccessToken: string | undefined;
+    readonly managedAccessToken: Redacted.Redacted<string> | undefined;
     readonly environmentIdOverride: string | undefined;
     readonly desktopTelemetryFd?: number | undefined;
     readonly desktopTelemetryControlFd?: number | undefined;
