@@ -18,6 +18,7 @@ import {
   PrimaryConnectionRegistration,
   PrimaryConnectionTarget,
   sshTargetKey,
+  ResyncRequests,
   Wakeups,
 } from "@t3tools/client-runtime/connection";
 import { bootstrapRemoteBearerSession } from "@t3tools/client-runtime/authorization";
@@ -177,6 +178,7 @@ const layerWakeups = Layer.effect(
         Stream.map(() => "credentials-changed" as const),
       ),
       networkPathChanges,
+      ResyncRequests.resyncRequestStream,
     ],
     { concurrency: "unbounded" },
   ).pipe(
