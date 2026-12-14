@@ -2213,6 +2213,31 @@
   "c6dc5a0c83a29571": "Melde dich einmal an, um dich mit allen deinen Computern zu verbinden.",
   "7359ca37864018a9": "Stattdessen lokal verbinden",
   "099277a4acd415fa": "Mit QR-Code oder Adresse koppeln",
+  "0321251ed3113b52": "Die Datei konnte nicht gelesen werden.",
+  "a63bedd22daac65f": [
+    "Die Flottendatei konnte nicht heruntergeladen werden (HTTP ",
+    ["status"],
+    ")."
+  ],
+  "a601d84a26deef7d": "Zeitüberschreitung beim Herunterladen der Flottendatei.",
+  "1a2b830214321df2": "Die Flottendatei konnte nicht heruntergeladen werden.",
+  "a94782e22430ab13": [
+    "Diese Datei ist keine verschlüsselte ",
+    ["product"],
+    "-Flotten-Registrierung."
+  ],
+  "cb76bd95268fe03f": "Diese Flotten-Registrierungsdatei ist zu groß.",
+  "ec44c736992e2f4c": [
+    "Das ist keine age-Identität. Füge die ",
+    ["prefix"],
+    "-Zeile aus deiner Sicherung ein."
+  ],
+  "04db78fba6d8b444": "Auf den Flotten-Registrierungsschlüssel auf diesem Gerät konnte nicht zugegriffen werden.",
+  "0d03baacde154f6f": "Importiere zuerst deinen Flotten-Registrierungsschlüssel.",
+  "44c8683b9cc91469": "Diese Datei wurde nicht für den Flotten-Registrierungsschlüssel dieses Geräts verschlüsselt.",
+  "4e9d42631bca4716": "Diese Flotten-Registrierungsdatei ist beschädigt.",
+  "85b938046e128fb9": "Dieses Gerät kann keine Flotten-Registrierungsdateien öffnen.",
+  "b5a26bcfa9d9451e": "Dieser Flotten-Registrierungslink ist keine einfache https://-Adresse.",
   "51152091b17b1cf2": "Automatisch mit allen deinen Computern verbinden.",
   "f98291ef4a631feb": ["Öffne am Computer „Freigabe & Zugriff“ oder führe ", ["command"], " aus."],
   "be83fe1c42b81898": "Oder gib Adresse und Code ein",

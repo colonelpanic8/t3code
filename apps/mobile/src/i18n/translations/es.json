@@ -2245,6 +2245,27 @@
   "c6dc5a0c83a29571": "Inicia sesión una vez para conectarte a todos tus ordenadores.",
   "7359ca37864018a9": "Conectar en local",
   "099277a4acd415fa": "Vincula con un código QR o una dirección",
+  "0321251ed3113b52": "No se pudo leer ese archivo.",
+  "a63bedd22daac65f": ["No se pudo descargar el archivo de flota (HTTP ", ["status"], ")."],
+  "a601d84a26deef7d": "Se agotó el tiempo de descarga del archivo de flota.",
+  "1a2b830214321df2": "No se pudo descargar el archivo de flota.",
+  "a94782e22430ab13": [
+    "Ese archivo no es una inscripción cifrada en una flota de ",
+    ["product"],
+    "."
+  ],
+  "cb76bd95268fe03f": "Ese archivo de inscripción en la flota es demasiado grande.",
+  "ec44c736992e2f4c": [
+    "Eso no es una identidad de age. Pega la línea ",
+    ["prefix"],
+    " de tu copia de seguridad."
+  ],
+  "04db78fba6d8b444": "No se pudo acceder a la clave de inscripción en la flota en este dispositivo.",
+  "0d03baacde154f6f": "Importa primero tu clave de inscripción en la flota.",
+  "44c8683b9cc91469": "Ese archivo no se cifró para la clave de inscripción en la flota de este dispositivo.",
+  "4e9d42631bca4716": "Ese archivo de inscripción en la flota está dañado.",
+  "85b938046e128fb9": "Este dispositivo no puede abrir archivos de inscripción en la flota.",
+  "b5a26bcfa9d9451e": "Ese enlace de inscripción en la flota no es una dirección https:// simple.",
   "51152091b17b1cf2": "Conéctate a todos tus ordenadores automáticamente.",
   "f98291ef4a631feb": ["En el ordenador, abre Compartir y acceso o ejecuta ", ["command"], "."],
   "be83fe1c42b81898": "O introduce la dirección y el código",
