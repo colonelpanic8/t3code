@@ -38,6 +38,18 @@ import { MOBILE_THEME_IDS, type MobileThemeId, type MobileThemeMode } from "../l
 import * as MobileDatabase from "./mobile-database";
 import * as MobileSecureStorage from "./mobile-secure-storage";
 import { MobileStorageDecodeError, MobileStorageEncodeError } from "./mobile-storage";
+import {
+  type ManageablePreferenceKey,
+  type ManagedPreferences,
+  sanitizeManagedPreferences,
+} from "./managed-preferences";
+
+export {
+  MANAGEABLE_PREFERENCE_KEYS,
+  type ManageablePreferenceKey,
+  type ManagedPreferences,
+  sanitizeManagedPreferences,
+} from "./managed-preferences";
 
 const PREFERENCES_KEY = "t3code.preferences";
 const PREFERENCES_FALLBACK_KEY = "t3code.preferences.fallback";
@@ -131,30 +143,6 @@ const ThreadProject = Schema.Struct({
   projectId: Schema.NonEmptyString,
 });
 const isThreadProject = Schema.is(ThreadProject);
-
-/** Preferences a settings feed may set. Device-local state never comes from a feed. */
-export const MANAGEABLE_PREFERENCE_KEYS = [
-  "pullRequestHideTestFiles",
-  "pullRequestMergeMethod",
-  "liveActivitiesEnabled",
-  "themeId",
-  "lightThemeId",
-  "darkThemeId",
-  "themeMode",
-  "baseFontSize",
-  "terminalFontSize",
-  "markdownFontSize",
-  "codeFontSize",
-  "codeWordBreak",
-  "composerEnterBehavior",
-  "followUpBehavior",
-  "projectGroupingEnabled",
-  "projectGroupingMode",
-  "workingShelfEnabled",
-  "modelFavorites",
-] as const satisfies ReadonlyArray<keyof Preferences>;
-export type ManageablePreferenceKey = (typeof MANAGEABLE_PREFERENCE_KEYS)[number];
-export type ManagedPreferences = Partial<Pick<Preferences, ManageablePreferenceKey>>;
 
 export interface SettingsFeedState {
   readonly url: string;
@@ -642,15 +630,6 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     };
   }
   return preferences;
-}
-
-export function sanitizeManagedPreferences(parsed: Preferences): ManagedPreferences {
-  const sanitized = sanitizePreferences(parsed);
-  const managed: Record<string, unknown> = {};
-  for (const key of MANAGEABLE_PREFERENCE_KEYS) {
-    if (sanitized[key] !== undefined) managed[key] = sanitized[key];
-  }
-  return managed as ManagedPreferences;
 }
 
 export function managedPreferenceKeys(
