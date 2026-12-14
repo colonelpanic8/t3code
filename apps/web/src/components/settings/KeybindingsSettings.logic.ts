@@ -19,6 +19,7 @@ import { msg, type Msg } from "gt-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
 import {
+  formatShortcutKeyParts,
   formatShortcutLabel,
   shortcutConflictKey,
   shortcutForContext,
@@ -405,6 +406,21 @@ export function commandMatchesQuery(
   return matchesSearchQuery(`${command} ${commandLabel(command, resolve)}`, query);
 }
 
+const MODIFIER_GLYPH_WORDS: Readonly<Record<string, string>> = {
+  "\u2303": "ctrl",
+  "\u2325": "alt",
+  "\u21e7": "shift",
+  "\u2318": "cmd",
+};
+
+// Rows show glyphs ("⌃K"), but people search by typing modifier names ("Ctrl+K").
+function shortcutSearchLabel(shortcut: KeybindingShortcut, platform: string): string {
+  const modifiers = formatShortcutKeyParts(shortcut, platform)
+    .slice(0, -1)
+    .map((part) => MODIFIER_GLYPH_WORDS[part] ?? part.toLowerCase());
+  return [...modifiers, shortcut.key].join("+");
+}
+
 export function filterKeybindingRows(
   rows: ReadonlyArray<KeybindingRow>,
   query: string,
@@ -418,8 +434,9 @@ export function filterKeybindingRows(
       matches(row.command) ||
       matches(commandLabel(row.command, resolve)) ||
       matches(row.key) ||
-      // The row shows the platform label ("Ctrl+K"), not the stored "mod+k".
+      // The row shows the platform label ("⌃K"), not the stored "mod+k".
       matches(formatShortcutLabel(row.binding.shortcut, platform)) ||
+      matches(shortcutSearchLabel(row.binding.shortcut, platform)) ||
       matches(row.when) ||
       matches(row.source) ||
       (row.source !== "Default" && matches(resolve(KEYBINDING_SOURCE_LABELS[row.source])))
