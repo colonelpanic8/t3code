@@ -326,7 +326,7 @@ it.effect("keeps the cached usage summary when the awaited refresh fails", () =>
 );
 
 it.effect(
-  "persists settled daily usage summaries, skips provisional RPC when cached, and skips hourly persistence",
+  "persists settled usage summaries by window shape and skips provisional RPC when cached",
   () =>
     Effect.gen(function* () {
       const saved = new Map<string, string>();
@@ -335,6 +335,10 @@ it.effect(
         save: (_environmentId, key, payload) =>
           Effect.sync(() => {
             saved.set(key, payload);
+          }),
+        remove: (_environmentId, key) =>
+          Effect.sync(() => {
+            saved.delete(key);
           }),
       };
 
@@ -396,7 +400,7 @@ it.effect(
       expect(second.inputs()[1]?.maxStaleMs).toBeUndefined();
       unmountSecond();
 
-      // Hourly windows are not persisted to EnvironmentQueryStore.
+      // Hourly windows persist under their window shape, so one record stands for the moving window.
       const savedBeforeHourly = saved.size;
       const hourlySummary = second.summary({
         ...INPUT,
@@ -407,7 +411,7 @@ it.effect(
       const unmountHourly = second.registry.mount(hourlySummary);
       yield* settledSummary(second.registry, hourlySummary);
       yield* Effect.yieldNow;
-      expect(saved.size).toBe(savedBeforeHourly);
+      expect(saved.size).toBe(savedBeforeHourly + 1);
       unmountHourly();
 
       // Forced refresh disables maxStaleMs on both the initial read and any refreshing follow-up.
