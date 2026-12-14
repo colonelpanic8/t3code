@@ -3,9 +3,11 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { msg } from "gt-react-native";
 import { PermissionsAndroid, Platform } from "react-native";
 
 import { retainCallActivity } from "../../connection/background-activity";
+import { m } from "../../i18n/messages";
 import { startVoiceLiveDriverCall, type VoiceLiveCallHandle } from "./voiceLiveDriver";
 import { voiceLiveStoreActions } from "./voiceLiveStore";
 import {
@@ -250,7 +252,7 @@ function errorMessageOf(error: unknown): string {
   if (error instanceof Error && error.message.length > 0) {
     return error.message;
   }
-  return "Live Voice call failed.";
+  return m(msg("Live Voice call failed."));
 }
 
 async function requestMicrophonePermission(): Promise<boolean> {
