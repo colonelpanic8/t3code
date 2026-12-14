@@ -14132,5 +14132,12 @@
   "6248c476f83eb3c4": "Live Voice call failed.",
   "88841ce439f19894": "Start Live Voice",
   "af6bacc949867547": "Let EVA run threads",
-  "b93fb957abc27fc5": "The EVA assistant can start threads and send messages without opening T3 Code, even while the phone is locked. Only the signed EVA app can use this."
+  "b93fb957abc27fc5": "The EVA assistant can start threads and send messages without opening T3 Code, even while the phone is locked. Only the signed EVA app can use this.",
+  "2e84a0491191bfc3": "Assembly build",
+  "27127fc6f406249b": ["Carried branches (", ["count"], ")"],
+  "600975065074c8cd": "Merged in this order on top of the upstream base.",
+  "6436bf1587140b6a": "Assembled commit",
+  "907668c5af140865": "This build was not made from a published commit.",
+  "69e81f576f55dcc7": "Diff from upstream",
+  "d0954161620877d3": "Upstream base"
 }
