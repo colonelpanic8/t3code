@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
-import * as SecureStore from "expo-secure-store";
+import type { SecureStoreOptions } from "expo-secure-store";
 
 /**
  * Owns the age identity that opens fleet enrollment files. The identity is
@@ -12,9 +12,35 @@ import * as SecureStore from "expo-secure-store";
  */
 
 const IDENTITY_STORAGE_KEY = "t3code.fleet-enrollment.age-identity.v1";
-// Not restored from backups: a reinstall re-imports the identity from its backup.
-const STORE_OPTIONS: SecureStore.SecureStoreOptions = {
-  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+
+export interface EnrollmentIdentityStore {
+  readonly read: () => Promise<string | null>;
+  readonly write: (identity: string) => Promise<void>;
+  readonly remove: () => Promise<void>;
+}
+
+const loadSecureStore = async () => {
+  const SecureStore = await import("expo-secure-store");
+  // Not restored from backups: a reinstall re-imports the identity from its backup.
+  const options: SecureStoreOptions = {
+    keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  };
+  return { SecureStore, options };
+};
+
+const keychainIdentityStore: EnrollmentIdentityStore = {
+  read: async () => {
+    const { SecureStore, options } = await loadSecureStore();
+    return SecureStore.getItemAsync(IDENTITY_STORAGE_KEY, options);
+  },
+  write: async (identity) => {
+    const { SecureStore, options } = await loadSecureStore();
+    await SecureStore.setItemAsync(IDENTITY_STORAGE_KEY, identity, options);
+  },
+  remove: async () => {
+    const { SecureStore, options } = await loadSecureStore();
+    await SecureStore.deleteItemAsync(IDENTITY_STORAGE_KEY, options);
+  },
 };
 
 const IDENTITY_PATTERN = /^AGE-SECRET-KEY-(?:PQ-)?1[02-9AC-HJ-NP-Z]+$/;
@@ -52,6 +78,7 @@ export class EnrollmentDecryptError extends Schema.TaggedError<EnrollmentDecrypt
     ]),
     /** Class name of the library error, never its message. */
     causeName: Schema.optionalKey(Schema.String),
+    cause: Schema.optionalKey(Schema.Defect()),
   },
 ) {
   override get message(): string {
@@ -97,10 +124,8 @@ export function isAgeEncryptedFile(bytes: Uint8Array): boolean {
 
 const storageError = () => new EnrollmentKeyError({ reason: "storage" });
 
-const readStoredIdentity = Effect.tryPromise({
-  try: () => SecureStore.getItemAsync(IDENTITY_STORAGE_KEY, STORE_OPTIONS),
-  catch: storageError,
-});
+const readStoredIdentity = (store: EnrollmentIdentityStore) =>
+  Effect.tryPromise({ try: store.read, catch: storageError });
 
 async function recipientOf(identity: string): Promise<AgeRecipient | null> {
   if (!IDENTITY_PATTERN.test(identity)) return null;
@@ -122,8 +147,10 @@ function parseIdentity(text: string): string | null {
   return keys.length === 1 ? keys[0]! : null;
 }
 
-export const loadEnrollmentIdentity = Effect.fn("fleetEnrollmentKey.load")(function* () {
-  const stored = yield* readStoredIdentity;
+export const loadEnrollmentIdentity = Effect.fn("fleetEnrollmentKey.load")(function* (
+  store: EnrollmentIdentityStore = keychainIdentityStore,
+) {
+  const stored = yield* readStoredIdentity(store);
   if (stored === null) return Option.none<{ readonly recipient: AgeRecipient }>();
   const recipient = yield* Effect.promise(() => recipientOf(stored));
   if (recipient === null) return yield* storageError();
@@ -133,27 +160,24 @@ export const loadEnrollmentIdentity = Effect.fn("fleetEnrollmentKey.load")(funct
 /** Validates before writing, so a bad paste never replaces a working identity. */
 export const importEnrollmentIdentity = Effect.fn("fleetEnrollmentKey.import")(function* (
   input: Redacted.Redacted<string>,
+  store: EnrollmentIdentityStore = keychainIdentityStore,
 ) {
   const identity = parseIdentity(Redacted.value(input));
   const recipient = identity === null ? null : yield* Effect.promise(() => recipientOf(identity));
   if (identity === null || recipient === null) {
     return yield* new EnrollmentKeyError({ reason: "invalid" });
   }
-  yield* Effect.tryPromise({
-    try: () => SecureStore.setItemAsync(IDENTITY_STORAGE_KEY, identity, STORE_OPTIONS),
-    catch: storageError,
-  });
+  yield* Effect.tryPromise({ try: () => store.write(identity), catch: storageError });
   return { recipient };
 });
 
-export const removeEnrollmentIdentity = Effect.fn("fleetEnrollmentKey.remove")(function* () {
-  yield* Effect.tryPromise({
-    try: () => SecureStore.deleteItemAsync(IDENTITY_STORAGE_KEY, STORE_OPTIONS),
-    catch: storageError,
-  });
+export const removeEnrollmentIdentity = Effect.fn("fleetEnrollmentKey.remove")(function* (
+  store: EnrollmentIdentityStore = keychainIdentityStore,
+) {
+  yield* Effect.tryPromise({ try: store.remove, catch: storageError });
 });
 
-// @effect-diagnostics-next-line extendsNativeError:off - a local throw sentinel inside a plain async reader.
+// oxlint-disable-next-line effecttsgo/extends-native-error -- a local throw sentinel inside a plain async reader.
 class PlaintextTooLarge extends Error {}
 
 /**
@@ -206,12 +230,13 @@ function classifyDecryptFailure(cause: unknown): EnrollmentDecryptError {
 
 export const decryptFleetEnrollmentFile = Effect.fn("fleetEnrollmentKey.decrypt")(function* (
   file: Uint8Array,
+  store: EnrollmentIdentityStore = keychainIdentityStore,
 ) {
   if (typeof ReadableStream !== "function" || typeof TransformStream !== "function") {
     return yield* new EnrollmentDecryptError({ reason: "runtime-unsupported" });
   }
-  const identity = yield* readStoredIdentity.pipe(
-    Effect.mapError(() => new EnrollmentDecryptError({ reason: "storage" })),
+  const identity = yield* readStoredIdentity(store).pipe(
+    Effect.mapError((cause) => new EnrollmentDecryptError({ reason: "storage", cause })),
   );
   if (identity === null) return yield* new EnrollmentDecryptError({ reason: "no-identity" });
   return yield* Effect.tryPromise({
