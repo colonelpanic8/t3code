@@ -12842,6 +12842,9 @@
   "004a7c346792b455": ["Kan inte nå ", ["environment"]],
   "b0ef7fe4b1bf4c1d": "Tråden öppnas när anslutningen är klar.",
   "4f612bf1873cfdc6": "Försöker igen…",
+  "5fda12cba3ce118e": "Den här miljön är dold",
+  "5405e175bb8390b5": ["Visa ", ["label"], " för att öppna den här tråden."],
+  "54867d7f40248637": ["Visa ", ["label"], " under den här sessionen"],
   "4e7c2a355bae7758": ["Subagent till ", ["title"]],
   "6dc6e15aee107fc5": ["Från ", ["origin"]],
   "41205c2f80ac7c09": "Kunde inte återuppta tråden",
@@ -13619,6 +13622,32 @@
   "3d1392e11980eefe": "Den här filen är krypterad. Klistra in registreringsnyckeln för flottan från din säkerhetskopia för att öppna den.",
   "5827fc8628c435a6": ["Går ut ", { "i": 1, "v": "v" }],
   "bf999abdf1560150": "Gå bara med om du förväntade dig de här datorerna.",
+  "4bdbc8439bd24a34": "Det gick inte att importera grupper",
+  "8897f1a9f4d8b3d5": "Miljögrupper",
+  "5017862c2440b630": "Synligheten gäller tills appen startas om. Dolda miljöer förblir anslutna och deras arbete fortsätter.",
+  "3a1e3f9e217d3a2b": "Försök läsa in grupper igen",
+  "0118d7f880284aac": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " miljö · ", "visas som standard"],
+        "other": [["count"], " miljöer · ", "visas som standard"]
+      }
+    ]
+  ],
+  "324b3984a72f7bec": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " miljö · ", "dold som standard"],
+        "other": [["count"], " miljöer · ", "dold som standard"]
+      }
+    ]
+  ],
+  "e393bff44afcc3a2": "Återställ synlighet",
+  "84d12d339f4a2ba0": "Importera grupper",
   "3b4b7b3a42fdd919": ["Lossa ", ["title"]],
   "d026e4c5624bd14c": ["Fäst ", ["title"]],
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
