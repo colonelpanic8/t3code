@@ -14496,5 +14496,12 @@
   "2756cf9333ee6462": "Projekte werden aus der ausgewählten Umgebung geladen.",
   "de173ba7c2adbf18": "Die ausgewählte Umgebung hat keine Projekte gemeldet.",
   "af6bacc949867547": "EVA Threads ausführen lassen",
-  "b93fb957abc27fc5": "Der EVA-Assistent kann Threads starten und Nachrichten senden, ohne T3 Code zu öffnen, auch wenn das Telefon gesperrt ist. Nur die signierte EVA-App kann dies nutzen."
+  "b93fb957abc27fc5": "Der EVA-Assistent kann Threads starten und Nachrichten senden, ohne T3 Code zu öffnen, auch wenn das Telefon gesperrt ist. Nur die signierte EVA-App kann dies nutzen.",
+  "2e84a0491191bfc3": "Assembly-Build",
+  "27127fc6f406249b": ["Mitgeführte Branches (", ["count"], ")"],
+  "600975065074c8cd": "In dieser Reihenfolge auf die Upstream-Basis gemergt.",
+  "6436bf1587140b6a": "Zusammengesetzter Commit",
+  "907668c5af140865": "Dieser Build wurde nicht aus einem veröffentlichten Commit erstellt.",
+  "69e81f576f55dcc7": "Diff zum Upstream",
+  "d0954161620877d3": "Upstream-Basis"
 }

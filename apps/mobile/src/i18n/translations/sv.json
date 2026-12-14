@@ -14290,5 +14290,12 @@
   "2756cf9333ee6462": "Läser in projekt från den valda miljön.",
   "de173ba7c2adbf18": "Den valda miljön rapporterade inga projekt.",
   "af6bacc949867547": "Låt EVA köra trådar",
-  "b93fb957abc27fc5": "EVA-assistenten kan starta trådar och skicka meddelanden utan att öppna T3 Code, även när telefonen är låst. Endast den signerade EVA-appen kan använda detta."
+  "b93fb957abc27fc5": "EVA-assistenten kan starta trådar och skicka meddelanden utan att öppna T3 Code, även när telefonen är låst. Endast den signerade EVA-appen kan använda detta.",
+  "2e84a0491191bfc3": "Sammansatt bygge",
+  "27127fc6f406249b": ["Medföljande grenar (", ["count"], ")"],
+  "600975065074c8cd": "Mergade i den här ordningen ovanpå upstream-basen.",
+  "6436bf1587140b6a": "Sammansatt commit",
+  "907668c5af140865": "Det här bygget gjordes inte från en publicerad commit.",
+  "69e81f576f55dcc7": "Diff mot upstream",
+  "d0954161620877d3": "Upstream-bas"
 }
