@@ -80,8 +80,7 @@ export function persistUsageSummary(): QueryPersistence<UsageSummary> {
             .pipe(
               Effect.map(
                 Option.flatMap((summary) =>
-                  summary.contractVersion === USAGE_CONTRACT_VERSION &&
-                  summary.notModified !== true
+                  summary.contractVersion === USAGE_CONTRACT_VERSION && summary.notModified !== true
                     ? fitToWindow(summary, input)
                     : Option.none(),
                 ),
