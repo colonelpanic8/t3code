@@ -156,7 +156,14 @@ describe("DesktopAppIdentity", () => {
 
         assert.equal(userDataPath, "/Users/alice/Library/Application Support/t3code-v2");
       }),
-      { legacyPathExists: true },
+      {
+        legacyPathExists: true,
+        environment: {
+          env: {
+            T3CODE_HOME: "/Users/alice/.t3",
+          },
+        },
+      },
     ),
   );
 
