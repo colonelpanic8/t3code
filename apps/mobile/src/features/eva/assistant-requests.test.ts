@@ -66,7 +66,6 @@ function fakeClient(outcome: DispatchOutcome = { kind: "accepted" }) {
         : null,
     providers: () => [provider()],
     currentBranch: async (): Promise<CurrentBranch> => ({ kind: "branch", name: "main" }),
-    newWorktreeBranchName: () => "t3code/feedbeef",
     startThread: async (plan) => {
       dispatched.push(plan);
       return outcome;
@@ -258,7 +257,6 @@ describe("runAssistantRequest", () => {
         mode: "worktree",
         projectCwd: "/src/t3code",
         baseBranch: "main",
-        branch: "t3code/feedbeef",
       },
     });
   });
