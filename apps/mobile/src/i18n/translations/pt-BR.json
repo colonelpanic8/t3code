@@ -2239,6 +2239,27 @@
   "c6dc5a0c83a29571": "Entre uma vez para se conectar a todos os seus computadores.",
   "7359ca37864018a9": "Conectar localmente",
   "099277a4acd415fa": "Emparelhe com um código QR ou endereço",
+  "0321251ed3113b52": "Não foi possível ler esse arquivo.",
+  "a63bedd22daac65f": ["Não foi possível baixar o arquivo de frota (HTTP ", ["status"], ")."],
+  "a601d84a26deef7d": "O download do arquivo de frota atingiu o tempo limite.",
+  "1a2b830214321df2": "Não foi possível baixar o arquivo de frota.",
+  "a94782e22430ab13": [
+    "Esse arquivo não é uma inscrição criptografada em uma frota do ",
+    ["product"],
+    "."
+  ],
+  "cb76bd95268fe03f": "Esse arquivo de inscrição na frota é grande demais.",
+  "ec44c736992e2f4c": [
+    "Isso não é uma identidade age. Cole a linha ",
+    ["prefix"],
+    " do seu backup."
+  ],
+  "04db78fba6d8b444": "Não foi possível acessar a chave de inscrição na frota neste dispositivo.",
+  "0d03baacde154f6f": "Importe primeiro sua chave de inscrição na frota.",
+  "44c8683b9cc91469": "Esse arquivo não foi criptografado para a chave de inscrição na frota deste dispositivo.",
+  "4e9d42631bca4716": "Esse arquivo de inscrição na frota está danificado.",
+  "85b938046e128fb9": "Este dispositivo não consegue abrir arquivos de inscrição na frota.",
+  "b5a26bcfa9d9451e": "Esse link de inscrição na frota não é um endereço https:// simples.",
   "51152091b17b1cf2": "Conecte-se automaticamente a todos os seus computadores.",
   "f98291ef4a631feb": [
     "No computador, abra Compartilhamento e acesso ou execute ",
