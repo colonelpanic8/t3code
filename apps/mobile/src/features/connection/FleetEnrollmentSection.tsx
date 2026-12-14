@@ -9,6 +9,7 @@ import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 import { AsyncResult } from "effect/reactivity";
 import * as Haptics from "expo-haptics";
+import { msg, part, plural, T, useGT, useMessages, Var } from "gt-react-native";
 import { Fragment, type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -21,6 +22,7 @@ import {
   isFleetEnrollmentEntryExpired,
 } from "../../connection/fleet-enrollment";
 import { connectFleetEnrollment } from "../../connection/onboarding";
+import { m, type MessageResolver } from "../../i18n/messages";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../../components/ui/Button";
 import { FleetEnrollmentKeyField } from "./FleetEnrollmentKeyField";
@@ -52,14 +54,14 @@ const formatDate = (date: DateTime.Utc) => expiryFormatter.format(DateTime.toDat
 
 const hostOf = (entry: FleetEnrollmentEntry) => new URL(entry.environment.httpBaseUrl).host;
 
-function outcomeLabel(outcome: FleetJoinOutcome): string {
+function outcomeLabel(outcome: FleetJoinOutcome, resolve: MessageResolver = m): string {
   switch (outcome.kind) {
     case "joined":
-      return "Joined";
+      return resolve(msg("Joined"));
     case "already-connected":
-      return "Already added";
+      return resolve(msg("Already added"));
     case "expired":
-      return "Expired";
+      return resolve(msg("Expired"));
     case "failed":
       return outcome.message;
   }
@@ -73,6 +75,8 @@ export function FleetEnrollmentSection(props: {
   readonly onDone: () => void;
   readonly request: FleetFileRequest | null;
 }) {
+  const gt = useGT();
+  const messages = useMessages();
   const [state, setState] = useState<FleetFileState>({ step: "pick" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -121,7 +125,7 @@ export function FleetEnrollmentSection(props: {
         .reduce((latest, next) => DateTime.max(latest, next));
       show(
         { step: "pick" },
-        `This fleet enrollment expired on ${formatDate(lastExpiry)}. Export a new one.`,
+        gt`This fleet enrollment expired on ${{ date: formatDate(lastExpiry) }}. Export a new one.`,
       );
     } else {
       show({ step: "confirm", enrollment: decoded.success, outcomes: new Map() });
@@ -133,7 +137,7 @@ export function FleetEnrollmentSection(props: {
     try {
       await task();
     } catch {
-      if (mounted.current) setError("Could not finish that action. Try again.");
+      if (mounted.current) setError(gt`Could not finish that action. Try again.`);
     }
     if (mounted.current) setBusy(false);
   };
@@ -193,7 +197,7 @@ export function FleetEnrollmentSection(props: {
         );
         show({ step: "confirm", enrollment, outcomes: next });
       } else if (!isAtomCommandInterrupted(result)) {
-        setError("Could not join the fleet. Try again.");
+        setError(gt`Could not join the fleet. Try again.`);
       }
     });
 
@@ -223,11 +227,13 @@ export function FleetEnrollmentSection(props: {
               type="monochrome"
             />
             <View className="min-w-0 flex-1 py-3">
-              <Text className="text-base text-foreground">Import fleet file</Text>
+              <Text className="text-base text-foreground">
+                <T>Import fleet file</T>
+              </Text>
               <Text className="text-sm text-foreground-muted">
                 {state.step === "download"
-                  ? `Opening fleet file from ${state.host}…`
-                  : "Join your fleet with an encrypted enrollment file."}
+                  ? gt`Opening fleet file from ${{ host: state.host }}…`
+                  : gt`Join your fleet with an encrypted enrollment file.`}
               </Text>
             </View>
           </Pressable>
@@ -236,9 +242,11 @@ export function FleetEnrollmentSection(props: {
       );
     case "key":
       return (
-        <FleetFileCard title="Fleet enrollment key" onDismiss={handleClear} busy={busy}>
+        <FleetFileCard title={gt`Fleet enrollment key`} onDismiss={handleClear} busy={busy}>
           <Text className="px-4 pt-4 text-sm leading-normal text-foreground-muted">
-            This file is encrypted. Paste the fleet enrollment key from your backup to open it.
+            <T>
+              This file is encrypted. Paste the fleet enrollment key from your backup to open it.
+            </T>
           </Text>
           {errorText}
           <FleetEnrollmentKeyField onImported={() => void run(() => openEnrollment(state.bytes))} />
@@ -257,20 +265,38 @@ export function FleetEnrollmentSection(props: {
         .reduce((earliest, next) => DateTime.min(earliest, next));
       const action = !attempted
         ? {
-            label: pending.length <= 1 ? "Join" : `Join ${pending.length} machines`,
+            label:
+              pending.length <= 1
+                ? gt({ context: "verb, joins a fleet" })`Join`
+                : gt`${plural(
+                    { count: pending.length },
+                    {
+                      one: part`Join ${{ count: pending.length }} machine`,
+                      other: part`Join ${{ count: pending.length }} machines`,
+                    },
+                  )}`,
             onPress: () => void handleJoin(enrollment, outcomes, enrollment.environments),
           }
         : failed.length > 0
           ? {
-              label: failed.length === 1 ? "Retry failed machine" : `Retry ${failed.length} failed`,
+              label:
+                failed.length === 1
+                  ? gt`Retry failed machine`
+                  : gt`${plural(
+                      { count: failed.length },
+                      {
+                        one: part`Retry ${{ count: failed.length }} failed`,
+                        other: part`Retry ${{ count: failed.length }} failed`,
+                      },
+                    )}`,
               onPress: () => void handleJoin(enrollment, outcomes, failed),
             }
-          : { label: "Done", onPress: props.onDone };
+          : { label: gt`Done`, onPress: props.onDone };
       return (
         <View collapsable={false} className="gap-2">
           <FleetFileCard
-            title="Fleet enrollment"
-            dismissLabel={attempted ? "Done" : "Cancel"}
+            title={gt`Fleet enrollment`}
+            dismissLabel={attempted ? gt`Done` : gt`Cancel`}
             onDismiss={attempted ? props.onDone : handleClear}
             busy={busy}
           >
@@ -297,7 +323,7 @@ export function FleetEnrollmentSection(props: {
                             : "text-sm text-foreground-muted"
                         }
                       >
-                        {outcomeLabel(outcome)}
+                        {outcomeLabel(outcome, messages)}
                       </Text>
                     )}
                   </View>
@@ -306,10 +332,12 @@ export function FleetEnrollmentSection(props: {
             })}
             <View className="gap-3 border-t border-border-subtle p-4">
               <Text className="text-sm text-foreground-muted">
-                Expires {formatDate(firstExpiry)}
+                <T>
+                  Expires <Var>{formatDate(firstExpiry)}</Var>
+                </T>
               </Text>
               <Button
-                label={busy ? "Joining…" : action.label}
+                label={busy ? gt`Joining…` : action.label}
                 disabled={busy}
                 onPress={action.onPress}
               />
@@ -318,7 +346,7 @@ export function FleetEnrollmentSection(props: {
           {errorText ??
             (attempted ? null : (
               <Text className="px-4 text-sm leading-normal text-foreground-muted">
-                Only join if you expected these machines.
+                <T>Only join if you expected these machines.</T>
               </Text>
             ))}
         </View>
@@ -334,6 +362,7 @@ function FleetFileCard(props: {
   readonly busy: boolean;
   readonly children: ReactNode;
 }) {
+  const gt = useGT();
   return (
     <View collapsable={false} className="gap-2">
       <View className="flex-row items-center justify-between px-4">
@@ -345,7 +374,7 @@ function FleetFileCard(props: {
           hitSlop={8}
         >
           <Text className="text-sm font-t3-medium text-foreground-muted">
-            {props.dismissLabel ?? "Cancel"}
+            {props.dismissLabel ?? gt`Cancel`}
           </Text>
         </Pressable>
       </View>

@@ -11451,6 +11451,7 @@
     "Nie udało się przeprowadzić migracji lokalnego katalogu połączeń: ",
     ["cause"]
   ],
+  "b3e52924c7d758a0": "Rejestracja została cofnięta lub wygasła. Wyeksportuj nową.",
   "fae7a198c6fa085d": ["Nie udało się wczytać tożsamości urządzenia mobilnego: ", ["cause"]],
   "4a7775ae5fe46d1b": ["Środowiska ", ["feature"], " są dostępne tylko w aplikacji desktopowej."],
   "8d312dd412580772": "Połącz się ponownie z tym środowiskiem i spróbuj ponownie.",
@@ -14853,6 +14854,56 @@
   "d386d27d93fd803a": ["Przypnij ", ["environment"]],
   "3f48a92617b7e6ce": "Przypięte",
   "f505b62311ba6476": "Pozostałe środowiska",
+  "f0641df37810620e": "Klucz rejestracji floty",
+  "a2ca0ddcb3d26de1": "Importuj klucz",
+  "a2c7591bdee28f7c": "Usunąć klucz rejestracji floty?",
+  "3f8bb81d4a10a437": "To urządzenie nie otworzy plików rejestracji floty, dopóki ponownie nie zaimportujesz klucza. Dodane już środowiska pozostaną połączone.",
+  "44641db42ee9e3ca": "Nie udało się usunąć klucza",
+  "ea6af3ab45708dec": "Skopiuj publicznego odbiorcę",
+  "c3915ec133a0b7fd": "Nie udało się odczytać zapisanego klucza. Zaimportuj go ponownie z kopii zapasowej.",
+  "000c95b16cbf7c03": "Otwiera zaszyfrowane pliki floty. Wklej tożsamość age z kopii zapasowej; pozostaje na tym urządzeniu i nie trafia do kopii zapasowych urządzenia.",
+  "c640de6ad1ce4ffc": "Publiczny odbiorca",
+  "0e8b39933f68ff59": "Usuń klucz",
+  "f86a4937b2777591": "Dołączono",
+  "20fb9b2fa519d081": "Już dodano",
+  "3b920b9d4a91546f": "Wygasło",
+  "6334c62eb1b3f176": ["Ta rejestracja floty wygasła ", ["date"], ". Wyeksportuj nową."],
+  "851ce9db8ef9b978": "Nie udało się dokończyć tej czynności. Spróbuj ponownie.",
+  "c47464f7d36ee1cb": "Nie udało się dołączyć do floty. Spróbuj ponownie.",
+  "42424094e61d6c1d": ["Otwieranie pliku floty z ", ["host"], "…"],
+  "af8787cb297a9338": "Dołącz do swojej floty za pomocą zaszyfrowanego pliku rejestracji.",
+  "991a11d6d832d953": "Dołącz",
+  "6b4569b76cbc7d40": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Dołącz do ", ["count"], " maszyny"],
+        "few": ["Dołącz do ", ["count"], " maszyn"],
+        "many": ["Dołącz do ", ["count"], " maszyn"],
+        "other": ["Dołącz do ", ["count"], " maszyny"]
+      }
+    ]
+  ],
+  "57f9c6903a00931a": "Ponów nieudaną maszynę",
+  "e28f74a53fa63a1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ponów ", ["count"], " nieudaną"],
+        "few": ["Ponów ", ["count"], " nieudane"],
+        "many": ["Ponów ", ["count"], " nieudanych"],
+        "other": ["Ponów ", ["count"], " nieudanych"]
+      }
+    ]
+  ],
+  "8defa82867982730": "Rejestracja floty",
+  "907323dee2b35458": "Dołączanie…",
+  "0fc039ad4edb7d81": "Importuj plik floty",
+  "3d1392e11980eefe": "Ten plik jest zaszyfrowany. Aby go otworzyć, wklej klucz rejestracji floty z kopii zapasowej.",
+  "5827fc8628c435a6": ["Wygasa ", { "i": 1, "v": "v" }],
+  "bf999abdf1560150": "Dołącz tylko wtedy, gdy spodziewałeś się tych maszyn.",
   "3b4b7b3a42fdd919": ["Odepnij ", ["title"]],
   "d026e4c5624bd14c": ["Przypnij ", ["title"]],
   "4b3c32488aeb6888": ["Sesja tego urządzenia na ", ["host"], " wygasła"],
