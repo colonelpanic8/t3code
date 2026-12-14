@@ -33,8 +33,8 @@ export interface UsageLabelContext {
 }
 
 export const DIMENSION_NAMES: { readonly [Dimension in UsageDimension]: string } = {
-  host: "Host",
-  account: "Account",
+  host: msg("Host"),
+  account: msg("Account"),
   environment: msg("Environment"),
   provider: msg("Provider"),
   model: msg("Model"),
