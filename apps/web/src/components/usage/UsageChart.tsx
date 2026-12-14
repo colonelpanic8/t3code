@@ -1,13 +1,14 @@
 import type { EnvironmentId, UsageProviderKind } from "@t3tools/contracts";
+import { msg, T, useGT, useLocale, useMessages } from "gt-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
 import type { UsageStackedColumn, UsageTimeGrouping } from "@t3tools/shared/usagePivot";
 import { cn } from "~/lib/utils";
 import { observeResize } from "~/lib/observeResize";
+import type { UsageChartDimension } from "./usagePagePreferences";
 import {
-  DIMENSION_NAMES,
-  GROUPING_ADJECTIVES,
+  CHART_TITLES,
   GROUPING_NAMES,
   formatPeriod,
   formatPeriodShort,
@@ -23,6 +24,12 @@ const NONE_LOADING: ReadonlySet<UsageProviderKind> = new Set();
 const NO_ENVIRONMENT_LABELS: ReadonlyMap<EnvironmentId, string> = new Map();
 
 export type UsageChartMetric = "tokens" | "cost";
+
+const SPLIT_NAMES: { readonly [Dimension in UsageChartDimension]: string } = {
+  environment: msg("environment"),
+  provider: msg("provider"),
+  model: msg("model"),
+};
 
 interface UsageChartProps {
   readonly series: UsageChartSeries;
@@ -152,7 +159,9 @@ function UsageChartTooltip({
         ];
       })}
       <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-1">
-        <span className="text-muted-foreground">Total</span>
+        <span className="text-muted-foreground">
+          <T>Total</T>
+        </span>
         <span className={cn("tabular-nums", partial ? "text-muted-foreground" : "text-foreground")}>
           {format(column?.total ?? 0)}
         </span>
@@ -293,6 +302,9 @@ export function UsageChart({
   timeZone,
   hour12,
 }: UsageChartProps) {
+  const gt = useGT();
+  const m = useMessages();
+  const locale = useLocale();
   const { stack, colors, dimensions } = chartSeries;
   const scale = chartScale(stack.peak, loadingProviders.size > 0, metric === "tokens" ? 1 : 0.01);
   const labels = usageSeriesLabels(stack.series, dimensions, {
@@ -300,6 +312,7 @@ export function UsageChart({
     grouping,
     timeZone,
     hour12,
+    resolve: m,
   });
   const series = stack.series.map((entry, index) => ({
     key: entry.key,
@@ -337,15 +350,19 @@ export function UsageChart({
     cn("transition-opacity", loading && "opacity-40 delay-150");
   const format = metric === "tokens" ? formatTokens : formatUsd;
   const formatTooltipPeriod = (period: string) =>
-    formatPeriod(period, grouping, timeZone, referenceTime, hour12);
+    formatPeriod(period, grouping, timeZone, referenceTime, hour12, m);
   const partial = loadingProviders.size > 0;
   const showLegend =
     series.length > 1 && !(dimensions.length === 1 && dimensions[0] === "provider");
-  const chartLabel = `${GROUPING_ADJECTIVES[grouping]} ${metric === "tokens" ? "processed tokens" : "cost"}${
+  const chartTitle = m(CHART_TITLES[grouping][metric]);
+  const chartLabel =
     dimensions.length === 0
-      ? ""
-      : ` by ${dimensions.map((dimension) => DIMENSION_NAMES[dimension].toLowerCase()).join(" and ")}`
-  }`;
+      ? chartTitle
+      : gt`${{ chart: chartTitle }} by ${{
+          dimensions: new Intl.ListFormat(locale, { type: "conjunction" }).format(
+            dimensions.map((dimension) => m(SPLIT_NAMES[dimension])),
+          ),
+        }}`;
   const axisPeriods = [
     { position: "start", period: periods[0] },
     { position: "middle", period: periods[Math.floor(periods.length / 2)] },
@@ -426,13 +443,17 @@ export function UsageChart({
         <caption>{chartLabel}</caption>
         <thead>
           <tr>
-            <th scope="col">{GROUPING_NAMES[grouping]}</th>
+            <th scope="col">{m(GROUPING_NAMES[grouping])}</th>
             {series.map((entry) => (
               <th key={entry.key} scope="col">
                 {entry.label}
               </th>
             ))}
-            {series.length > 1 ? <th scope="col">Total</th> : null}
+            {series.length > 1 ? (
+              <th scope="col">
+                <T>Total</T>
+              </th>
+            ) : null}
           </tr>
         </thead>
         <tbody>

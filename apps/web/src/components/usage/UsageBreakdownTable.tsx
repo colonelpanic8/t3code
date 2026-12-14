@@ -23,8 +23,10 @@ import {
   PlusIcon,
   XIcon,
 } from "lucide-react";
+import { msg, mSource, T, useGT, useMessages, Var } from "gt-react";
 import { memo, useState } from "react";
 
+import type { MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -114,9 +116,18 @@ const DEFAULT_DIRECTION: { readonly [Field in UsageSortField]: UsageSortCriterio
   period: "descending",
 };
 
-function sortFieldName(field: UsageSortField, grouping: UsageTimeGrouping): string {
-  if (field === "period") return GROUPING_NAMES[grouping];
-  return { costUsd: "Cost", totalTokens: "Tokens", label: "Name" }[field];
+const SORT_FIELD_NAMES: { readonly [Field in Exclude<UsageSortField, "period">]: string } = {
+  costUsd: msg("Cost"),
+  totalTokens: msg("Tokens"),
+  label: msg("Name"),
+};
+
+function sortFieldName(
+  field: UsageSortField,
+  grouping: UsageTimeGrouping,
+  resolve: MessageResolver,
+): string {
+  return resolve(field === "period" ? GROUPING_NAMES[grouping] : SORT_FIELD_NAMES[field]);
 }
 
 /** How a row or heading is named: its text and the marks that tie it to the chart. */
@@ -136,6 +147,7 @@ export function layoutBreakdownTable(
   context: UsageLabelContext,
   chartSeries: UsageChartSeries,
 ) {
+  const resolve = context.resolve ?? mSource;
   const seriesDimensions = dimensions.filter((dimension) => dimension !== "period");
   // Periods have their own sort field, so names sort without them.
   const sorted = sortUsageRows(pivotUsage(entries, dimensions, context.grouping), sort, (row) =>
@@ -151,7 +163,10 @@ export function layoutBreakdownTable(
   const name = (row: UsagePivotRow, nameDimensions: readonly UsageDimension[]): BreakdownName => {
     const namesSeries = nameDimensions.some((dimension) => dimension !== "period");
     return {
-      text: dimensions.length === 0 ? "Total" : usageRowLabel(row, nameDimensions, context),
+      text:
+        dimensions.length === 0
+          ? resolve(msg("Total"))
+          : usageRowLabel(row, nameDimensions, context),
       color: namesSeries ? usageRowSeriesColor(chartSeries, row) : undefined,
       provider: nameDimensions.includes("model") ? row.provider : undefined,
     };
@@ -212,6 +227,8 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
   loadingProviders,
   onOpenModel,
 }: UsageBreakdownTableProps) {
+  const gt = useGT();
+  const m = useMessages();
   const [showAllRows, setShowAllRows] = useState(false);
   const { tableDimensions: dimensions, sort } = view;
   const table = layoutBreakdownTable(
@@ -222,6 +239,7 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
       grouping,
       timeZone,
       hour12,
+      resolve: m,
       ...(grouping === "hour"
         ? { hours: chartSeries.stack.columns.map(({ period }) => period) }
         : {}),
@@ -239,10 +257,12 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-medium text-foreground">Breakdown</h2>
+        <h2 className="text-sm font-medium text-foreground">
+          <T>Breakdown</T>
+        </h2>
         <div className="flex flex-wrap items-center gap-2">
           <ToggleGroup
-            aria-label="Break down by"
+            aria-label={gt`Break down by`}
             variant="segmented"
             multiple
             value={[...dimensions]}
@@ -257,7 +277,7 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
           >
             {USAGE_DIMENSIONS.map((dimension) => (
               <Toggle key={dimension} value={dimension}>
-                {dimension === "period" ? GROUPING_NAMES[grouping] : DIMENSION_NAMES[dimension]}
+                {m(dimension === "period" ? GROUPING_NAMES[grouping] : DIMENSION_NAMES[dimension])}
               </Toggle>
             ))}
           </ToggleGroup>
@@ -272,7 +292,7 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
       <div
         className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         role="region"
-        aria-label="Usage breakdown"
+        aria-label={gt`Usage breakdown`}
         tabIndex={0}
       >
         <table className="w-full text-sm">
@@ -280,27 +300,33 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
             <tr className="border-b border-border text-right text-xs text-muted-foreground">
               <th className="w-full py-2 text-left font-normal">
                 {dimensions.length === 0
-                  ? "Total"
+                  ? gt`Total`
                   : USAGE_DIMENSIONS.filter((dimension) => dimensions.includes(dimension))
                       .map((dimension) =>
-                        dimension === "period"
-                          ? GROUPING_NAMES[grouping]
-                          : DIMENSION_NAMES[dimension],
+                        m(
+                          dimension === "period"
+                            ? GROUPING_NAMES[grouping]
+                            : DIMENSION_NAMES[dimension],
+                        ),
                       )
                       .join(" · ")}
               </th>
-              <th className="py-2 pl-6 font-normal">Cost</th>
-              <th className="hidden py-2 pl-6 font-normal sm:table-cell">
-                {shareMetric === "cost" ? "Cost share" : "Token share"}
+              <th className="py-2 pl-6 font-normal">
+                <T>Cost</T>
               </th>
-              <th className="py-2 pl-6 font-normal">Tokens</th>
+              <th className="hidden py-2 pl-6 font-normal sm:table-cell">
+                {shareMetric === "cost" ? gt`Cost share` : gt`Token share`}
+              </th>
+              <th className="py-2 pl-6 font-normal">
+                <T>Tokens</T>
+              </th>
             </tr>
           </thead>
           {groups.length === 0 ? (
             <tbody>
               <tr>
                 <td colSpan={4} className="py-6 text-center text-muted-foreground">
-                  No activity in this window.
+                  <T>No activity in this window.</T>
                 </td>
               </tr>
             </tbody>
@@ -367,7 +393,9 @@ export const UsageBreakdownTable = memo(function UsageBreakdownTable({
       {truncated ? (
         <div>
           <Button size="xs" variant="ghost-muted" onClick={() => setShowAllRows(true)}>
-            Show all {formatCount(table.rowCount)} rows
+            <T>
+              Show all <Var>{formatCount(table.rowCount)}</Var> rows
+            </T>
           </Button>
         </div>
       ) : null}
@@ -410,7 +438,9 @@ function UsageFigureCells({
     <>
       <td className={cn(figures, "text-foreground")}>
         {isModelCostUnknown(totals) ? (
-          <span className="text-muted-foreground">Unpriced</span>
+          <span className="text-muted-foreground">
+            <T>Unpriced</T>
+          </span>
         ) : (
           formatUsd(totals.costUsd)
         )}
@@ -432,6 +462,8 @@ function UsageSortEditor({
   readonly grouping: UsageTimeGrouping;
   readonly onChange: (sort: readonly UsageSortCriterion[]) => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const replace = (index: number, criterion: UsageSortCriterion) =>
     onChange(sort.map((entry, position) => (position === index ? criterion : entry)));
   const unused = USAGE_SORT_FIELDS.find((field) => !sort.some((entry) => entry.field === field));
@@ -442,15 +474,15 @@ function UsageSortEditor({
       <PopoverTrigger render={<Button size="xs" variant="ghost-muted" />}>
         <ArrowUpDownIcon aria-hidden />
         {primary === undefined
-          ? "Sort"
-          : `${sortFieldName(primary.field, grouping)}${sort.length > 1 ? ` +${sort.length - 1}` : ""}`}
+          ? gt({ context: "verb, opens the sort editor" })`Sort`
+          : `${sortFieldName(primary.field, grouping, m)}${sort.length > 1 ? ` +${sort.length - 1}` : ""}`}
       </PopoverTrigger>
       <PopoverPopup align="end">
         <div className="flex flex-col gap-2 text-xs">
           {sort.map((criterion, index) => (
             <div key={criterion.field} className="flex items-center gap-1">
               <span className="w-14 shrink-0 text-muted-foreground">
-                {index === 0 ? "Sort by" : "Then by"}
+                {index === 0 ? gt`Sort by` : gt`Then by`}
               </span>
               <div className="w-36 shrink-0">
                 <Select
@@ -460,8 +492,8 @@ function UsageSortEditor({
                     if (field) replace(index, { field, direction: DEFAULT_DIRECTION[field] });
                   }}
                 >
-                  <SelectTrigger aria-label={`Sort field ${index + 1}`} size="xs">
-                    <SelectValue>{sortFieldName(criterion.field, grouping)}</SelectValue>
+                  <SelectTrigger aria-label={gt`Sort field ${{ position: index + 1 }}`} size="xs">
+                    <SelectValue>{sortFieldName(criterion.field, grouping, m)}</SelectValue>
                   </SelectTrigger>
                   <SelectPopup>
                     {USAGE_SORT_FIELDS.map((field) => (
@@ -472,7 +504,7 @@ function UsageSortEditor({
                           field !== criterion.field && sort.some((entry) => entry.field === field)
                         }
                       >
-                        {sortFieldName(field, grouping)}
+                        {sortFieldName(field, grouping, m)}
                       </SelectItem>
                     ))}
                   </SelectPopup>
@@ -481,8 +513,8 @@ function UsageSortEditor({
               <Button
                 size="icon-xs"
                 variant="ghost-muted"
-                aria-label={criterion.direction === "ascending" ? "Ascending" : "Descending"}
-                title={criterion.direction === "ascending" ? "Ascending" : "Descending"}
+                aria-label={criterion.direction === "ascending" ? gt`Ascending` : gt`Descending`}
+                title={criterion.direction === "ascending" ? gt`Ascending` : gt`Descending`}
                 onClick={() =>
                   replace(index, {
                     ...criterion,
@@ -499,8 +531,8 @@ function UsageSortEditor({
               <Button
                 size="icon-xs"
                 variant="ghost-muted"
-                aria-label="Move up"
-                title="Move up"
+                aria-label={gt`Move up`}
+                title={gt`Move up`}
                 disabled={index === 0}
                 onClick={() =>
                   onChange([
@@ -516,8 +548,8 @@ function UsageSortEditor({
               <Button
                 size="icon-xs"
                 variant="ghost-muted"
-                aria-label="Remove"
-                title="Remove"
+                aria-label={gt`Remove`}
+                title={gt`Remove`}
                 disabled={sort.length === 1}
                 onClick={() => onChange(sort.filter((_, position) => position !== index))}
               >
@@ -536,7 +568,7 @@ function UsageSortEditor({
               }}
             >
               <PlusIcon aria-hidden />
-              Add
+              <T context="adds a sort criterion">Add</T>
             </Button>
           </div>
         </div>
