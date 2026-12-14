@@ -54,7 +54,14 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
         mSource,
       );
       if (!access.canReadDiagnostics) {
-        statuses.push({ environmentId, label, isConnected, isConnecting, ...access, summary: null });
+        statuses.push({
+          environmentId,
+          label,
+          isConnected,
+          isConnecting,
+          ...access,
+          summary: null,
+        });
         continue;
       }
       const result = get(
