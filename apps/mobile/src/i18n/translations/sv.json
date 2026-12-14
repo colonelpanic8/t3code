@@ -14094,5 +14094,7 @@
   "6d35a55193636fff": "Prata med en agent som kan se och agera i alla dina anslutna miljöer. Välj miljön som är värd för samtalet.",
   "602c4efa1da4bf91": "Ingen ansluten miljö stöder Liveröst. Uppdatera dina T3 Code-servrar för att aktivera det.",
   "6248c476f83eb3c4": "Liveröstsamtalet misslyckades.",
-  "88841ce439f19894": "Starta Liveröst"
+  "88841ce439f19894": "Starta Liveröst",
+  "af6bacc949867547": "Låt EVA köra trådar",
+  "b93fb957abc27fc5": "EVA-assistenten kan starta trådar och skicka meddelanden utan att öppna T3 Code, även när telefonen är låst. Endast den signerade EVA-appen kan använda detta."
 }

@@ -15333,5 +15333,7 @@
   "6d35a55193636fff": "Rozmawiaj z agentem, który widzi wszystkie połączone środowiska i może w nich działać. Wybierz środowisko, które hostuje połączenie.",
   "602c4efa1da4bf91": "Żadne połączone środowisko nie obsługuje funkcji Głos na żywo. Zaktualizuj serwery T3 Code, aby ją włączyć.",
   "6248c476f83eb3c4": "Połączenie Głos na żywo nie powiodło się.",
-  "88841ce439f19894": "Uruchom Głos na żywo"
+  "88841ce439f19894": "Uruchom Głos na żywo",
+  "af6bacc949867547": "Pozwól EVA uruchamiać wątki",
+  "b93fb957abc27fc5": "Asystent EVA może uruchamiać wątki i wysyłać wiadomości bez otwierania T3 Code, nawet gdy telefon jest zablokowany. Może z tego korzystać tylko podpisana aplikacja EVA."
 }
