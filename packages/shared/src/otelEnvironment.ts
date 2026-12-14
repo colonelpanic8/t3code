@@ -376,7 +376,11 @@ export const resolveSignalEndpoint = (
   otel: OtelEnvironment,
   signal: SignalName,
   t3: { readonly url: string | undefined; readonly export: SignalExport },
-  fallback: { readonly bootstrapUrl: string | undefined; readonly settingsUrl: string | undefined },
+  fallback: {
+    readonly bootstrapUrl: string | undefined;
+    readonly configEndpoint?: Pick<SignalEndpoint, "url" | "export"> | undefined;
+    readonly settingsUrl: string | undefined;
+  },
 ): SignalEndpoint | undefined => {
   if (otel.disabled) {
     return undefined;
@@ -402,11 +406,21 @@ export const resolveSignalEndpoint = (
       const settingsUrl = blankAsUnset(fallback.settingsUrl);
       // The desktop forwards the saved setting as its bootstrap URL, so only a differing one is
       // the desktop's own.
-      const url = blankAsUnset(fallback.bootstrapUrl) ?? settingsUrl;
-      if (url === undefined) return undefined;
-      if (url !== settingsUrl) return { url, export: t3.export, source: "bootstrap" };
+      const bootstrapUrl = blankAsUnset(fallback.bootstrapUrl);
+      if (bootstrapUrl !== undefined && bootstrapUrl !== settingsUrl) {
+        return { url: bootstrapUrl, export: t3.export, source: "bootstrap" };
+      }
+      const configUrl = blankAsUnset(fallback.configEndpoint?.url);
+      if (
+        bootstrapUrl === undefined &&
+        configUrl !== undefined &&
+        fallback.configEndpoint !== undefined
+      ) {
+        return { url: configUrl, export: fallback.configEndpoint.export, source: "settings" };
+      }
+      if (settingsUrl === undefined) return undefined;
       // A saved endpoint is not the operator's, so it does not get their T3CODE_OTLP_HEADERS.
-      return { url, export: { ...t3.export, headers: undefined }, source: "settings" };
+      return { url: settingsUrl, export: { ...t3.export, headers: undefined }, source: "settings" };
     },
   });
 };
