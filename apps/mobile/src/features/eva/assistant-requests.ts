@@ -95,7 +95,6 @@ const StartThreadPlan = Schema.Struct({
       mode: Schema.Literal("worktree"),
       projectCwd: Schema.String,
       baseBranch: Schema.String,
-      branch: Schema.String,
     }),
   ]),
 });
@@ -199,7 +198,6 @@ export type CurrentBranch =
 export interface AssistantEnvironmentClient extends ThreadActionEnvironment {
   project(projectId: string): EnvironmentProject | null;
   currentBranch(cwd: string): Promise<CurrentBranch>;
-  newWorktreeBranchName(): string;
   /** Not deduplicated by the server: repeating it must reuse what an earlier run made. */
   prepareWorkspace(request: WorkspaceRequest): Promise<PreparedWorkspace>;
   startThread(plan: StartThreadPlan): Promise<DispatchOutcome>;
@@ -308,7 +306,6 @@ export async function planStartThread(input: {
       mode: "worktree",
       projectCwd: project.workspaceRoot,
       baseBranch,
-      branch: environment.newWorktreeBranchName(),
     };
   }
   const ids = assistantRequestIds(input.key);
@@ -366,7 +363,7 @@ function createdThreadUpdate(
       id: plan.threadId as EnvironmentThreadShell["id"],
       projectId: plan.projectId as EnvironmentThreadShell["projectId"],
       title: plan.title,
-      branch: plan.workspace.branch,
+      branch: plan.workspace.mode === "local" ? plan.workspace.branch : null,
       worktreePath: null,
       modelSelection: plan.modelSelection as ModelSelection,
       runtime: null,

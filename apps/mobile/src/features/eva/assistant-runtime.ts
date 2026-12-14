@@ -19,14 +19,12 @@ import {
   ThreadId,
   type ModelSelection,
 } from "@t3tools/contracts";
-import { buildTemporaryWorktreeBranchName } from "@t3tools/shared/git";
 import * as Cause from "effect/Cause";
 import { AsyncResult, type Atom } from "effect/reactivity";
 
 import { environmentCatalog } from "../../connection/catalog";
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { buildProjectThreadStartTurnInput } from "../../lib/projectThreadStartTurn";
-import { randomHex } from "../../lib/uuid";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentPresentations } from "../../state/presentation";
 import { environmentProjects } from "../../state/projects";
@@ -179,10 +177,9 @@ function startThreadInput(plan: StartThreadPlan) {
     runtimeMode: plan.runtimeMode,
     interactionMode: plan.interactionMode,
     workspaceMode: plan.workspace.mode,
-    branch: worktree?.baseBranch ?? plan.workspace.branch,
+    branch: plan.workspace.mode === "worktree" ? plan.workspace.baseBranch : plan.workspace.branch,
     worktreePath: plan.workspace.mode === "local" ? (plan.workspace.worktreePath ?? null) : null,
     startFromOrigin: false,
-    worktreeBranchName: worktree?.branch ?? "",
   });
   return {
     ...input,
@@ -434,7 +431,6 @@ function environmentClient(
     providers: () =>
       appAtomRegistry.get(serverEnvironment.configValueAtom(environmentId))?.providers ?? [],
     currentBranch: (cwd) => currentBranch(environmentId, cwd),
-    newWorktreeBranchName: () => buildTemporaryWorktreeBranchName(randomHex),
     threadProjection: (threadId) => readThreadMessages(environmentId, threadId),
     prepareWorkspace: (request) => prepareWorkspace(environmentId, request),
     dispatchThreadAction: (plan) => dispatchThreadAction(environmentId, plan),
