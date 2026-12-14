@@ -14326,5 +14326,7 @@
   "2856eaec062492f4": "Projekte konnten nicht geladen werden",
   "a20db2ec4e457672": "Projekte werden geladen",
   "2756cf9333ee6462": "Projekte werden aus der ausgewählten Umgebung geladen.",
-  "de173ba7c2adbf18": "Die ausgewählte Umgebung hat keine Projekte gemeldet."
+  "de173ba7c2adbf18": "Die ausgewählte Umgebung hat keine Projekte gemeldet.",
+  "af6bacc949867547": "EVA Threads ausführen lassen",
+  "b93fb957abc27fc5": "Der EVA-Assistent kann Threads starten und Nachrichten senden, ohne T3 Code zu öffnen, auch wenn das Telefon gesperrt ist. Nur die signierte EVA-App kann dies nutzen."
 }
