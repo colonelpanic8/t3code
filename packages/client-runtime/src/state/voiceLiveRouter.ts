@@ -58,6 +58,7 @@ export function classifyVoiceLiveExecuteTarget(
     return {
       ok: false,
       errorCode: "unknown_host",
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- tool result read by the voice model
       errorMessage: "No connected environment matches the requested host.",
     };
   }
@@ -65,6 +66,7 @@ export function classifyVoiceLiveExecuteTarget(
     return {
       ok: false,
       errorCode: "host_offline",
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- tool result read by the voice model
       errorMessage: `${host.label} is not connected right now.`,
     };
   }
@@ -72,6 +74,7 @@ export function classifyVoiceLiveExecuteTarget(
     return {
       ok: false,
       errorCode: "tool_execution_unsupported",
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- tool result read by the voice model
       errorMessage: `${host.label} does not support Live Voice tool execution.`,
     };
   }
@@ -92,6 +95,7 @@ export function describeVoiceLiveFailure(cause: Cause.Cause<unknown>): string {
   ) {
     return error.message;
   }
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- tool result for the voice model and fallback for server-authored error text
   return "The request failed.";
 }
 
@@ -124,6 +128,7 @@ export function routeVoiceLiveRequest<R, E>(
                 onNone: (): VoiceLiveRouteOutcome => ({
                   ok: false,
                   errorCode: "target_request_failed",
+                  // oxlint-disable-next-line t3code/no-untranslated-copy -- tool result read by the voice model
                   errorMessage: `${target.host.label} did not answer within ${routeRequest.timeoutMs}ms.`,
                 }),
                 onSome: (result): VoiceLiveRouteOutcome => ({
