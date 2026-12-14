@@ -353,43 +353,70 @@ export function resolveChatShortcutCommand(
   return shadow !== null && projectScriptIdFromCommand(shadow) === null ? shadow : activeCommand;
 }
 
+/**
+ * Apple's glyphs for the non-letter keys, from Apple's Human Interface
+ * Guidelines. Keys with no established glyph (function keys, punctuation) keep
+ * their word form.
+ */
+const SHORTCUT_KEY_SYMBOLS: Readonly<Record<string, string>> = {
+  " ": "␣",
+  space: "␣",
+  arrowdown: "↓",
+  arrowleft: "←",
+  arrowright: "→",
+  arrowup: "↑",
+  backspace: "⌫",
+  delete: "⌦",
+  end: "↘",
+  enter: "⏎",
+  esc: "⎋",
+  escape: "⎋",
+  home: "↖",
+  pagedown: "⇟",
+  pageup: "⇞",
+  return: "⏎",
+  tab: "⇥",
+};
+
 export function formatShortcutKeyLabel(key: string): string {
-  if (key === " ") return "Space";
+  const symbol = SHORTCUT_KEY_SYMBOLS[key];
+  if (symbol) return symbol;
   if (key.length === 1) return key.toUpperCase();
-  if (key === "escape") return "Esc";
-  if (key === "arrowup") return "Up";
-  if (key === "arrowdown") return "Down";
-  if (key === "arrowleft") return "Left";
-  if (key === "arrowright") return "Right";
-  if (key === "pageup") return "PageUp";
-  if (key === "pagedown") return "PageDown";
   return key.slice(0, 1).toUpperCase() + key.slice(1);
 }
 
+/**
+ * Shortcuts render Apple-style everywhere: modifier and key glyphs in Apple's
+ * canonical order, on every platform. `mod+shift+e` is `⌃⇧E` on Linux/Windows
+ * and `⇧⌘E` on macOS. A non-mac meta/super key has no Apple glyph, so it stays
+ * the word "Super" rather than borrowing `⌘`.
+ */
 export function formatShortcutKeyParts(
   shortcut: KeybindingShortcut,
   platform = navigator.platform,
 ): readonly string[] {
   const useMetaForMod = isMacPlatform(platform);
-  const showCtrl = shortcut.ctrlKey || (shortcut.modKey && !useMetaForMod);
-  const showAlt = shortcut.altKey;
-  const showShift = shortcut.shiftKey;
-  const showMeta = shortcut.metaKey || (shortcut.modKey && useMetaForMod);
   const parts: string[] = [];
-  if (showCtrl) parts.push(useMetaForMod ? "\u2303" : "Ctrl");
-  if (showAlt) parts.push(useMetaForMod ? "\u2325" : "Alt");
-  if (showShift) parts.push(useMetaForMod ? "\u21e7" : "Shift");
-  if (showMeta) parts.push(useMetaForMod ? "\u2318" : "Meta");
+  if (shortcut.ctrlKey || (shortcut.modKey && !useMetaForMod)) parts.push("\u2303");
+  if (shortcut.altKey) parts.push("\u2325");
+  if (shortcut.shiftKey) parts.push("\u21e7");
+  if (useMetaForMod && (shortcut.metaKey || shortcut.modKey)) parts.push("\u2318");
+  if (!useMetaForMod && shortcut.metaKey) parts.push("Super");
   parts.push(formatShortcutKeyLabel(shortcut.key));
   return parts;
 }
 
+/** Glyphs join with no separators; a non-mac "Super" word is `+`-delimited. */
 export function formatShortcutLabel(
   shortcut: KeybindingShortcut,
   platform = navigator.platform,
 ): string {
   const parts = formatShortcutKeyParts(shortcut, platform);
-  return isMacPlatform(platform) ? parts.join("") : parts.join("+");
+  if (isMacPlatform(platform) || !shortcut.metaKey) return parts.join("");
+  const superIndex = parts.length - 2;
+  return [parts.slice(0, superIndex).join(""), ...parts.slice(superIndex)]
+    .filter(Boolean)
+    .join("+");
 }
 
 export function shortcutLabelForCommand(
