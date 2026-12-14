@@ -16,6 +16,7 @@ Usage aggregates history across Codex, Claude Code, Grok Build, OpenCode, Antigr
 - **Custom data directories**: Honors `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `GROK_HOME`, `PI_CODING_AGENT_DIR` / `PI_CODING_AGENT_SESSION_DIR`, `OPENCODE_DATA_DIR`, `ANTIGRAVITY_DATA_DIR`, and `XDG_DATA_HOME` (Muse). Use absolute or `~/` paths. Set `T3CODE_HOST_ID` to pin a container's host identity.
 - **Disconnected environments**: Environments that are disconnected or cannot report usage are listed separately; their last reported usage stays in the totals when available. If no selected environment can report usage, the page says usage is unavailable instead of showing zero activity.
 - **Exclusions**: Codex and Claude Code 2.0.63+ text-generation runs (titles, commits, PR text, review guides) are not included.
+- **Last reported usage**: After a reload, web and desktop show each environment's usage from earlier the same day dimmed until it answers again. A page left open past midnight moves its window to the new day.
 
 ## Custom model prices and filtering
 
