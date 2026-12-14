@@ -10,6 +10,7 @@ import {
   shortCommit,
 } from "@t3tools/client-runtime/assembly-build";
 import Constants from "expo-constants";
+import { T, useGT } from "gt-react-native";
 import type { ReactNode } from "react";
 import { Linking, Pressable, View } from "react-native";
 
@@ -88,6 +89,7 @@ function BuildRow({
 }
 
 function AssemblyBuildCards({ build }: { build: AssemblyBuild }) {
+  const gt = useGT();
   const forkRemote = build.fork?.remote ?? null;
   const { upstream } = build;
   const upstreamDetails = [upstream.subject, upstream.tag].filter(
@@ -96,10 +98,14 @@ function AssemblyBuildCards({ build }: { build: AssemblyBuild }) {
 
   return (
     <>
-      <SettingsSection title="Assembly build">
+      <SettingsSection title={gt`Assembly build`}>
         <BuildRow
           first
-          title={<Text className="text-base text-foreground">Assembled commit</Text>}
+          title={
+            <Text className="text-base text-foreground">
+              <T>Assembled commit</T>
+            </Text>
+          }
           commit={
             build.commit === null ? null : (
               <CommitLink remote={forkRemote} commit={build.commit} date={build.commitDate} />
@@ -108,7 +114,7 @@ function AssemblyBuildCards({ build }: { build: AssemblyBuild }) {
         >
           {build.commit === null ? (
             <Text className="text-sm text-foreground-muted">
-              This build was not made from a published commit.
+              <T>This build was not made from a published commit.</T>
             </Text>
           ) : (
             <View className="flex-row flex-wrap gap-x-3">
@@ -124,7 +130,7 @@ function AssemblyBuildCards({ build }: { build: AssemblyBuild }) {
                 url={githubCompareUrl(forkRemote, upstream.commit, build.commit)}
                 className="text-sm"
               >
-                Diff from upstream
+                <T>Diff from upstream</T>
               </GitHubLink>
             </View>
           )}
@@ -132,7 +138,9 @@ function AssemblyBuildCards({ build }: { build: AssemblyBuild }) {
         <BuildRow
           title={
             <>
-              <Text className="text-base text-foreground">Upstream base</Text>
+              <Text className="text-base text-foreground">
+                <T>Upstream base</T>
+              </Text>
               <GitHubLink url={githubBranchUrl(upstream.remote, upstream.ref)} className="text-sm">
                 {upstream.ref}
               </GitHubLink>
@@ -147,8 +155,8 @@ function AssemblyBuildCards({ build }: { build: AssemblyBuild }) {
       </SettingsSection>
 
       <SettingsSection
-        title={`Carried branches (${build.entries.length})`}
-        footer="Merged in this order on top of the upstream base."
+        title={gt`Carried branches (${{ count: build.entries.length }})`}
+        footer={gt`Merged in this order on top of the upstream base.`}
       >
         {build.entries.map((entry, index) => {
           const remote = assemblyEntryRemote(build, entry);

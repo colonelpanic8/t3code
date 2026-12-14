@@ -1,3 +1,4 @@
+import { T, useGT, Var } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -58,6 +59,7 @@ function CommitLink({
 export const ASSEMBLY_BUILD = parseAssemblyBuild(import.meta.env.T3CODE_ASSEMBLY_BUILD);
 
 export function AboutAssemblyBuildSection({ build }: { build: AssemblyBuild }) {
+  const gt = useGT();
   const forkRemote = build.fork?.remote ?? null;
   const { upstream } = build;
   const upstreamDetails = [upstream.subject, upstream.tag].filter(
@@ -65,24 +67,26 @@ export function AboutAssemblyBuildSection({ build }: { build: AssemblyBuild }) {
   );
 
   return (
-    <SettingsSection id="assembly-build" title="Assembly build">
+    <SettingsSection id="assembly-build" title={gt`Assembly build`}>
       <SettingsRow
-        title="Assembled commit"
+        title={gt`Assembled commit`}
         description={
           build.commit === null ? (
-            "This build was not made from a published commit."
+            gt`This build was not made from a published commit.`
           ) : (
             <span className="inline-flex flex-wrap items-baseline gap-x-2">
               {build.fork ? (
                 <span>
-                  Published to{" "}
-                  <ExternalLink href={githubBranchUrl(forkRemote, build.fork.branch)}>
-                    {build.fork.branch}
-                  </ExternalLink>
+                  <T>
+                    Published to{" "}
+                    <ExternalLink href={githubBranchUrl(forkRemote, build.fork.branch)}>
+                      <Var>{build.fork.branch}</Var>
+                    </ExternalLink>
+                  </T>
                 </span>
               ) : null}
               <ExternalLink href={githubCompareUrl(forkRemote, upstream.commit, build.commit)}>
-                Diff from upstream
+                <T>Diff from upstream</T>
               </ExternalLink>
             </span>
           )
@@ -96,10 +100,12 @@ export function AboutAssemblyBuildSection({ build }: { build: AssemblyBuild }) {
       <SettingsRow
         title={
           <span>
-            Upstream base{" "}
-            <ExternalLink href={githubBranchUrl(upstream.remote, upstream.ref)}>
-              {upstream.ref}
-            </ExternalLink>
+            <T>
+              Upstream base{" "}
+              <ExternalLink href={githubBranchUrl(upstream.remote, upstream.ref)}>
+                <Var>{upstream.ref}</Var>
+              </ExternalLink>
+            </T>
           </span>
         }
         description={upstreamDetails.join(" · ")}
@@ -108,8 +114,8 @@ export function AboutAssemblyBuildSection({ build }: { build: AssemblyBuild }) {
         }
       />
       <SettingsRow
-        title={`Carried branches (${build.entries.length})`}
-        description="Merged in this order on top of the upstream base."
+        title={gt`Carried branches (${{ count: build.entries.length }})`}
+        description={gt`Merged in this order on top of the upstream base.`}
       >
         <ol className="divide-y divide-border/60 py-1">
           {build.entries.map((entry) => {
