@@ -12714,6 +12714,9 @@
   "004a7c346792b455": ["Can't reach ", ["environment"]],
   "b0ef7fe4b1bf4c1d": "The thread opens once it connects.",
   "4f612bf1873cfdc6": "Retrying…",
+  "5fda12cba3ce118e": "This environment is hidden",
+  "5405e175bb8390b5": ["Show ", ["label"], " to open this thread."],
+  "54867d7f40248637": ["Show ", ["label"], " for this session"],
   "4e7c2a355bae7758": ["Subagent of ", ["title"]],
   "6dc6e15aee107fc5": ["From ", ["origin"]],
   "41205c2f80ac7c09": "Could not resume thread",
@@ -13561,6 +13564,32 @@
   "3d1392e11980eefe": "This file is encrypted. Paste the fleet enrollment key from your backup to open it.",
   "5827fc8628c435a6": ["Expires ", { "i": 1, "v": "v" }],
   "bf999abdf1560150": "Only join if you expected these machines.",
+  "4bdbc8439bd24a34": "Could not import groups",
+  "8897f1a9f4d8b3d5": "Environment groups",
+  "5017862c2440b630": "Visibility lasts until the app restarts. Hidden environments stay connected and their work keeps running.",
+  "3a1e3f9e217d3a2b": "Retry loading groups",
+  "0118d7f880284aac": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " environment · Visible by default"],
+        "other": [["count"], " environments · Visible by default"]
+      }
+    ]
+  ],
+  "324b3984a72f7bec": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " environment · Hidden by default"],
+        "other": [["count"], " environments · Hidden by default"]
+      }
+    ]
+  ],
+  "e393bff44afcc3a2": "Reset visibility",
+  "84d12d339f4a2ba0": "Import groups",
   "3b4b7b3a42fdd919": ["Unpin ", ["title"]],
   "d026e4c5624bd14c": ["Pin ", ["title"]],
   "4b3c32488aeb6888": ["This device's session on ", ["host"], " expired"],

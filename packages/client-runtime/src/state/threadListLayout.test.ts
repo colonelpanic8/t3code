@@ -8,6 +8,7 @@ import {
   buildThreadListRowItems,
   changeThreadSwipe,
   DEFAULT_THREAD_SWIPES,
+  filterVisibleThreadListThreads,
   partitionThreadList,
   resolveThreadSwipeButtons,
   threadTitleActions,
@@ -187,4 +188,29 @@ describe("buildThreadListItems", () => {
       `${settledOpen!.id}:end=true:active=true:wake=false:div=false`,
     ]);
   });
+});
+
+it("filters threads by multiple scopedEnvironmentIds in filterVisibleThreadListThreads and partitionThreadList", () => {
+  const envA = EnvironmentId.make("environment-a");
+  const envB = EnvironmentId.make("environment-b");
+  const envC = EnvironmentId.make("environment-c");
+  const threadA = { ...active!, environmentId: envA };
+  const threadB = { ...working!, environmentId: envB };
+  const threadC = { ...pinned!, environmentId: envC, pinnedAt: "2026-06-01T00:00:00.000Z" };
+
+  const scoped = new Set([envA, envC]);
+  expect(
+    filterVisibleThreadListThreads([threadA, threadB, threadC], {
+      scopedEnvironmentIds: scoped,
+    }).map((thread) => thread.environmentId),
+  ).toEqual([envA, envC]);
+
+  const partitioned = partitionThreadList({
+    threads: [threadA, threadB, threadC],
+    now: NOW,
+    scopedEnvironmentIds: scoped,
+  });
+  expect(partitioned.visibleThreads.map((thread) => thread.environmentId)).toEqual([envA, envC]);
+  expect(partitioned.pinnedThreads.map((thread) => thread.environmentId)).toEqual([envC]);
+  expect(partitioned.activeThreads.map((thread) => thread.environmentId)).toEqual([envA]);
 });
