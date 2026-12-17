@@ -7807,10 +7807,16 @@
   "67869bdb794465ef": "Thread search results",
   "234faf7d865dd9e7": "Couldn't search thread messages",
   "783b07af89f80cc1": "No threads found",
+  "658c2224cb7963c3": "No active threads in this filter",
+  "54e3c2b830383218": "No threads in this filter yet",
   "ca631f58b4dc43da": "No active threads in these projects",
   "90ed733a01d81862": ["No active threads in ", ["project"]],
   "88ebc386a522f422": "No threads in these projects yet",
   "cbe7b2d6bc34a814": ["No threads in ", ["project"], " yet"],
+  "fd60d0176a7aafce": "No active threads on these environments",
+  "cf9f619d923e517d": ["No active threads on ", ["environment"]],
+  "1060736c9514bdd2": "No threads on these environments yet",
+  "bde993d8a8360e4e": ["No threads on ", ["environment"], " yet"],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -7831,6 +7837,7 @@
   "b655b62eded46c1a": "Could not load older threads. Retry",
   "08ff4b5e32bc46b8": "No matching projects.",
   "6392f9e0f61ae70c": "No projects yet",
+  "3fe9728594a7340c": "Clear filters",
   "19df05d390e2c3ae": "Show all projects",
   "84fa7d3765db7e84": "No threads yet",
   "5a1318ba39deca58": [
@@ -8978,6 +8985,9 @@
   "636ff2633ab8e813": "Use bundled frontend",
   "e1ee7933d7e81c9e": "Error report",
   "dc51ec5b41e61ba0": "Home",
+  "c103372644b38441": "Your environment groups are hidden",
+  "19163f6c4871e3d8": "Show a group in Connections to bring its projects and threads into view.",
+  "2def50d4868ee6a0": "Manage environment groups",
   "a1c2e064ead9e88d": "Couldn’t start a new thread",
   "c9f0735ef91f895b": "The project is still available. Try opening the draft again.",
   "b3036052b23a9f21": "Could not open the link",
@@ -16702,6 +16712,35 @@
   "a0115a6c72e4a254": "Sessions bill the project's Expo account. \"From the thread's project\" reads extra.eas.projectId from the project's app config.",
   "0e195fc3051aab63": "Expo Simulators needs a paid Expo account. A session runs for up to 115 minutes and stops early when it is idle for the idle minutes, so idle minutes must be less than session minutes.",
   "51871067d54921fa": "Saving restarts this host and stops its running sessions.",
+  "8897f1a9f4d8b3d5": "Environment groups",
+  "ddef604ffce76eac": "Import environment groups",
+  "3b1d24de76a24f01": "Could not read the group file.",
+  "92e00e21b49d7d70": "Could not load environment groups",
+  "dd1c427ad2264be6": "Retry to restore your configured visibility.",
+  "2f01e1eb91c3d514": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " environment · ", ["missingCount"], " not saved on this device"],
+        "other": [["count"], " environments · ", ["missingCount"], " not saved on this device"]
+      }
+    ]
+  ],
+  "2cc08647bf57a097": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " environment"], "other": [["count"], " environments"] }
+    ]
+  ],
+  "54867d7f40248637": ["Show ", ["label"], " for this session"],
+  "4834b47aca24c026": "Reset visibility",
+  "597eb9205f164739": "Import groups",
+  "ef3eb9bbde420a6f": "Show or hide groups for this session. Connections and running work stay active. Reloading or restarting restores the declared defaults.",
+  "d435b58b9654da62": "Shown by default",
+  "f09a137cd80710a4": "Hidden by default",
+  "03aef69acc3bac4e": "Import a group declaration or set environmentGroups in your client settings.",
   "36e52cafc2686202": "Connect to this environment to change its icon.",
   "3668294eefc55e68": "Your session on this environment cannot change its settings.",
   "9296fad97c2a6585": "detected",
@@ -21152,6 +21191,7 @@
   "f3ad6fb1c4a347e5": "localhost loopback port forwarding open on this device browser tabs stream security",
   "c9830652a255727f": "connections server backend local remote access administrative permissions scope pairing links qr code authorized clients sessions revoke endpoint",
   "7a08bf5ecf7df3eb": "link peer another machine vps agents work there handoff pairing code",
+  "fc28825bf38f8b47": "machines groups family visibility show hide session defaults declarative import",
   "e20f0878193be8ee": "add pair backend host code ssh config agent tunnel saved t3 connect",
   "4bfcc5874edbfbc4": "Load balancing",
   "71d313d6073a3f20": "automatic machine environment resources cpu memory capacity preference weight shared projects",
@@ -21233,6 +21273,22 @@
   ],
   "edb38fdc9f7c97fa": "Unsent draft",
   "90a349d827d1dcf5": "Discard draft",
+  "8d47b0931ba49de4": ["Environments: ", ["environments"]],
+  "fd3b1cff76b7b37f": [
+    "Environments (",
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " hidden group"], "other": [["count"], " hidden groups"] }
+    ],
+    ")"
+  ],
+  "8c8b51efe337c0ca": "Search environments...",
+  "14e18b1d49893f00": ["Hide ", ["group"], " for this session"],
+  "9bde7e4265e0d9d0": ["Show ", ["group"], " for this session"],
+  "2a77840dab9695b4": "No matching environments.",
+  "baa7f4c5029d2c34": "Hidden",
+  "f73d6b88be0287ff": "Reset group visibility",
   "849be05c37ee95a4": "Dropping folders needs the desktop app",
   "02851d34961b46f1": "Browsers do not share folder paths. Use Add project to choose a folder.",
   "559c03ba240f117f": "This computer's server is not connected yet",
@@ -23118,6 +23174,9 @@
   "d1f5354a78226035": "This thread is in its own window",
   "8f854df0cff4fba4": "Bring back here",
   "42b160509203f90d": "Show window",
+  "bcaa4abe78b19e62": "This environment is hidden",
+  "7fab00db7060c5b7": ["Show ", { "i": 1, "v": "v" }, " to open this thread."],
+  "71b62e3df3db9731": ["Show ", { "i": 1, "v": "v" }, " for this session"],
   "4e4aef4304d3d46b": "Return to main window",
   "fdce7a834dd0dc4e": "Pop out into window",
   "1fc9a5b50f2757e7": "Could not open the thread window",

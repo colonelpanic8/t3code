@@ -9,8 +9,10 @@ import {
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
-import { T, useMessages } from "gt-react";
+import { T, useMessages, Var } from "gt-react";
 import { useEffect, useState } from "react";
+import { environmentCatalog } from "../connection/catalog";
+import { useAtomCommand } from "../state/use-atom-command";
 
 import ChatView from "./ChatView";
 import { PoppedOutThreadState } from "./ThreadPopoutHost";
@@ -87,6 +89,57 @@ export function ThreadRouteView({
 }: {
   target: ThreadRouteTarget;
   background?: boolean;
+}) {
+  const groups = useAtomValue(environmentCatalog.groups.stateAtom);
+  const setVisible = useAtomCommand(environmentCatalog.groups.setVisible);
+  const draftEnvironmentId = useComposerDraftStore((store) =>
+    target.kind === "draft" ? store.getDraftSession(target.draftId)?.environmentId : undefined,
+  );
+  const environmentId =
+    target.kind === "server" ? target.threadRef.environmentId : draftEnvironmentId;
+  const hiddenGroup =
+    environmentId && groups.hiddenEnvironmentIds.has(environmentId)
+      ? Object.entries(groups.groups).find(([, group]) =>
+          group.environmentIds.includes(environmentId),
+        )
+      : undefined;
+  if (!groups.isReady) return null;
+  if (hiddenGroup) {
+    const [groupId, group] = hiddenGroup;
+    return (
+      <SidebarInset
+        className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh"
+        inert={background}
+      >
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>
+              <T>This environment is hidden</T>
+            </EmptyTitle>
+            <EmptyDescription>
+              <T>
+                Show <Var>{group.label}</Var> to open this thread.
+              </T>
+            </EmptyDescription>
+          </EmptyHeader>
+          <Button onClick={() => void setVisible({ groupId, visible: true })}>
+            <T>
+              Show <Var>{group.label}</Var> for this session
+            </T>
+          </Button>
+        </Empty>
+      </SidebarInset>
+    );
+  }
+  return <VisibleThreadRouteView target={target} background={background} />;
+}
+
+function VisibleThreadRouteView({
+  target,
+  background,
+}: {
+  target: ThreadRouteTarget;
+  background: boolean;
 }) {
   const navigate = useNavigate();
   // Matches still name the thread being left while a navigation away from it loads.
