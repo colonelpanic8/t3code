@@ -10194,6 +10194,7 @@
   "a77f3a8c8a54e566": "Przygotowywanie wątku pull requesta",
   "516ba3b741c07f77": "Nieprawidłowe dane wejściowe uruchomienia terminala",
   "49413c094f376c9d": "To środowisko nie mogło zgłosić użycia.",
+  "26c1b8861a284dc7": "To środowisko nie jest połączone. Sumy obejmują jego ostatnio zgłoszone użycie.",
   "78a3c5c5e2ef4710": "To połączenie nie może zmieniać wątków ani projektów.",
   "6299380f954608f7": "Nie udało się dotrzeć do tego środowiska. Spróbuj ponownie.",
   "697606d455431465": "Ten link logowania jest niekompletny",
@@ -23962,6 +23963,10 @@
   "75c9bfc379dc7215": "Wejście bez cache",
   "4d2f2a8680252882": "Wyjście",
   "3871b65032981a52": "Oszczędności cache",
+  "b8e822e8b45a7d19": [
+    ["environment"],
+    ": wyświetlane jest ostatnio zgłoszone użycie do czasu połączenia."
+  ],
   "59e2cb8caa77614c": [
     "Liczone raz w środowiskach współdzielących katalog transkrypcji: ",
     ["sources"]
