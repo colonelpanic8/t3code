@@ -7,7 +7,7 @@ import { Pressable, View } from "react-native";
 
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import type { ManageablePreferenceKey } from "../../persistence/mobile-preferences";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -37,7 +37,7 @@ const KEY_LABELS: Record<ManageablePreferenceKey, string> = {
   modelFavorites: msg("Favorite models"),
 };
 
-function formatUpdated(fetchedAt: number, resolve: MessageResolver = m): string {
+function formatUpdated(fetchedAt: number, resolve: MessageResolver): string {
   const minutes = Math.round((Date.now() - fetchedAt) / 60_000);
   if (minutes < 1) return resolve(msg("Updated just now"));
   if (minutes < 60) {
@@ -96,7 +96,7 @@ export function SettingsFeedSection() {
   };
 
   const track = () => {
-    const parsed = parseSettingsFeedUrl(draft);
+    const parsed = parseSettingsFeedUrl(draft, messages);
     if (Result.isFailure(parsed)) {
       setError(parsed.failure);
       return;
