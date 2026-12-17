@@ -12153,6 +12153,63 @@
   "b97458947ebf9019": "clone into host folders",
   "a9030c9eba6d00fd": "link machine",
   "1760c55a7a195c2c": "clone cache",
+  "1c085bdeaab3780e": "Your settings feed controls settings here. Change them in the feed, or stop tracking it in Settings → Environments.",
+  "93857e07ebd53d0c": "Hide test files in pull requests",
+  "205cc77213324bfe": "Merge method",
+  "6c0a71b163b635a6": "Live Activities",
+  "660d62a2c17be79f": "Theme",
+  "b273e3384d0a45e4": "Light theme",
+  "45d2d9d57aa31d93": "Dark theme",
+  "53c475b36f085364": "Terminal text size",
+  "10eb493f62df3497": "Message text size",
+  "404f91f0a7089cce": "Code text size",
+  "9fbb32643c0bd4b9": "Wrap code",
+  "35e215c75ee4d42c": "Follow-ups",
+  "6ce38d5573379b6c": "Project grouping mode",
+  "770c850eff75fc3e": "Working shelf",
+  "7610f9d5a26948e6": "Favorite models",
+  "0fc98cce5f790cc2": "Updated just now",
+  "bf26367fb20fe577": [
+    [
+      "count",
+      "plural",
+      { "one": ["Updated ", ["count"], " min ago"], "other": ["Updated ", ["count"], " min ago"] }
+    ]
+  ],
+  "218b4b042ddb628c": [
+    [
+      "count",
+      "plural",
+      { "one": ["Updated ", ["count"], " h ago"], "other": ["Updated ", ["count"], " h ago"] }
+    ]
+  ],
+  "e2307e2d42c9ae46": [
+    [
+      "count",
+      "plural",
+      { "one": ["Updated ", ["count"], " day ago"], "other": ["Updated ", ["count"], " days ago"] }
+    ]
+  ],
+  "eae79b999598c57a": "Stop tracking settings?",
+  "d4faefc321c2a60f": "Settings it controlled go back to the values you chose on this device.",
+  "6984ea1b81aefde0": "Stop tracking",
+  "76a939ab46baa789": "Settings feed",
+  "d4a729c9082e0ad1": "Settings feed address",
+  "b5a541811c35555d": "Track settings",
+  "28a58abf129ba793": "Not loaded yet",
+  "d50fd7c2e5af13f0": ["Controls: ", ["keys"]],
+  "28eb08f79c6fda98": "Refresh now",
+  "5d9b67f37fd89154": "Stop tracking",
+  "d833fbf8f34dc0a1": "Settings this file sets are read-only here and follow the file. An encrypted file opens with the fleet enrollment key.",
+  "fd802a708b4f9bf5": "Enter a plain https:// address.",
+  "f54adbf1dca9263a": "The settings feed is not valid JSON.",
+  "7a9dac18385b2c43": "The settings feed has no version.",
+  "87c69a92b84612ef": ["Unsupported settings feed version ", ["version"], "."],
+  "48f9fc57e258b744": "The settings feed has no preferences.",
+  "f95583a413dd4682": ["Could not download the settings feed (HTTP ", ["status"], ")."],
+  "3f79ac317762519f": "Downloading the settings feed timed out.",
+  "d8705f588d92a7cb": "Could not download the settings feed.",
+  "bfc458b487811543": "The settings feed is too large.",
   "356b52cd742988fa": "background compaction",
   "e35396ecf826c594": "Could not import shared content",
   "e081de9587c0d7b0": "The shared content could not be saved.",
