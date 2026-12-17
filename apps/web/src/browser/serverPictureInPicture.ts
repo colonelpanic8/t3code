@@ -7,11 +7,10 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { PREVIEW_POPOUT_WINDOW_NAME } from "@t3tools/contracts/preview";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { previewPdfAssetUrl } from "@t3tools/shared/preview";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 import { useSyncExternalStore } from "react";
 
 import { isElectron } from "~/env";
-import { m } from "~/i18n/messages";
 import { readPreviewStreamAccess } from "~/state/previewStream";
 import { readPreparedConnection } from "~/state/session";
 import { previewStateAtom, type ThreadPreviewState } from "~/previewStateStore";
@@ -182,9 +181,9 @@ function openServerPreviewWindow(input: OpenInput): void {
     PREVIEW_POPOUT_WINDOW_NAME,
     `popup,width=${POPOUT_WIDTH},height=${height}`,
   );
-  if (!popout) throw new Error(m(msg("The preview window could not be opened.")));
+  if (!popout) throw new Error(mSource(msg("The preview window could not be opened.")));
   const stopMirroring = mirrorAppearance(document, popout.document);
-  const fallbackTitle = m(msg("Browser preview"));
+  const fallbackTitle = mSource(msg("Browser preview"));
   popout.document.title = fallbackTitle;
   popout.document.body.style.cssText = "margin:0;height:100vh;overflow:hidden";
   const container = popout.document.createElement("div");
