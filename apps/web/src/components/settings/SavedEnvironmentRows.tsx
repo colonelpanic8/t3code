@@ -172,7 +172,7 @@ type SavedBackendBadge = {
 
 function savedBackendBadge(
   environment: EnvironmentPresentation,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): SavedBackendBadge {
   if (!environment.entry.enabled && environment.connection.phase !== "unsupported")
     return {
