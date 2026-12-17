@@ -4,9 +4,9 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import type { SecureStoreOptions } from "expo-secure-store";
-import { msg } from "gt-react-native";
+import { mSource, msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 
 /**
  * Owns the age identity that opens fleet enrollment files. The identity is
@@ -59,13 +59,17 @@ export class EnrollmentKeyError extends Schema.TaggedError<EnrollmentKeyError>()
   { reason: Schema.Literals(["invalid", "storage"]) },
 ) {
   override get message(): string {
+    return this.describe();
+  }
+
+  describe(resolve: MessageResolver = mSource): string {
     switch (this.reason) {
       case "invalid":
-        return m(
+        return resolve(
           msg`That is not an age identity. Paste the ${{ prefix: "AGE-SECRET-KEY" }} line from your backup.`,
         );
       case "storage":
-        return m(msg("Could not access the fleet enrollment key on this device."));
+        return resolve(msg("Could not access the fleet enrollment key on this device."));
     }
   }
 }
@@ -87,19 +91,23 @@ export class EnrollmentDecryptError extends Schema.TaggedError<EnrollmentDecrypt
   },
 ) {
   override get message(): string {
+    return this.describe();
+  }
+
+  describe(resolve: MessageResolver = mSource): string {
     switch (this.reason) {
       case "no-identity":
-        return m(msg("Import your fleet enrollment key first."));
+        return resolve(msg("Import your fleet enrollment key first."));
       case "not-a-recipient":
-        return m(msg("That file was not encrypted to this device's fleet enrollment key."));
+        return resolve(msg("That file was not encrypted to this device's fleet enrollment key."));
       case "corrupt":
-        return m(msg("That fleet enrollment file is damaged."));
+        return resolve(msg("That fleet enrollment file is damaged."));
       case "too-large":
-        return m(msg("That fleet enrollment file is too large."));
+        return resolve(msg("That fleet enrollment file is too large."));
       case "runtime-unsupported":
-        return m(msg("This device cannot open fleet enrollment files."));
+        return resolve(msg("This device cannot open fleet enrollment files."));
       case "storage":
-        return m(msg("Could not access the fleet enrollment key on this device."));
+        return resolve(msg("Could not access the fleet enrollment key on this device."));
     }
   }
 }

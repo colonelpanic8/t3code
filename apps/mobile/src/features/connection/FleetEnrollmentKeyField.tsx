@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
@@ -17,6 +17,7 @@ export function FleetEnrollmentKeyField(props: {
   readonly onImported: (recipient: AgeRecipient) => void;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const [identity, setIdentity] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -38,7 +39,7 @@ export function FleetEnrollmentKeyField(props: {
     if (!mounted.current) return;
     setSaving(false);
     if (Result.isFailure(result)) {
-      setError(result.failure.message);
+      setError(result.failure.describe(messages));
       return;
     }
     setIdentity("");
