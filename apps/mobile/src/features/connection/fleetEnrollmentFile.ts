@@ -1,8 +1,8 @@
 import { FLEET_ENROLLMENT_MAX_BYTES } from "@t3tools/shared/fleetEnrollment";
 import * as Result from "effect/Result";
-import { msg } from "gt-react-native";
+import { getMessages, mSource, msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { beginForegroundHandoff } from "../../lib/foreground-handoff";
 import { isAgeEncryptedFile } from "./fleetEnrollmentKey";
 import type { FleetEnrollmentUrl } from "./fleetEnrollmentLink";
@@ -59,6 +59,7 @@ const nativeDeps: FleetEnrollmentFileDeps = {
 export async function pickFleetEnrollmentFile(
   deps: FleetEnrollmentFileDeps = nativeDeps,
 ): Promise<Result.Result<Uint8Array, string> | null> {
+  const m = await getMessages();
   const endHandoff = beginForegroundHandoff();
   let uri: string;
   try {
@@ -82,7 +83,7 @@ export async function pickFleetEnrollmentFile(
   } catch {
     return Result.fail(m(msg("Could not read that file.")));
   }
-  return checkFleetEnrollmentFile(bytes);
+  return checkFleetEnrollmentFile(bytes, m);
 }
 
 /**
@@ -93,6 +94,7 @@ export async function downloadFleetEnrollmentFile(
   url: FleetEnrollmentUrl,
   deps: FleetEnrollmentFileDeps = nativeDeps,
 ): Promise<Result.Result<Uint8Array, string>> {
+  const m = await getMessages();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DOWNLOAD_TIMEOUT_MS);
   try {
@@ -106,6 +108,7 @@ export async function downloadFleetEnrollmentFile(
     }
     return checkFleetEnrollmentFile(
       await readStream(response.body, FLEET_ENROLLMENT_FILE_MAX_BYTES + 1),
+      m,
     );
   } catch {
     return Result.fail(
@@ -122,14 +125,17 @@ export async function downloadFleetEnrollmentFile(
  * Accepts an age file still to be decrypted. Sources read at most one byte
  * past `FLEET_ENROLLMENT_FILE_MAX_BYTES`, which this rejects.
  */
-export function checkFleetEnrollmentFile(bytes: Uint8Array): Result.Result<Uint8Array, string> {
+export function checkFleetEnrollmentFile(
+  bytes: Uint8Array,
+  resolve: MessageResolver = mSource,
+): Result.Result<Uint8Array, string> {
   if (!isAgeEncryptedFile(bytes)) {
     return Result.fail(
-      m(msg`That file is not an encrypted ${{ product: "T3 Code" }} fleet enrollment.`),
+      resolve(msg`That file is not an encrypted ${{ product: "T3 Code" }} fleet enrollment.`),
     );
   }
   return bytes.byteLength > FLEET_ENROLLMENT_FILE_MAX_BYTES
-    ? Result.fail(m(msg("That fleet enrollment file is too large.")))
+    ? Result.fail(resolve(msg("That fleet enrollment file is too large.")))
     : Result.succeed(bytes);
 }
 
