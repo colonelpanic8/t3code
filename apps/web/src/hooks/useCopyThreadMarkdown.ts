@@ -5,10 +5,9 @@ import {
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { threadTranscriptMarkdown } from "@t3tools/shared/threadTranscript";
-import { msg } from "gt-react";
+import { type M, msg, useMessages } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
-import { m } from "../i18n/messages";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { useAtomCommand } from "../state/use-atom-command";
 import { type ClipboardTarget, writeTextToClipboard } from "./useCopyToClipboard";
@@ -20,7 +19,7 @@ const THREAD_MARKDOWN_CLIPBOARD_TARGET: ClipboardTarget = {
   failureMessage: msg("Failed to copy thread as Markdown to the clipboard."),
 };
 
-function copyFailureToast(error: unknown) {
+function copyFailureToast(error: unknown, m: M) {
   toastManager.add(
     stackedThreadToast({
       type: "error",
@@ -31,6 +30,7 @@ function copyFailureToast(error: unknown) {
 }
 
 export function useCopyThreadMarkdown() {
+  const m = useMessages();
   const loadThreadTranscript = useAtomCommand(orchestrationEnvironment.threadTranscript, {
     reportFailure: false,
   });
@@ -40,7 +40,7 @@ export function useCopyThreadMarkdown() {
       input: { threadId: threadRef.threadId },
     });
     if (result._tag !== "Success") {
-      if (!isAtomCommandInterrupted(result)) copyFailureToast(squashAtomCommandFailure(result));
+      if (!isAtomCommandInterrupted(result)) copyFailureToast(squashAtomCommandFailure(result), m);
       return;
     }
     try {
@@ -55,7 +55,7 @@ export function useCopyThreadMarkdown() {
         description: result.value.title,
       });
     } catch (error) {
-      copyFailureToast(error);
+      copyFailureToast(error, m);
     }
   });
 }
