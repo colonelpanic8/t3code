@@ -64,6 +64,33 @@ describe("nextRemoteDesktopUpdateStep", () => {
     );
   });
 
+  it("reports a published build instead of downloading when updates are applied outside the app", () => {
+    assert.deepEqual(
+      nextRemoteDesktopUpdateStep(
+        makeState({
+          status: "available",
+          availableVersion: "bbbbbbbb",
+          manualUpdate: { url: "https://github.com/owner/fork/compare/a...b" },
+        }),
+        NO_ATTEMPTS,
+        null,
+      ),
+      {
+        action: "done",
+        outcome: "failed",
+        reason: "Build bbbbbbbb is published. This machine applies updates outside the app.",
+      },
+    );
+    assert.deepEqual(
+      nextRemoteDesktopUpdateStep(
+        makeState({ status: "up-to-date", manualUpdate: { url: null } }),
+        { checks: 1, downloads: 0 },
+        null,
+      ),
+      { action: "done", outcome: "up-to-date" },
+    );
+  });
+
   it("installs only from the downloaded status the updater will accept", () => {
     assert.deepEqual(
       nextRemoteDesktopUpdateStep(
