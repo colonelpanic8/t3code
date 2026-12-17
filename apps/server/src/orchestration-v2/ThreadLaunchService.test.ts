@@ -36,6 +36,7 @@ import {
 } from "../workspace/TaskFolders.testkit.ts";
 import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
 import * as EffectOutbox from "./EffectOutbox.ts";
+import * as Orchestrator from "./Orchestrator.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ThreadLaunch from "./ThreadLaunchService.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
@@ -62,6 +63,9 @@ interface LaunchFixtureOptions {
   readonly taskFolders?: Layer.Layer<TaskFolders.TaskFolders>;
   readonly generateBranchName?: TextGeneration.TextGeneration["Service"]["generateBranchName"];
   readonly serverSettings?: Parameters<typeof ServerSettings.layerTest>[0];
+  readonly wrapThreadManagement?: (
+    threads: ThreadManagement.ThreadManagementService["Service"],
+  ) => ThreadManagement.ThreadManagementService["Service"];
 }
 
 const makeLaunchFixture = (options: LaunchFixtureOptions) => {
@@ -121,6 +125,14 @@ const makeLaunchFixture = (options: LaunchFixtureOptions) => {
         }),
       ),
     ),
+    ...(options.wrapThreadManagement === undefined
+      ? []
+      : [
+          Layer.effect(
+            ThreadManagement.ThreadManagementService,
+            Effect.map(ThreadManagement.ThreadManagementService, options.wrapThreadManagement),
+          ),
+        ]),
     options.taskFolders ??
       layerTaskFoldersWithGit({
         workspaceRoot: options.workspaceRoot,
@@ -697,4 +709,88 @@ it.live("refuses a new worktree whose explicit branch already exists", () =>
       }).pipe(Effect.provide(fixture.layer));
     }),
   ),
+);
+
+// Fails the next projection read once armed, as after a launch's `thread.create` committed.
+const failNextProjectionRead = () => {
+  const control = { armed: true };
+  const wrap: NonNullable<LaunchFixtureOptions["wrapThreadManagement"]> = (threads) => ({
+    ...threads,
+    getThreadProjection: (id) => {
+      if (!control.armed) return threads.getThreadProjection(id);
+      control.armed = false;
+      return Effect.fail(
+        new Orchestrator.OrchestratorProjectionError({
+          threadId: id,
+          cause: new Error("projection failed after provisional thread creation"),
+        }),
+      );
+    },
+  });
+  return { control, wrap };
+};
+
+it.live("releases the provisional thread when a bootstrap launch fails", () =>
+  withGitRepo("launch-bootstrap-cleanup-", ({ repo }) => {
+    const { wrap } = failNextProjectionRead();
+    const fixture = makeLaunchFixture({ workspaceRoot: repo, wrapThreadManagement: wrap });
+    return Effect.gen(function* () {
+      const launches = yield* ThreadLaunch.ThreadLaunchService;
+      const threads = yield* ThreadManagement.ThreadManagementService;
+      const threadId = ThreadId.make("thread:launch:bootstrap-cleanup");
+      const failure = yield* launches
+        .launch(
+          launchInput({
+            command: "command:launch:bootstrap-cleanup",
+            thread: threadId,
+            message: "First prompt",
+          }),
+        )
+        .pipe(Effect.flip);
+      if (failure._tag !== "ThreadLaunchError") {
+        assert.fail(`expected ThreadLaunchError, got ${failure._tag}`);
+      }
+      assert.equal(failure.operation, "create-thread");
+      // The client reserved this thread id for its draft. Without the delete
+      // and the disposition it retries into the id the launch consumed.
+      assert.equal(failure.bootstrapThreadDisposition, "deleted");
+      const projection = yield* threads.getThreadProjection(threadId);
+      assert.isNotNull(projection.thread.deletedAt);
+    }).pipe(Effect.provide(fixture.layer));
+  }),
+);
+
+it.live("keeps a reused thread when a launch into it fails", () =>
+  withGitRepo("launch-reused-failure-", ({ repo }) => {
+    const { control, wrap } = failNextProjectionRead();
+    control.armed = false;
+    const fixture = makeLaunchFixture({ workspaceRoot: repo, wrapThreadManagement: wrap });
+    return Effect.gen(function* () {
+      const launches = yield* ThreadLaunch.ThreadLaunchService;
+      const threads = yield* ThreadManagement.ThreadManagementService;
+      const threadId = ThreadId.make("thread:launch:reused-failure");
+      yield* launches.launch(
+        launchInput({ command: "command:launch:reused-create", thread: threadId }),
+      );
+      control.armed = true;
+      const failure = yield* launches
+        .launch({
+          ...launchInput({
+            command: "command:launch:reused-message",
+            thread: threadId,
+            message: "Follow-up",
+          }),
+          reuseExistingThread: true,
+        })
+        .pipe(Effect.flip);
+      if (failure._tag !== "ThreadLaunchError") {
+        assert.fail(`expected ThreadLaunchError, got ${failure._tag}`);
+      }
+      // A reused thread belongs to the caller, so a failed launch must neither
+      // delete it nor claim its id is spent.
+      assert.isUndefined(failure.bootstrapThreadDisposition);
+      const projection = yield* threads.getThreadProjection(threadId);
+      assert.isNull(projection.thread.deletedAt);
+    }).pipe(Effect.provide(fixture.layer));
+  }),
 );
