@@ -20049,6 +20049,9 @@
   "3273d954445bbc67": "Server-Umgebung konnte nicht gescannt werden",
   "af28cc71f5d384a9": "Noch nichts erkannt",
   "e66ec0ee0c0d48bf": "Installiere Git auf dem Server, füge optionale Hosting-Integrationen oder Anmeldedaten hinzu, die dein Arbeitsbereich braucht, und scanne dann erneut.",
+  "430207ea85cda2a9": "Diese Repositorys erscheinen nicht in der Pull-Request-Liste, außer du filterst nach ihrem Projekt. Gib sie als owner/name an, durch Kommas getrennt.",
+  "bf023dbbdd0ba10f": "Ausgeblendete Repositorys auf Standard zurücksetzen",
+  "cb947770165ee30f": "Ausgeblendete Pull-Request-Repositorys",
   "9f34376031ff77dd": "Server-Umgebung erneut scannen",
   "3de25d9875977472": "Versionskontrollanbieter",
   "b1341a2ae07d83d1": [
@@ -21455,6 +21458,8 @@
   "05687ad16a38bd2d": "pull request merge squash rebase zuletzt gewählt",
   "8741aa00df2aae1a": "linear jira issues tracker team api-schlüssel verbinden zuordnen projekt",
   "c3b53d05717c10dd": "Versionskontrolle",
+  "bccad4c8356752af": "Ausgeblendete Repositorys",
+  "072d07f372e86ad4": "Pull Requests Liste ausblenden ausschließen Repositorys Repo störend Upstream",
   "21eb8942d936fa12": "Git-Fetch-Intervall",
   "ae890328c0aa7f00": "automatisch remote branch aktualisieren hintergrund zugangsdaten sicherheitsschlüssel sekunden aus",
   "da27e07cec27dd20": "statisch semantisch präfix eigener prompt anweisungen feat fix refactor chore",
