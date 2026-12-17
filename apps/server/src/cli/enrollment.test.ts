@@ -14,11 +14,10 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import * as TestConsole from "effect/testing/TestConsole";
-import { Command } from "effect/cli";
 import { FetchHttpClient } from "effect/http";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
-import { makeCli } from "../binCli.ts";
+import { runCliWith } from "../binCli.ts";
 import * as ServerConfig from "../config.ts";
 import { resolveCliAuthConfig } from "./config.ts";
 
@@ -38,7 +37,7 @@ const layerIsolatedEnv = Layer.mergeAll(
 );
 
 const runCli = (args: ReadonlyArray<string>) =>
-  Command.runWith(makeCli(), { version: "0.0.0" })(args).pipe(Effect.provide(layerIsolatedEnv));
+  runCliWith(args, { version: "0.0.0" }).pipe(Effect.provide(layerIsolatedEnv));
 
 const authConfigFor = (baseDir: string) =>
   resolveCliAuthConfig({ baseDir: Option.some(baseDir) }, Option.none()).pipe(
