@@ -14129,6 +14129,8 @@
   "602c4efa1da4bf91": "No connected environment supports Live Voice. Update your T3 Code servers to enable it.",
   "6248c476f83eb3c4": "Live Voice call failed.",
   "88841ce439f19894": "Start Live Voice",
+  "af6bacc949867547": "Let EVA run threads",
+  "b93fb957abc27fc5": "The EVA assistant can start threads and send messages without opening T3 Code, even while the phone is locked. Only the signed EVA app can use this.",
   "280f5129804c69ed": [["label"], " (optional)"],
   "025dcc42eb22e58a": "Open threads at your last message",
   "3b2d9ef9d4799c03": "Opening threads",

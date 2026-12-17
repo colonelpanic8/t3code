@@ -14356,6 +14356,8 @@
   "602c4efa1da4bf91": "Nenhum ambiente conectado é compatível com Voz ao vivo. Atualize seus servidores do T3 Code para ativá-la.",
   "6248c476f83eb3c4": "A chamada de Voz ao vivo falhou.",
   "88841ce439f19894": "Iniciar Voz ao vivo",
+  "af6bacc949867547": "Permitir que a EVA execute threads",
+  "b93fb957abc27fc5": "O assistente EVA pode iniciar threads e enviar mensagens sem abrir o T3 Code, mesmo com o telefone bloqueado. Somente o app EVA assinado pode usar isso.",
   "280f5129804c69ed": [["label"], " (opcional)"],
   "025dcc42eb22e58a": "Abrir conversas na sua última mensagem",
   "3b2d9ef9d4799c03": "Abrir conversas",
