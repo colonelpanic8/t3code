@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
-import { T, useGT } from "gt-react-native";
+import { T, useGT, useMessages } from "gt-react-native";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -22,6 +22,7 @@ import {
  */
 export function FleetEnrollmentKeySettings() {
   const gt = useGT();
+  const messages = useMessages();
   // undefined while loading; null when no key is stored.
   const [recipient, setRecipient] = useState<AgeRecipient | null | undefined>(undefined);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -51,7 +52,7 @@ export function FleetEnrollmentKeySettings() {
       onConfirm: () => {
         void Effect.runPromise(Effect.result(removeEnrollmentIdentity())).then((result) => {
           if (Result.isSuccess(result)) setRecipient(null);
-          else Dialog.alert(gt`Could not remove the key`, result.failure.message);
+          else Dialog.alert(gt`Could not remove the key`, result.failure.describe(messages));
         });
       },
     });

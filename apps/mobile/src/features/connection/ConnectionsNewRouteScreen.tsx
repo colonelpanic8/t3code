@@ -1,5 +1,6 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useMessages, T, useGT } from "gt-react-native";
+import type { MessageResolver } from "../../i18n/messages";
 import { Button } from "../../components/ui/Button";
 import { ListRow } from "../../components/ui/ListRow";
 import * as Dialog from "../../components/ui/Dialog";
@@ -54,12 +55,16 @@ type ConnectionsNewRouteParams = {
   readonly fleetEnrollment?: string;
 };
 
-const fleetRequestFromParam = (value: string | undefined): FleetFileRequest | null =>
-  value === undefined ? null : { link: parseFleetEnrollmentUrl(value) };
+const fleetRequestFromParam = (
+  value: string | undefined,
+  resolve: MessageResolver,
+): FleetFileRequest | null =>
+  value === undefined ? null : { link: parseFleetEnrollmentUrl(value, resolve) };
 
 export function ConnectionsNewRouteScreen({
   route,
 }: StaticScreenProps<ConnectionsNewRouteParams | undefined>) {
+  const messages = useMessages();
   const params = route.params ?? {};
   // Store builds ignore the prefill so a link can never supply an attacker-chosen host and token.
   const routePairingUrl = pairingLinksAllowed() ? (params.pairingUrl?.trim() ?? "") : "";
@@ -70,13 +75,13 @@ export function ConnectionsNewRouteScreen({
   // opens the file, and joining still takes this device's own key and the
   // user's confirmation of its machines.
   const [fleetRequest, setFleetRequest] = useState(() =>
-    fleetRequestFromParam(params.fleetEnrollment),
+    fleetRequestFromParam(params.fleetEnrollment, messages),
   );
   // A link that arrives while this screen is open updates its params in place.
   const [fleetRequestParams, setFleetRequestParams] = useState(route.params);
   if (route.params !== fleetRequestParams) {
     setFleetRequestParams(route.params);
-    const next = fleetRequestFromParam(route.params?.fleetEnrollment);
+    const next = fleetRequestFromParam(route.params?.fleetEnrollment, messages);
     if (next !== null) setFleetRequest(next);
   }
   // A new prefill link replaces whatever the form held.
@@ -227,7 +232,7 @@ function PairingForm({
       }, 600);
     };
 
-    const fleetLink = parseFleetEnrollmentLink(data);
+    const fleetLink = parseFleetEnrollmentLink(data, m);
     if (fleetLink !== null) {
       if (Result.isFailure(fleetLink)) return rejectScan(fleetLink.failure);
       if (routeFor !== undefined) {

@@ -22,7 +22,7 @@ import {
   isFleetEnrollmentEntryExpired,
 } from "../../connection/fleet-enrollment";
 import { connectFleetEnrollment } from "../../connection/onboarding";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../../components/ui/Button";
 import { FleetEnrollmentKeyField } from "./FleetEnrollmentKeyField";
@@ -54,7 +54,7 @@ const formatDate = (date: DateTime.Utc) => expiryFormatter.format(DateTime.toDat
 
 const hostOf = (entry: FleetEnrollmentEntry) => new URL(entry.environment.httpBaseUrl).host;
 
-function outcomeLabel(outcome: FleetJoinOutcome, resolve: MessageResolver = m): string {
+function outcomeLabel(outcome: FleetJoinOutcome, resolve: MessageResolver): string {
   switch (outcome.kind) {
     case "joined":
       return resolve(msg("Joined"));
@@ -105,10 +105,10 @@ export function FleetEnrollmentSection(props: {
           break;
         case "not-a-recipient":
         case "storage":
-          show({ step: "key", bytes }, decrypted.failure.message);
+          show({ step: "key", bytes }, decrypted.failure.describe(messages));
           break;
         default:
-          show({ step: "pick" }, decrypted.failure.message);
+          show({ step: "pick" }, decrypted.failure.describe(messages));
       }
       return;
     }

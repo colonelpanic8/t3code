@@ -1,8 +1,8 @@
 import * as Brand from "effect/Brand";
 import * as Result from "effect/Result";
-import { msg } from "gt-react-native";
+import { mSource, msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 
 /**
  * A fleet enrollment link names where to download a fleet file. It reaches
@@ -16,9 +16,12 @@ export type FleetEnrollmentUrl = string & Brand.Brand<"FleetEnrollmentUrl">;
 const FleetEnrollmentUrl = Brand.nominal<FleetEnrollmentUrl>();
 
 /** Validates a deep link's `fleetEnrollment` param, which is the file URL itself. */
-export function parseFleetEnrollmentUrl(value: unknown): Result.Result<FleetEnrollmentUrl, string> {
+export function parseFleetEnrollmentUrl(
+  value: unknown,
+  resolve: MessageResolver = mSource,
+): Result.Result<FleetEnrollmentUrl, string> {
   const invalid = Result.fail(
-    m(msg("That fleet enrollment link is not a plain https:// address.")),
+    resolve(msg("That fleet enrollment link is not a plain https:// address.")),
   );
   if (typeof value !== "string") return invalid;
   let url: URL;
@@ -37,6 +40,7 @@ export function parseFleetEnrollmentUrl(value: unknown): Result.Result<FleetEnro
  */
 export function parseFleetEnrollmentLink(
   payload: string,
+  resolve: MessageResolver = mSource,
 ): Result.Result<FleetEnrollmentUrl, string> | null {
   let url: URL;
   try {
@@ -45,5 +49,5 @@ export function parseFleetEnrollmentLink(
     return null;
   }
   const value = url.searchParams.get(FLEET_ENROLLMENT_LINK_PARAM);
-  return value === null ? null : parseFleetEnrollmentUrl(value);
+  return value === null ? null : parseFleetEnrollmentUrl(value, resolve);
 }
