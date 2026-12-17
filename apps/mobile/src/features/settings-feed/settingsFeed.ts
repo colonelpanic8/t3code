@@ -1,10 +1,10 @@
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
-import { msg } from "gt-react-native";
+import { getMessages, mSource, msg } from "gt-react-native";
 
 import { readStream } from "../connection/fleetEnrollmentFile";
 import { decryptFleetEnrollmentFile, isAgeEncryptedFile } from "../connection/fleetEnrollmentKey";
-import { m } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import {
   type ManagedPreferences,
   sanitizeManagedPreferences,
@@ -15,8 +15,11 @@ const DOWNLOAD_TIMEOUT_MS = 15_000;
 const MAX_FEED_BYTES = 128 * 1024;
 
 /** A settings feed is a plain https:// file, age-encrypted to the fleet key or plain JSON. */
-export function parseSettingsFeedUrl(value: string): Result.Result<string, string> {
-  const invalid = Result.fail(m(msg("Enter a plain https:// address.")));
+export function parseSettingsFeedUrl(
+  value: string,
+  resolve: MessageResolver = mSource,
+): Result.Result<string, string> {
+  const invalid = Result.fail(resolve(msg("Enter a plain https:// address.")));
   let url: URL;
   try {
     url = new URL(value.trim());
@@ -28,19 +31,22 @@ export function parseSettingsFeedUrl(value: string): Result.Result<string, strin
 }
 
 /** `{ "version": 1, "preferences": { ... } }`; keys a feed cannot manage are ignored. */
-export function decodeSettingsFeed(text: string): Result.Result<ManagedPreferences, string> {
+export function decodeSettingsFeed(
+  text: string,
+  resolve: MessageResolver = mSource,
+): Result.Result<ManagedPreferences, string> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return Result.fail(m(msg("The settings feed is not valid JSON.")));
+    return Result.fail(resolve(msg("The settings feed is not valid JSON.")));
   }
   if (typeof parsed !== "object" || parsed === null || !("version" in parsed)) {
-    return Result.fail(m(msg("The settings feed has no version.")));
+    return Result.fail(resolve(msg("The settings feed has no version.")));
   }
   if (parsed.version !== 1)
     return Result.fail(
-      m(msg`Unsupported settings feed version ${{ version: String(parsed.version) }}.`),
+      resolve(msg`Unsupported settings feed version ${{ version: String(parsed.version) }}.`),
     );
   if (
     !("preferences" in parsed) ||
@@ -48,7 +54,7 @@ export function decodeSettingsFeed(text: string): Result.Result<ManagedPreferenc
     parsed.preferences === null ||
     Array.isArray(parsed.preferences)
   ) {
-    return Result.fail(m(msg("The settings feed has no preferences.")));
+    return Result.fail(resolve(msg("The settings feed has no preferences.")));
   }
   return Result.succeed(sanitizeManagedPreferences(parsed.preferences as Preferences));
 }
@@ -56,6 +62,7 @@ export function decodeSettingsFeed(text: string): Result.Result<ManagedPreferenc
 export async function fetchSettingsFeed(
   url: string,
 ): Promise<Result.Result<ManagedPreferences, string>> {
+  const m = await getMessages();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DOWNLOAD_TIMEOUT_MS);
   let bytes: Uint8Array;
@@ -85,10 +92,10 @@ export async function fetchSettingsFeed(
     return Result.fail(m(msg("The settings feed is too large.")));
   if (isAgeEncryptedFile(bytes)) {
     const decrypted = await Effect.runPromise(Effect.result(decryptFleetEnrollmentFile(bytes)));
-    if (Result.isFailure(decrypted)) return Result.fail(decrypted.failure.message);
+    if (Result.isFailure(decrypted)) return Result.fail(decrypted.failure.describe(m));
     bytes = decrypted.success;
   }
-  return decodeSettingsFeed(new TextDecoder().decode(bytes));
+  return decodeSettingsFeed(new TextDecoder().decode(bytes), m);
 }
 
 /** A failed refresh keeps the last good values so the phone stays configured offline. */
