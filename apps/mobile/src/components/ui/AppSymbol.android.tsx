@@ -104,6 +104,7 @@ import IconMessage from "@tabler/icons-react-native/IconMessage";
 import IconMail from "@tabler/icons-react-native/IconMail";
 import IconMessageDots from "@tabler/icons-react-native/IconMessageDots";
 import IconMessagePlus from "@tabler/icons-react-native/IconMessagePlus";
+import IconMicrophoneOff from "@tabler/icons-react-native/IconMicrophoneOff";
 import IconMinus from "@tabler/icons-react-native/IconMinus";
 import IconMoon from "@tabler/icons-react-native/IconMoon";
 import IconNetwork from "@tabler/icons-react-native/IconNetwork";
@@ -262,6 +263,8 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   macstudio: IconDeviceDesktop,
   magnifyingglass: IconSearch,
   mic: IconMicrophone,
+  "mic.fill": IconMicrophone,
+  "mic.slash.fill": IconMicrophoneOff,
   paintbrush: IconPalette,
   pencil: IconPencil,
   "pencil.circle": IconPencil,
