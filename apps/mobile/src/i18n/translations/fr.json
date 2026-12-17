@@ -2248,6 +2248,27 @@
   "c6dc5a0c83a29571": "Une seule connexion suffit pour accéder à tous vos ordinateurs.",
   "7359ca37864018a9": "Se connecter en local",
   "099277a4acd415fa": "Associez un appareil avec un code QR ou une adresse",
+  "0321251ed3113b52": "Impossible de lire ce fichier.",
+  "a63bedd22daac65f": ["Impossible de télécharger le fichier de flotte (HTTP ", ["status"], ")."],
+  "a601d84a26deef7d": "Le téléchargement du fichier de flotte a expiré.",
+  "1a2b830214321df2": "Impossible de télécharger le fichier de flotte.",
+  "a94782e22430ab13": [
+    "Ce fichier n’est pas une inscription chiffrée à une flotte ",
+    ["product"],
+    "."
+  ],
+  "cb76bd95268fe03f": "Ce fichier d’inscription à la flotte est trop volumineux.",
+  "ec44c736992e2f4c": [
+    "Ce n’est pas une identité age. Collez la ligne ",
+    ["prefix"],
+    " de votre sauvegarde."
+  ],
+  "04db78fba6d8b444": "Impossible d’accéder à la clé d’inscription à la flotte sur cet appareil.",
+  "0d03baacde154f6f": "Importez d’abord votre clé d’inscription à la flotte.",
+  "44c8683b9cc91469": "Ce fichier n’a pas été chiffré pour la clé d’inscription à la flotte de cet appareil.",
+  "4e9d42631bca4716": "Ce fichier d’inscription à la flotte est endommagé.",
+  "85b938046e128fb9": "Cet appareil ne peut pas ouvrir les fichiers d’inscription à la flotte.",
+  "b5a26bcfa9d9451e": "Ce lien d’inscription à la flotte n’est pas une simple adresse https://.",
   "51152091b17b1cf2": "Connectez-vous automatiquement à tous vos ordinateurs.",
   "f98291ef4a631feb": ["Sur l’ordinateur, ouvrez Partage et accès ou exécutez ", ["command"], "."],
   "be83fe1c42b81898": "Ou saisissez l’adresse et le code",
@@ -10593,6 +10614,7 @@
   "7cbaaa60f257a398": "Réessayez. Si le problème persiste, copiez les détails pour un rapport de bug.",
   "aa068f21963581f9": ["Impossible de supprimer le catalogue local des connexions : ", ["cause"]],
   "8bac05ba4a2e72e0": ["Impossible de migrer le catalogue local des connexions : ", ["cause"]],
+  "b3e52924c7d758a0": "Son inscription a été révoquée ou a expiré. Exportez-en une nouvelle.",
   "fae7a198c6fa085d": ["Impossible de charger l’identité de l’appareil mobile : ", ["cause"]],
   "4a7775ae5fe46d1b": [
     "Les environnements ",
@@ -13705,6 +13727,53 @@
   "d386d27d93fd803a": ["Épingler ", ["environment"]],
   "3f48a92617b7e6ce": "Épinglés",
   "f505b62311ba6476": "Autres environnements",
+  "f0641df37810620e": "Clé d’inscription à la flotte",
+  "a2ca0ddcb3d26de1": "Importer la clé",
+  "a2c7591bdee28f7c": "Supprimer la clé d’inscription à la flotte ?",
+  "3f8bb81d4a10a437": "Cet appareil ne pourra plus ouvrir les fichiers d’inscription à la flotte tant que vous n’aurez pas réimporté la clé. Les environnements déjà ajoutés restent connectés.",
+  "44641db42ee9e3ca": "Impossible de supprimer la clé",
+  "ea6af3ab45708dec": "Copier le destinataire public",
+  "c3915ec133a0b7fd": "Impossible de lire la clé enregistrée. Réimportez-la depuis votre sauvegarde.",
+  "000c95b16cbf7c03": "Ouvre les fichiers de flotte chiffrés. Collez l’identité age de votre sauvegarde ; elle reste sur cet appareil et n’est pas incluse dans les sauvegardes de l’appareil.",
+  "c640de6ad1ce4ffc": "Destinataire public",
+  "0e8b39933f68ff59": "Supprimer la clé",
+  "f86a4937b2777591": "Connectée",
+  "20fb9b2fa519d081": "Déjà ajoutée",
+  "3b920b9d4a91546f": "Expirée",
+  "6334c62eb1b3f176": [
+    "Cette inscription à la flotte a expiré le ",
+    ["date"],
+    ". Exportez-en une nouvelle."
+  ],
+  "851ce9db8ef9b978": "Impossible de terminer cette action. Réessayez.",
+  "c47464f7d36ee1cb": "Impossible de rejoindre la flotte. Réessayez.",
+  "42424094e61d6c1d": ["Ouverture du fichier de flotte depuis ", ["host"], "…"],
+  "af8787cb297a9338": "Rejoignez votre flotte avec un fichier d’inscription chiffré.",
+  "991a11d6d832d953": "Rejoindre",
+  "6b4569b76cbc7d40": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Rejoindre ", ["count"], " machine"],
+        "other": ["Rejoindre ", ["count"], " machines"]
+      }
+    ]
+  ],
+  "57f9c6903a00931a": "Réessayer la machine en échec",
+  "e28f74a53fa63a1d": [
+    [
+      "count",
+      "plural",
+      { "one": ["Réessayer ", ["count"], " échec"], "other": ["Réessayer ", ["count"], " échecs"] }
+    ]
+  ],
+  "8defa82867982730": "Inscription à la flotte",
+  "907323dee2b35458": "Connexion…",
+  "0fc039ad4edb7d81": "Importer un fichier de flotte",
+  "3d1392e11980eefe": "Ce fichier est chiffré. Collez la clé d’inscription à la flotte de votre sauvegarde pour l’ouvrir.",
+  "5827fc8628c435a6": ["Expire le ", { "i": 1, "v": "v" }],
+  "bf999abdf1560150": "Ne rejoignez que si vous attendiez ces machines.",
   "3b4b7b3a42fdd919": ["Désépingler ", ["title"]],
   "d026e4c5624bd14c": ["Épingler ", ["title"]],
   "4b3c32488aeb6888": ["La session de cet appareil sur ", ["host"], " a expiré"],
