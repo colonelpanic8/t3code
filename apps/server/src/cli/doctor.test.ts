@@ -9,6 +9,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import { resolveLegacyT3StorageRoots } from "@t3tools/shared/storagePaths";
 import * as Path from "effect/Path";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { Command } from "effect/cli";
@@ -42,6 +43,11 @@ const makeBootServiceLayer = (stateDir: string, calls: Array<string>) =>
         BootService.renderBootServiceUnit({
           program: ["/usr/bin/t3", "__service-launcher"],
           baseDir: stateDir,
+          storageRoots: resolveLegacyT3StorageRoots({
+            baseDir: stateDir,
+            stateDirectoryName: "userdata",
+            path,
+          }),
           logPath: path.join(stateDir, BootService.BOOT_SERVICE_LOG_FILE),
           unitPath,
         }),
@@ -73,6 +79,11 @@ const makeBootServiceLayer = (stateDir: string, calls: Array<string>) =>
       });
       return BootService.layer({
         baseDir: stateDir,
+        storageRoots: resolveLegacyT3StorageRoots({
+          baseDir: stateDir,
+          stateDirectoryName: "userdata",
+          path,
+        }),
         logsDir: stateDir,
         cliVersion: "0.0.0",
       }).pipe(
