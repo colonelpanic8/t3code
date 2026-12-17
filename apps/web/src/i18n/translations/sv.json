@@ -19459,6 +19459,37 @@
   "dddb022d1f02add1": "Worktrees",
   "5c0f6d82127713a4": "Attachments",
   "12b0249af7a1ff20": "Storage locations are unavailable from this server version.",
+  "d2ebeb9ff990cc71": "Om den här versionen",
+  "2e84a0491191bfc3": "Sammansatt bygge",
+  "e11654c60bc7f1d5": "Sammansatt commit",
+  "fdb4f7ed60c85514": "Det här bygget gjordes inte från en publicerad commit.",
+  "27127fc6f406249b": ["Medföljande grenar (", ["count"], ")"],
+  "600975065074c8cd": "Mergade i den här ordningen ovanpå upstream-basen.",
+  "d9d4c7788073030b": [
+    "Publicerad till",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
+  "69e81f576f55dcc7": "Diff mot upstream",
+  "7cda435fb7105934": [
+    "Upstream-bas",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
   "e164e8883d084536": "Välj länkarna i sidofältet. Inställningar visas alltid. Sparas på den här enheten.",
   "7d79f3ae32610465": [
     {
