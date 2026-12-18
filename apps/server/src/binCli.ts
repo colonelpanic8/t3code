@@ -32,6 +32,7 @@ import type { serviceCommand } from "./cli/service.ts";
 import type { servicePreflightCommand } from "./cli/servicePreflight.ts";
 import type { speechWorkerCommand } from "./cli/speechWorker.ts";
 import type { sshHelperCommand } from "./cli/sshHelper.ts";
+import type { storageCommand } from "./cli/storage.ts";
 import type { themeCommand } from "./cli/theme.ts";
 import type { threadCommand } from "./cli/thread.ts";
 import type { traceCommand } from "./cli/trace.ts";
@@ -137,6 +138,7 @@ type LoadedCliSubcommand =
   | typeof speechWorkerCommand
   | typeof sshHelperCommand
   | typeof servicePreflightCommand
+  | typeof storageCommand
   | typeof themeCommand
   | typeof traceCommand
   | typeof doctorCommand
@@ -291,6 +293,11 @@ function makeSubcommandEntries(
       name: "__service-preflight",
       unlisted: true,
       load: () => import("./cli/servicePreflight.ts").then((m) => m.servicePreflightCommand),
+    },
+    {
+      name: "storage",
+      description: "Manage where T3 Code stores its files.",
+      load: () => import("./cli/storage.ts").then((m) => m.storageCommand),
     },
     {
       name: "theme",
