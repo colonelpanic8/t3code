@@ -237,6 +237,12 @@ function AboutVersionSection() {
 
     const action = updateState ? resolveDesktopUpdateButtonAction(updateState) : "none";
 
+    const manualUpdateUrl = updateState?.manualUpdate?.url;
+    if (action === "open" && manualUpdateUrl) {
+      void bridge.openExternal(manualUpdateUrl);
+      return;
+    }
+
     if (action === "download") {
       void downloadLocalUpdate(bridge, { notifyDownloaded: false });
       return;
@@ -296,7 +302,11 @@ function AboutVersionSection() {
       ? !canCheckForUpdate(updateState)
       : isDesktopUpdateButtonDisabled(updateState);
 
-  const actionLabel: Record<string, string> = { download: gt`Download`, install: gt`Install` };
+  const actionLabel: Record<string, string> = {
+    download: gt`Download`,
+    install: gt`Install`,
+    open: gt`View Changes`,
+  };
   const statusLabel: Record<string, string> = {
     checking: gt`Checking…`,
     downloading: gt`Downloading…`,
@@ -320,6 +330,8 @@ function AboutVersionSection() {
           <T>Open downloads</T>
         </Button>
       </>
+    ) : action === "open" ? (
+      gt`A newer build is published. Rebuild to update.`
     ) : updateState?.enabled === false && disabledReason === null ? (
       messages(manualUpdateGuidance)
     ) : action === "download" || action === "install" ? (
@@ -353,7 +365,7 @@ function AboutVersionSection() {
           </Tooltip>
         }
       />
-      {hasDesktopBridge ? (
+      {hasDesktopBridge && updateState?.manualUpdate === undefined ? (
         <SettingsRow
           {...setting("update-track")}
           description={
