@@ -19,7 +19,7 @@ import {
 } from "@t3tools/client-runtime/state/usage-access";
 import { mergeUsage, type EnvironmentUsage, type MergedUsage } from "@t3tools/shared/usageMerge";
 import { AsyncResult, Atom } from "effect/reactivity";
-import { mSource, msg, useMessages } from "gt-react-native";
+import { mSource, useMessages } from "gt-react-native";
 import { use, useCallback, useMemo } from "react";
 
 import { useAtomValueWhileVisible } from "../features/home/home-route-visibility";
@@ -28,6 +28,7 @@ import { appAtomRegistry } from "./atom-registry";
 import { environmentPresentations } from "./presentation";
 import { serverEnvironment } from "./server";
 import { environmentSession, readEnvironmentScope, sessionHasScope } from "./session";
+import { environmentUsageReport } from "./usageReport";
 
 export interface EnvironmentUsageStatus {
   readonly environmentId: EnvironmentId;
@@ -80,13 +81,12 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
           ),
         }),
       );
-      const summary = AsyncResult.getOrElse(result, () => null);
+      const report = environmentUsageReport(presentation.connection, result);
+      const { summary } = report;
       statuses.push({
         environmentId,
         label: presentation.entry.target.label,
-        isPending: result.waiting,
-        isConnected: presentation.connection.phase === "connected",
-        isConnecting: presentation.connection.phase === "connecting",
+        ...report,
         canReadDiagnostics: true,
         accessRequests:
           (summary?.accessRequests?.length ?? 0) === 0
@@ -96,8 +96,6 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
                 summary,
                 config: get(serverEnvironment.configValueAtom(environmentId)),
               }),
-        error: result._tag === "Failure" ? msg("This environment could not report usage.") : null,
-        summary,
       });
     }
     return statuses;
