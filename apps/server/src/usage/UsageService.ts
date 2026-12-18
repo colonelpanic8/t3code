@@ -141,6 +141,7 @@ interface TranscriptSource {
   readonly transcriptDirs: readonly string[];
   readonly physicalSourceId?: string;
   readonly fileName?: string;
+  readonly accounts: NonNullable<UsageSource["accounts"]>;
 }
 
 const RatesCacheFile = Schema.Struct({
@@ -809,7 +810,8 @@ export const make = Effect.gen(function* () {
     awaitRefresh: boolean,
   ) {
     const dirs: Array<TranscriptSource> = [];
-    const pending: Array<ScannedDir> = [];
+    const pending: Array<ScannedDir & { readonly accounts: TranscriptSource["accounts"] }> = [];
+    const pendingSeen = new Map<string, number>();
     const seen = new Set<string>();
     const seenRoots = new Set<string>();
     const sourceIndexByKey = new Map<string, number>();
@@ -829,7 +831,20 @@ export const make = Effect.gen(function* () {
       Effect.gen(function* () {
         const directories = yield* Effect.forEach(
           yield* usageInstances(driver, settings),
-          (instance) => reader.directories(instance, { awaitRefresh }),
+          (instance) =>
+            reader.directories(instance, { awaitRefresh }).pipe(
+              Effect.map((directories) =>
+                directories.map((directory) => ({
+                  ...directory,
+                  account: {
+                    id: instance.instanceId,
+                    label:
+                      settings.providerInstances[instance.instanceId]?.displayName ??
+                      instance.instanceId,
+                  },
+                })),
+              ),
+            ),
         );
         return {
           provider: reader.provider,
@@ -840,13 +855,13 @@ export const make = Effect.gen(function* () {
     );
     // The retired ACP driver still has transcripts on disk. Honor existing usage grants.
     const grokDirectories = yield* Effect.forEach(
-      Object.values(settings.providerInstances).filter(
-        (instance) =>
+      Object.entries(settings.providerInstances).filter(
+        ([, instance]) =>
           instance.driver === "grok" &&
           instance.usageAccess === "allowed" &&
           usageInstanceEnabled(instance),
       ),
-      (instance) =>
+      ([id, instance]) =>
         Effect.gen(function* () {
           const environment = yield* mergeProviderInstanceEnvironment(
             instance.environment?.filter(({ name }) => name.toUpperCase() === "GROK_HOME"),
@@ -859,17 +874,35 @@ export const make = Effect.gen(function* () {
               "sessions",
             ),
             fileName: "updates.jsonl",
+            account: {
+              id: ProviderInstanceId.make(id),
+              label: instance.displayName ?? id,
+            },
           };
         }),
     );
     sources.push({ provider: "grok", format: grokUsageFormat, directories: grokDirectories });
     for (const { provider, format, directories } of sources) {
-      for (const { dir: directory, transcriptDirs, fileName, refreshing } of directories) {
+      for (const { dir: directory, transcriptDirs, fileName, refreshing, account } of directories) {
         if (refreshing) {
           const key = `${provider}\0${directory}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          pending.push({ provider, dir: directory, volumeId: "", files: [], refreshing });
+          const index = pendingSeen.get(key);
+          if (index !== undefined) {
+            const source = pending[index];
+            if (source !== undefined && !source.accounts.some(({ id }) => id === account.id)) {
+              pending[index] = { ...source, accounts: [...source.accounts, account] };
+            }
+            continue;
+          }
+          pendingSeen.set(key, pending.length);
+          pending.push({
+            provider,
+            dir: directory,
+            volumeId: "",
+            accounts: [account],
+            files: [],
+            refreshing,
+          });
           continue;
         }
         const sourceKey = provider + "\0" + directory;
@@ -941,10 +974,13 @@ export const make = Effect.gen(function* () {
         const sharedIndex = sourceIndexByKey.get(key);
         if (sharedIndex !== undefined) {
           const shared = dirs[sharedIndex];
-          if (shared !== undefined && uniqueRoots.length > 0) {
+          if (shared !== undefined) {
             dirs[sharedIndex] = {
               ...shared,
               transcriptDirs: [...shared.transcriptDirs, ...uniqueRoots],
+              accounts: shared.accounts.some(({ id }) => id === account.id)
+                ? shared.accounts
+                : [...shared.accounts, account],
             };
           }
           continue;
@@ -959,6 +995,7 @@ export const make = Effect.gen(function* () {
           dir,
           volumeId,
           transcriptDirs: uniqueRoots,
+          accounts: [account],
           ...(sourceId === undefined ? {} : { physicalSourceId: sourceId }),
           ...(fileName === undefined ? {} : { fileName }),
         });
@@ -1565,6 +1602,7 @@ export const make = Effect.gen(function* () {
     readonly transcriptDirs?: readonly string[];
     readonly physicalSourceId?: string;
     readonly hostId?: string;
+    readonly accounts?: UsageSource["accounts"];
     readonly status?: UsageSource["status"];
     readonly message?: string;
     readonly files: readonly ScannedFile[] | null;
@@ -1578,7 +1616,16 @@ export const make = Effect.gen(function* () {
     windowStartMs: number,
     fromMemory: boolean,
   ) {
-    const { provider, format, dir, volumeId, transcriptDirs, physicalSourceId, fileName } = source;
+    const {
+      provider,
+      format,
+      dir,
+      volumeId,
+      transcriptDirs,
+      physicalSourceId,
+      fileName,
+      accounts,
+    } = source;
     const identity = {
       provider,
       dir,
@@ -1600,10 +1647,10 @@ export const make = Effect.gen(function* () {
         cover(source, windowStartMs);
         recordFullScan(source, windowStartMs, yield* Clock.currentTimeMillis);
       }
-      return { ...identity, files: null } satisfies ScannedDir;
+      return { ...identity, accounts, files: null } satisfies ScannedDir;
     }
     // scanSummary aggregates the saved files, as it does for a deleted directory.
-    if (fromMemory) return { ...identity, files: [] } satisfies ScannedDir;
+    if (fromMemory) return { ...identity, accounts, files: [] } satisfies ScannedDir;
     const { files, walked, failedPaths } = yield* Effect.promise(() =>
       listTranscriptFiles(
         presentRoots.map(({ root }) => root),
@@ -1695,6 +1742,7 @@ export const make = Effect.gen(function* () {
     return {
       ...identity,
       files: parsedFiles,
+      accounts,
       walked,
       ...(unread > 0
         ? {
@@ -2373,6 +2421,7 @@ export const make = Effect.gen(function* () {
         status,
         message,
         refreshing,
+        accounts,
         hostId: sourceHostId,
       },
     ] of scannedDirs.entries()) {
@@ -2479,6 +2528,7 @@ export const make = Effect.gen(function* () {
           volumeId,
           ...(physicalSourceId === undefined ? {} : { physicalSourceId }),
         },
+        ...(accounts === undefined ? {} : { accounts }),
         status:
           files === null && scannedFiles === 0
             ? "missing"
