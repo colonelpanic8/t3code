@@ -177,6 +177,7 @@ export function AppearanceSettingsPanel() {
 
       <SettingsSection id="appearance-interface" title={gt`Interface`}>
         <SettingsRow
+          settingKeys={["appearanceContrast"]}
           {...searchableSetting("setting-appearance-contrast")}
           description={gt`Adjust the contrast of colors and borders across the interface.`}
           resetAction={
@@ -225,6 +226,7 @@ export function AppearanceSettingsPanel() {
         />
 
         <SettingsRow
+          settingKeys={["glassOpacity"]}
           {...searchableSetting("setting-glass-opacity")}
           description={gt`Higher values make menus, dialogs, and the composer more solid.`}
           resetAction={
@@ -271,6 +273,7 @@ export function AppearanceSettingsPanel() {
         />
 
         <SettingsRow
+          settingKeys={["sharedPanelWidth"]}
           {...searchableSetting("shared-panel-width")}
           description={gt`Use one right panel width in every thread. When off, each thread keeps its own width.`}
           resetAction={
@@ -293,6 +296,7 @@ export function AppearanceSettingsPanel() {
         />
 
         <SettingsRow
+          settingKeys={["chatWidth"]}
           {...searchableSetting("chat-width")}
           description={gt`Set how wide messages and the composer can grow on large screens.`}
           resetAction={
@@ -432,6 +436,7 @@ export function AppearanceSettingsPanel() {
           ]}
         >
           <SettingsRow
+            settingKeys={["panelAnimationDurationMs"]}
             {...searchableSetting("panel-animations")}
             description={gt`Set how fast panels open and close.`}
             control={
@@ -483,6 +488,7 @@ export function AppearanceSettingsPanel() {
             }
           />
           <SettingsRow
+            settingKeys={["environmentIdentificationMode"]}
             {...searchableSetting("environment-identification")}
             description={environmentIdentificationDescription}
             resetAction={
@@ -525,6 +531,7 @@ export function AppearanceSettingsPanel() {
             }
           />
           <SettingsRow
+            settingKeys={["persistComposerContextStrip"]}
             {...searchableSetting("composer-context")}
             description={gt`Keep branch and worktree controls below the composer after a thread starts.`}
             resetAction={
