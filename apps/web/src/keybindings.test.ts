@@ -13,6 +13,7 @@ import {
 } from "@t3tools/contracts";
 import {
   findStepFromShortcut,
+  formatShortcutKeyParts,
   formatShortcutLabel,
   isRichTextBoldShortcut,
   isRichTextFormattingShortcut,
@@ -267,12 +268,12 @@ describe("split/new/close terminal shortcuts", () => {
         }),
       });
     assert.isNull(shortcutLabelForCommand(DEFAULT_RESOLVED_KEYBINDINGS, "terminal.split", "Linux"));
-    assert.strictEqual(label("terminal.split", "Linux"), "Ctrl+D");
-    assert.strictEqual(label("diff.toggle", "Linux"), "Ctrl+D");
-    assert.strictEqual(label("terminal.previous", "Linux"), "Ctrl+Alt+[");
+    assert.strictEqual(label("terminal.split", "Linux"), "⌃D");
+    assert.strictEqual(label("diff.toggle", "Linux"), "⌃D");
+    assert.strictEqual(label("terminal.previous", "Linux"), "⌃⌥[");
     assert.strictEqual(label("terminal.previous", "MacIntel"), "\u21e7\u2318[");
     assert.strictEqual(label("usage.period.month", "MacIntel"), "\u2325\u23183");
-    assert.strictEqual(label("composer.sendAlternate", "Linux", true), "Ctrl+Shift+Enter");
+    assert.strictEqual(label("composer.sendAlternate", "Linux", true), "⌃⇧⏎");
     // Platform identifiers keep their real values: web never gets the desktop-only jumps.
     assert.isNull(label("thread.jump.1", "Linux"));
   });
@@ -554,6 +555,77 @@ describe("resolveShortcutCommand", () => {
       }),
       "diff.toggle",
     );
+  });
+});
+
+describe("formatShortcutLabel", () => {
+  it("formats labels for non-macOS with the same glyphs", () => {
+    assert.strictEqual(
+      formatShortcutLabel(
+        modShortcut("d", {
+          shiftKey: true,
+        }),
+        "Linux",
+      ),
+      "⌃⇧D",
+    );
+  });
+
+  it("separates a word-form non-mac meta key without splitting glyph runs", () => {
+    assert.strictEqual(
+      formatShortcutLabel(
+        {
+          ...modShortcut("b"),
+          modKey: false,
+          metaKey: true,
+        },
+        "Linux",
+      ),
+      "Super+B",
+    );
+    assert.strictEqual(
+      formatShortcutLabel(
+        modShortcut("k", {
+          shiftKey: true,
+          metaKey: true,
+        }),
+        "Linux",
+      ),
+      "⌃⇧+Super+K",
+    );
+  });
+
+  it("uses Apple's key glyphs, not words", () => {
+    assert.strictEqual(formatShortcutLabel(modShortcut("escape"), "Linux"), "⌃⎋");
+    assert.strictEqual(formatShortcutLabel(modShortcut("backspace"), "Linux"), "⌃⌫");
+    assert.strictEqual(formatShortcutLabel(modShortcut("tab"), "MacIntel"), "⌘⇥");
+    assert.strictEqual(formatShortcutLabel(modShortcut("arrowup"), "Linux"), "⌃↑");
+    // No established glyph, so the word survives.
+    assert.strictEqual(formatShortcutLabel(modShortcut("f1"), "Linux"), "⌃F1");
+  });
+});
+
+describe("formatShortcutKeyParts", () => {
+  it("splits a chord into Apple glyph chips on every platform", () => {
+    assert.deepStrictEqual(formatShortcutKeyParts(modShortcut("b", { shiftKey: true }), "Linux"), [
+      "⌃",
+      "⇧",
+      "B",
+    ]);
+    assert.deepStrictEqual(
+      formatShortcutKeyParts(modShortcut("b", { shiftKey: true }), "MacIntel"),
+      ["⇧", "⌘", "B"],
+    );
+    assert.deepStrictEqual(
+      formatShortcutKeyParts(modShortcut("escape", { modKey: false, altKey: true }), "Linux"),
+      ["⌥", "⎋"],
+    );
+  });
+
+  it("keeps a word for a non-mac meta key, which has no Apple glyph", () => {
+    const metaShortcut = modShortcut("k", { modKey: false, metaKey: true });
+    assert.deepStrictEqual(formatShortcutKeyParts(metaShortcut, "Linux"), ["Super", "K"]);
+    assert.deepStrictEqual(formatShortcutKeyParts(metaShortcut, "MacIntel"), ["⌘", "K"]);
   });
 });
 
