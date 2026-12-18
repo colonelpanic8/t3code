@@ -135,7 +135,7 @@ function Chat(props: {
         toggleModelPicker: () => void props.toggles?.push("main"),
       } as Partial<ChatComposerHandle> as ChatComposerHandle,
     },
-    branchToolbarRef: { current: null },
+    branchToolbarRefs: [],
     closeThreadFind: () => void props.findCloses?.push("main"),
     commands: {
       "chat.find": () => void props.finds?.push("main"),
@@ -249,7 +249,7 @@ function SideChat(props: {
         toggleModelPicker: () => props.toggles.push("model"),
       } as Partial<ChatComposerHandle> as ChatComposerHandle,
     },
-    branchToolbarRef: { current: null },
+    branchToolbarRefs: [],
     closeThreadFind: () => void props.findCloses?.push("side"),
     commands: {
       "thread.stop": () => void props.stops.push("stop"),
@@ -403,7 +403,7 @@ function ChatWithSideChatPane(props: { ran: string[] }) {
         },
       } as Partial<ChatComposerHandle> as ChatComposerHandle,
     },
-    branchToolbarRef: { current: null },
+    branchToolbarRefs: [],
     closeThreadFind: () => {},
     commands: {
       "rightPanel.toggle": () => void props.ran.push("toggle"),
@@ -586,12 +586,14 @@ function ChatWithFindBar(props: { branchOpens: string[]; steps: number[]; closed
     getShortcutContext: () => shortcutContext,
     threadFindActive: !props.closed,
     composerRef: { current: null },
-    branchToolbarRef: {
-      // The stand-in branch toolbar implements only the method this test invokes.
-      current: {
-        openBranchPicker: () => void props.branchOpens.push("open"),
-      } as Partial<BranchToolbarHandle> as BranchToolbarHandle,
-    },
+    branchToolbarRefs: [
+      {
+        // The stand-in branch toolbar implements only the method this test invokes.
+        current: {
+          openBranchPicker: () => void props.branchOpens.push("open"),
+        } as Partial<BranchToolbarHandle> as BranchToolbarHandle,
+      },
+    ],
     closeThreadFind: () => {},
     commands: {},
     fallback: () => undefined,
