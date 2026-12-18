@@ -23714,6 +23714,31 @@
     ["version"],
     "."
   ],
+  "7207f1807f734b99": "Un appel est déjà en cours",
+  "e8966f5c03810754": "Aucun hôte connecté ne prend en charge Voix en direct",
+  "020c69faa2c6c16b": "Voix en direct",
+  "6b9c5a9b5a965220": ["Démarrer un appel sur ", ["label"]],
+  "728fa2da214443b9": "Vous",
+  "5fc5725f1e1102e3": "Agent",
+  "943b44c0ccb32806": "Échec de l’appel",
+  "2c3d7e08899a3e2a": "En direct · micro coupé",
+  "a579ebd24bbb5e9e": "En direct",
+  "4e1d7af158e38ec7": "Réduire la transcription",
+  "7033f1b478ced26a": "Développer la transcription",
+  "077f9ec884e17e9e": "Réactiver le micro",
+  "7777229329a92acb": "Couper le micro",
+  "cc542f625db37f50": "Raccrocher",
+  "c82537e11f9e7ce7": [
+    "Voix en direct · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "22a128c49ebdb947": "Voix en direct",
+  "f77a32cecb8e8e8d": "Le navigateur a mis l’audio en pause. Touchez pour réactiver le son",
+  "96742540514d0fa0": "La voix nécessite HTTPS ou localhost",
+  "6248c476f83eb3c4": "L’appel Voix en direct a échoué.",
   "280f5129804c69ed": [["label"], " (facultatif)"],
   "025dcc42eb22e58a": "Ouvrir les fils à votre dernier message",
   "3b2d9ef9d4799c03": "Ouverture des fils",

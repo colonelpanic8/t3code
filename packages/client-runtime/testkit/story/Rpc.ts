@@ -203,6 +203,7 @@ interface ActivityStoryContext {
   deliveryNotify?: Queue.Queue<void> | undefined;
   readonly installedHosts: Set<EnvironmentId>;
   readonly vcsReleases: Map<string, Effect.Effect<void>>;
+  readonly callReleases: Map<string, () => void>;
   readonly deliveryModes: Map<EnvironmentId, ActivityDeliveryMode>;
   readonly deliveries: Array<ActivityDeliveryRecord>;
   readonly marks: Map<
@@ -222,6 +223,7 @@ const storyStore = createStoryStore(
       clientIdCalls: 0,
       installedHosts: new Set(),
       vcsReleases: new Map(),
+      callReleases: new Map(),
       deliveryModes: new Map(),
       deliveries: [],
       marks: new Map(),
@@ -1009,6 +1011,23 @@ export const Rpc = {
           },
           { discard: true },
         );
+      });
+    },
+
+    retainCall(target: HostRef | string, options: { readonly as: string }): StoryStep {
+      const envId = resolveEnvId(target);
+      return doStep(`retain call activity '${options.as}' on ${envId}`, (state) => {
+        storyStore
+          .get(state)
+          .activity.callReleases.set(options.as, requireActivity(state).retainCallActivity(envId));
+      });
+    },
+
+    releaseCall(name: string): StoryStep {
+      return doStep(`release call activity '${name}'`, (state) => {
+        const release = storyStore.get(state).activity.callReleases.get(name);
+        if (release === undefined) throw new Error(`No call activity named '${name}'`);
+        release();
       });
     },
 
