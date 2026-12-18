@@ -1,45 +1,38 @@
+import { Button } from "../../components/ui/Button";
 import type { ChatAttachment, EnvironmentId } from "@t3tools/contracts";
+import { voiceMessageDuration } from "@t3tools/shared/speech";
+import { ThreadInlineFilePreview } from "./ThreadInlineFilePreview";
 import { Image } from "expo-image";
+import { T, useGT } from "gt-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 
-import { AppText as Text } from "../../components/AppText";
-import { SymbolView } from "../../components/AppSymbol";
+import { AppText as Text } from "../../components/ui/AppText";
+import { SymbolView } from "../../components/ui/AppSymbol";
 import { useAssetUrl } from "../../state/assets";
 import { assetImageSource } from "../../lib/assetImageSource";
 
-/**
- * The composer is shared, so editing a queued message needs a visible way back
- * out. This is that way out, and the only place the edit announces itself.
- */
 export function ComposerQueuedEditBanner(props: {
   readonly saving: boolean;
   readonly onCancel: () => void;
 }) {
+  const gt = useGT();
   return (
     <View className="flex-row items-center gap-2 px-4 pb-2">
       <SymbolView name="pencil" size={12} tintColorClassName="accent-foreground-muted" />
       <Text className="min-w-0 flex-1 text-xs text-foreground-muted" numberOfLines={1}>
-        Editing queued message
+        <T>Editing queued message</T>
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Cancel editing queued message"
+      <Button
+        label={gt`Cancel`}
+        tone="text"
+        accessibilityLabel={gt`Cancel editing queued message`}
         disabled={props.saving}
         onPress={props.onCancel}
-        hitSlop={8}
-        className="min-h-8 justify-center px-1 active:opacity-70 disabled:opacity-40"
-      >
-        <Text className="font-t3-medium text-xs text-primary">Cancel</Text>
-      </Pressable>
+      />
     </View>
   );
 }
 
-/**
- * Attachments already on the queued message. They live on the server rather
- * than in the draft, so they get their own row: removing one here drops it
- * from the replacement list the edit sends.
- */
 export function ComposerQueuedEditAttachments(props: {
   readonly environmentId: EnvironmentId;
   readonly attachments: ReadonlyArray<ChatAttachment>;
@@ -74,8 +67,11 @@ function QueuedEditAttachmentChip(props: {
   readonly disabled: boolean;
   readonly onRemove: (attachmentId: string) => void;
 }) {
+  const gt = useGT();
   const { attachment } = props;
   const isImage = attachment.mimeType.startsWith("image/");
+  const duration = voiceMessageDuration(attachment);
+  const name = duration === null ? attachment.name : gt`Audio`;
   const resource = {
     _tag: "attachment",
     attachmentId: attachment.id,
@@ -86,8 +82,20 @@ function QueuedEditAttachmentChip(props: {
   const url = useAssetUrl(props.environmentId, isImage ? resource : null);
 
   return (
-    <View className="max-w-[180px] flex-row items-center gap-2 rounded-xl border border-border bg-card py-1 pl-1 pr-2">
-      {isImage && url !== null ? (
+    <View
+      className={
+        duration !== null
+          ? "flex-row items-center gap-2 pr-2"
+          : "max-w-[180px] flex-row items-center gap-2 rounded-xl border border-border bg-card py-1 pl-1 pr-2"
+      }
+    >
+      {duration !== null ? (
+        <ThreadInlineFilePreview
+          draft
+          source={{ kind: "document", environmentId: props.environmentId, resource }}
+          voiceDuration={duration}
+        />
+      ) : isImage && url !== null ? (
         <Image
           source={assetImageSource(props.environmentId, resource, url)}
           cachePolicy="memory-disk"
@@ -104,12 +112,14 @@ function QueuedEditAttachmentChip(props: {
           />
         </View>
       )}
-      <Text className="min-w-0 shrink text-xs text-foreground" numberOfLines={1}>
-        {attachment.name}
-      </Text>
+      {duration === null ? (
+        <Text className="min-w-0 shrink text-xs text-foreground" numberOfLines={1}>
+          {attachment.name}
+        </Text>
+      ) : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Remove ${attachment.name}`}
+        accessibilityLabel={gt`Remove ${{ name }}`}
         disabled={props.disabled}
         hitSlop={8}
         onPress={() => props.onRemove(attachment.id)}

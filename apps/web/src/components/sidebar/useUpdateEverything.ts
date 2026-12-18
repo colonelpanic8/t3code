@@ -1,25 +1,37 @@
+import { getMessages, useMessages } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
-import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts";
+import { connectionErrorText } from "@t3tools/client-runtime/connection";
+import { cliReleaseChannelOf, desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Atom } from "effect/reactivity";
-import { useMemo } from "react";
 
 import { APP_VERSION } from "~/branding";
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
 import { isElectron } from "~/env";
 import { useEnvironments } from "~/state/environments";
-import { useNpmReleasePublished } from "~/state/npmRelease";
-import { serverEnvironment } from "~/state/server";
-import { environmentSession } from "~/state/session";
-import { getProviderUpdateRunOutcome } from "../ProviderUpdateLaunchNotification.logic";
-import { useProviderUpdates } from "../ProviderUpdatesAction";
-import { canUpdateServer, useServerUpdate } from "../ServerUpdateAction";
+import { environmentIdsKey } from "~/state/environmentAtomList";
+import { npmReleaseAtom } from "~/state/npmRelease";
+import { environmentUpdateStatesAtom, serverEnvironment } from "~/state/server";
+import { environmentSessionStatesAtom } from "~/state/session";
+import { useAtomCommand } from "~/state/use-atom-command";
 import {
+  getProviderUpdateRunOutcome,
+  type ProviderUpdateRunOutcome,
+} from "../ProviderUpdateLaunchNotification.logic";
+import { useProviderUpdates } from "../ProviderUpdatesAction";
+import { canUpdateServer, type ServerUpdateOutcome, useServerUpdate } from "../ServerUpdateAction";
+import {
+  type ChannelSwitchRelease,
+  closeFinishedUpdateRun,
+  collectChannelSwitchTargets,
   collectRestartingMachines,
   collectServerUpdateTargets,
   collectUpdateEverythingResult,
   describeUpdateEverything,
+  finishMachineProviders,
+  machineProviderFailure,
+  resolveFleetTargetVersion,
   runUpdateEverything,
-  type SkippedMachine,
   type UpdateRunMachine,
 } from "./updateEverything.logic";
 import {
@@ -28,112 +40,124 @@ import {
   setUpdateEverythingRun,
   settleUpdateRunMachine,
   showUpdateEverythingResult,
+  waitForServerUpdateHandoff,
+  waitForUpdateRestart,
 } from "./updateEverythingRun";
 
-/** Where this app's own download or install reports a failure. */
+const UPDATE_RESTART_DELAY_MS = 5_000;
+
+/** Servers this desktop app runs; they update with it. */
+export function isHostedByThisApp(
+  environment: ReturnType<typeof useEnvironments>["environments"][number],
+) {
+  return (
+    isElectron &&
+    (environment.entry.target._tag === "PrimaryConnectionTarget" ||
+      isDesktopLocalConnectionTarget(environment.entry.target))
+  );
+}
+
 export type ReportLocalUpdateError = (title: string, description: string) => void;
 
-/**
- * The remote half of the sidebar update button: outdated providers on every
- * connected machine, and servers behind the version this client runs or is
- * about to install (`localUpdateVersion`). Servers that install from npm appear
- * only once npm confirms that version. `run` performs the whole pass, including
- * this app's own download and install when given. It updates quietly, tracks
- * each machine in the run state, and reports one summary toast at the end.
- * When this app installs, the summary waits for the relaunch.
- */
-export function useUpdateEverything(localUpdateVersion: string | null) {
-  const targetVersion = localUpdateVersion ?? APP_VERSION;
-  const { environments } = useEnvironments();
-  const machinesAtom = useMemo(
-    () =>
-      Atom.make((get) =>
-        environments.map((environment) => ({
-          environmentId: environment.environmentId,
-          label: environment.label,
-          serverConfig: environment.serverConfig,
-          connected: environment.connection.phase === "connected",
-          hostedByThisApp:
-            isElectron &&
-            (environment.entry.target._tag === "PrimaryConnectionTarget" ||
-              isDesktopLocalConnectionTarget(environment.entry.target)),
-          canMaintain: canUpdateServer(
-            get(environmentSession.sessionStateAtom(environment.environmentId)),
-          ),
-          updateState: get(serverEnvironment.updateStateAtom(environment.environmentId)),
-        })),
-      ),
-    [environments],
-  );
-  const machines = useAtomValue(machinesAtom);
-  const { targets: behindServers, skipped: unreachable } = collectServerUpdateTargets(
-    machines,
-    targetVersion,
-  );
-  // A desktop-managed server installs from its own app's update feed, so only
-  // servers that download t3 from npm wait for npm to publish the version.
-  const needsNpm = behindServers.some((server) => server.selfUpdate !== "desktop-managed");
-  const published = useNpmReleasePublished(needsNpm ? targetVersion : null);
-  const servers = published
-    ? behindServers
-    : behindServers.filter((server) => server.selfUpdate === "desktop-managed");
-  const skipped: ReadonlyArray<SkippedMachine> = [
-    ...unreachable,
-    ...behindServers
-      .filter((server) => !servers.includes(server))
-      .map((server) => ({
-        environmentId: server.environmentId,
-        label: server.serverLabel,
-        reason: `t3@${targetVersion} is not on npm yet`,
-      })),
-  ];
-  const restarts = collectRestartingMachines(machines, servers, localUpdateVersion !== null);
-  const providers = useProviderUpdates();
-  const updateServer = useServerUpdate();
+const noRegistryLookupAtom = Atom.make(AsyncResult.initial<null>());
 
-  const { summary, lines } = describeUpdateEverything({
-    localVersion: localUpdateVersion,
-    servers,
-    providerMachines: providers.machines.map((machine) => ({
-      environmentId: machine.environmentId,
-      label: machine.label,
-      providers: machine.candidates.map(
-        (candidate) => PROVIDER_DISPLAY_NAMES[candidate.driver] ?? candidate.driver,
-      ),
-    })),
+/**
+ * `channelSwitch` makes the run move the fleet to that release's track instead of updating it.
+ * `lookUpNewest` asks the registry for the newest release while the confirm dialog is open, so
+ * servers get the build this app's download will resolve, not the one its last check found.
+ */
+export function useUpdateEverything(
+  localUpdateVersion: string | null,
+  channelSwitch?: ChannelSwitchRelease,
+  lookUpNewest = false,
+) {
+  const { environments } = useEnvironments();
+  const resolve = useMessages();
+  const environmentIds = environmentIdsKey(environments.map(({ environmentId }) => environmentId));
+  const sessionStates = useAtomValue(environmentSessionStatesAtom(environmentIds));
+  const updateStates = useAtomValue(environmentUpdateStatesAtom(environmentIds));
+  const machines = environments.map((environment, index) => ({
+    environmentId: environment.environmentId,
+    label: environment.label,
+    serverConfig: environment.serverConfig,
+    connected: environment.connection.phase === "connected",
+    connectionError: connectionErrorText(environment.connection, resolve),
+    turnedOff: !environment.entry.enabled,
+    hostedByThisApp: isHostedByThisApp(environment),
+    canMaintain: canUpdateServer(sessionStates[index]!),
+    updateState: updateStates[index]!,
+  }));
+  // Servers follow the registry only when this app updates in the same run, so they never move
+  // ahead of it. Preview builds have no registry track. A managed fleet can install from an update
+  // mirror that trails the registry, so it keeps the version this app found.
+  const registry = useAtomValue(
+    lookUpNewest &&
+      localUpdateVersion !== null &&
+      cliReleaseChannelOf(APP_VERSION) !== "preview" &&
+      machines.every((machine) => machine.serverConfig?.managedPolicy === undefined)
+      ? npmReleaseAtom(desktopUpdateChannelOf(APP_VERSION))
+      : noRegistryLookupAtom,
+  );
+  const targetVersion = resolveFleetTargetVersion(
+    localUpdateVersion ?? APP_VERSION,
+    AsyncResult.isSuccess(registry) ? (registry.value?.version ?? null) : null,
+  );
+  const { targets: servers, skipped } = channelSwitch
+    ? collectChannelSwitchTargets(machines, channelSwitch, resolve)
+    : collectServerUpdateTargets(machines, targetVersion, resolve);
+  // Track-only hosts save a setting and restart nothing, so they are neither listed nor counted.
+  const moving = servers.filter((server) => server.trackOnly !== true);
+  const restarts = collectRestartingMachines(machines, moving, localUpdateVersion !== null);
+  const providerUpdates = useProviderUpdates();
+  // A track switch moves app and servers only; provider updates stay a separate choice.
+  const providers = channelSwitch ? { machines: [], updateAll: async () => [] } : providerUpdates;
+  const updateServer = useServerUpdate();
+  const stageServerUpdate = useAtomCommand(serverEnvironment.stageServerUpdate, {
+    reportFailure: false,
   });
+
+  const view = describeUpdateEverything(
+    {
+      localVersion: localUpdateVersion,
+      localMachines: machines.filter((machine) => machine.hostedByThisApp),
+      servers: moving,
+      skipped,
+      providerMachines: providers.machines,
+    },
+    resolve,
+  );
 
   return {
     hasUpdates: servers.length > 0 || providers.machines.length > 0,
-    /** Short label for the tooltip and the confirmation title. */
-    summary,
-    /** One line per machine, for the confirmation. */
-    lines,
-    /** The servers this run restarts, which stops their running threads. */
+    machines,
+    ...view,
     restarts,
-    /** Behind machines the run leaves alone, with the reason. */
-    skipped,
-    /** Runs the pass. `installLocal` resolves true when this app is relaunching.
-        Both report failures to the pass, which lists them in its summary. */
     run: async ({
       downloadLocal,
+      resolveInstallVersion,
       installLocal,
     }: {
-      downloadLocal?: (reportError: ReportLocalUpdateError) => Promise<boolean>;
-      installLocal?: (reportError: ReportLocalUpdateError) => Promise<boolean>;
+      downloadLocal?: (reportError: ReportLocalUpdateError) => Promise<string | null>;
+      resolveInstallVersion?: (reportError: ReportLocalUpdateError) => Promise<string | null>;
+      installLocal?: (reportError: ReportLocalUpdateError, version: string) => Promise<boolean>;
     }) => {
       const localFailures: Array<string> = [];
       const reportLocalError: ReportLocalUpdateError = (title, description) => {
         localFailures.push(`${title}: ${description}`);
       };
+      const startedAt = Date.now();
       const machinesById = new Map<UpdateRunMachine["environmentId"], UpdateRunMachine>();
       for (const machine of providers.machines) {
         machinesById.set(machine.environmentId, {
           environmentId: machine.environmentId,
           label: machine.label,
           updatesProviders: true,
-          updatesServer: false,
+          server: null,
+          handedOffVersion: null,
+          startedAt,
           result: null,
+          failure: null,
+          providerFailure: null,
         });
       }
       for (const server of servers) {
@@ -142,68 +166,150 @@ export function useUpdateEverything(localUpdateVersion: string | null) {
           environmentId: server.environmentId,
           label: server.serverLabel,
           updatesProviders: existing?.updatesProviders ?? false,
-          updatesServer: true,
+          server,
+          handedOffVersion: null,
+          startedAt,
           result: null,
+          failure: null,
+          providerFailure: null,
         });
       }
       const localVersion = installLocal ? localUpdateVersion : null;
       setUpdateEverythingRun(() => ({
+        ...(channelSwitch ? { trackSwitch: true } : {}),
         localVersion,
         phase: "providers",
+        restartAt: null,
         machines: Array.from(machinesById.values()),
       }));
-      const failedProviderMachines = new Set<UpdateRunMachine["environmentId"]>();
+      const providerResults = new Map<
+        UpdateRunMachine["environmentId"],
+        { outcomes: ProviderUpdateRunOutcome[]; failure: string | null }
+      >();
+      const finishedServers: Array<{ label: string; outcome: ServerUpdateOutcome }> = [];
       try {
         const outcome = await runUpdateEverything({
-          ...(downloadLocal ? { downloadLocal: () => downloadLocal(reportLocalError) } : {}),
+          prepareLocal: () =>
+            downloadLocal ? downloadLocal(reportLocalError) : Promise.resolve(localVersion),
           updateProviders: async () => {
-            const runs = await providers.updateAll({ quiet: true });
-            const outcomes = runs.map((run) => {
-              const runOutcome = getProviderUpdateRunOutcome(run);
-              // An interrupted update did not finish either, so its row is not "done".
-              if (runOutcome.status !== "updated") failedProviderMachines.add(run.environmentId);
-              return runOutcome;
+            await providers.updateAll({
+              quiet: true,
+              onMachineFinished(environmentId, completed) {
+                const batch = completed.map((run) => getProviderUpdateRunOutcome(run, resolve));
+                const failure = machineProviderFailure(batch, resolve);
+                providerResults.set(environmentId, { outcomes: batch, failure });
+                setUpdateEverythingRun(
+                  (run) =>
+                    run && {
+                      ...run,
+                      machines: run.machines.map((machine) =>
+                        machine.environmentId === environmentId
+                          ? finishMachineProviders(machine, failure)
+                          : machine,
+                      ),
+                    },
+                );
+              },
             });
-            for (const machine of machinesById.values()) {
-              if (!machine.updatesServer) {
-                settleUpdateRunMachine(
-                  machine.environmentId,
-                  failedProviderMachines.has(machine.environmentId),
-                );
-              }
-            }
-            setUpdateEverythingRun((run) => run && { ...run, phase: "servers" });
-            return outcomes;
+            const serversStartedAt = Date.now();
+            setUpdateEverythingRun(
+              (run) =>
+                run && {
+                  ...run,
+                  phase: "servers",
+                  machines: run.machines.map((machine) =>
+                    machine.server === null ? machine : { ...machine, startedAt: serversStartedAt },
+                  ),
+                },
+            );
+            return providers.machines.flatMap(
+              ({ environmentId }) => providerResults.get(environmentId)?.outcomes ?? [],
+            );
           },
-          updateServers: () =>
-            Promise.all(
-              servers.map(async (server) => {
-                const serverOutcome = await updateServer(server, { quiet: true });
-                settleUpdateRunMachine(
-                  server.environmentId,
-                  serverOutcome.status === "failed" ||
-                    failedProviderMachines.has(server.environmentId),
-                );
-                return { label: server.serverLabel, outcome: serverOutcome };
-              }),
-            ),
+          ...(providers.machines.length > 0
+            ? {
+                stageServers: () =>
+                  new Map(
+                    servers
+                      .filter(
+                        (server) =>
+                          machines.find((machine) => machine.environmentId === server.environmentId)
+                            ?.serverConfig?.environment.capabilities.serverUpdateStaging === true,
+                      )
+                      .map((server) => [
+                        server.environmentId,
+                        stageServerUpdate({
+                          environmentId: server.environmentId,
+                          input: { targetVersion: server.targetVersion, stageOnly: true },
+                        }),
+                      ]),
+                  ),
+              }
+            : {}),
+          updateServers: async (staged) => {
+            const runs = servers.map(async (server) => {
+              await staged.get(server.environmentId);
+              const serverOutcome = await updateServer(server, { quiet: true });
+              const providerFailure = providerResults.get(server.environmentId)?.failure ?? null;
+              settleUpdateRunMachine(
+                server.environmentId,
+                serverOutcome.status === "failed" ? serverOutcome.message : providerFailure,
+                {
+                  serverUpdated: serverOutcome.status !== "failed",
+                  providerFailure,
+                },
+              );
+              const finished = { label: server.serverLabel, outcome: serverOutcome };
+              finishedServers.push(finished);
+              return finished;
+            });
+            await Promise.all(
+              servers.map((server, index) =>
+                waitForServerUpdateHandoff(server.environmentId, runs[index]!),
+              ),
+            );
+            return runs;
+          },
         });
-        const result = () =>
-          collectUpdateEverythingResult({
-            localVersion: null,
-            localFailures,
-            servers: outcome.servers,
-            providers: outcome.providers,
-          });
-        if (outcome.localReady && installLocal) {
-          setUpdateEverythingRun((run) => run && { ...run, phase: "installing" });
-          saveUpdateEverythingResult({ ...result(), localVersion });
-          if (await installLocal(reportLocalError)) return;
-          clearSavedUpdateEverythingResult();
+        const result = (finished: ReadonlyArray<{ label: string; outcome: ServerUpdateOutcome }>) =>
+          collectUpdateEverythingResult(
+            {
+              localVersion: null,
+              localFailures,
+              servers: finished,
+              providers: outcome.providers,
+            },
+            resolve,
+          );
+        if (
+          outcome.localVersion !== null &&
+          installLocal &&
+          (await waitForUpdateRestart(UPDATE_RESTART_DELAY_MS))
+        ) {
+          setUpdateEverythingRun((run) => run && { ...run, phase: "installing", restartAt: null });
+          const version = resolveInstallVersion
+            ? await resolveInstallVersion(reportLocalError)
+            : outcome.localVersion;
+          if (version !== null) {
+            saveUpdateEverythingResult({ ...result(finishedServers), localVersion: version });
+            if (await installLocal(reportLocalError, version)) return;
+            clearSavedUpdateEverythingResult();
+          }
         }
-        showUpdateEverythingResult(result());
-      } finally {
+        setUpdateEverythingRun(
+          (run) =>
+            run &&
+            closeFinishedUpdateRun({
+              ...run,
+              phase: "servers",
+              restartAt: null,
+              localVersion: null,
+            }),
+        );
+        showUpdateEverythingResult(result(await Promise.all(outcome.servers)), await getMessages());
+      } catch (error) {
         setUpdateEverythingRun(() => null);
+        throw error;
       }
     },
   };
