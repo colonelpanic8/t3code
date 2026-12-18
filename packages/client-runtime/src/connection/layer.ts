@@ -18,6 +18,7 @@ import * as PlatformConnectionSource from "../platform/source.ts";
 import * as RelayEnvironmentDiscovery from "../relay/discovery.ts";
 import * as RemoteEnvironmentAuthorization from "../authorization/service.ts";
 import * as RpcSession from "../rpc/session.ts";
+import * as DeviceClusters from "../cluster/deviceClusters.ts";
 
 const watchDiscoveredCompatibility = Effect.fn("connection.watchDiscoveredCompatibility")(
   function* () {
@@ -211,6 +212,7 @@ export function layerWithOptions(options: ConnectionLayerOptions) {
     RelayEnvironmentDiscovery.layer,
     layerOnboarding,
     ConnectionResolver.layer,
+    DeviceClusters.layer.pipe(Layer.provide(Layer.merge(layerRegistry, layerOnboarding))),
   );
   const layerConnectionStartup = Layer.effectDiscard(
     Effect.gen(function* () {

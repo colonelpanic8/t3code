@@ -208,6 +208,18 @@
       "types": "./src/connection/index.ts",
       "default": "./src/connection/index.ts"
     },
+    "./cluster": {
+      "types": "./src/cluster/index.ts",
+      "default": "./src/cluster/index.ts"
+    },
+    "./state/clusters": {
+      "types": "./src/state/clusters.ts",
+      "default": "./src/state/clusters.ts"
+    },
+    "./state/environmentClusters": {
+      "types": "./src/state/environmentClusters.ts",
+      "default": "./src/state/environmentClusters.ts"
+    },
     "./authorization": {
       "types": "./src/authorization/index.ts",
       "default": "./src/authorization/index.ts"
