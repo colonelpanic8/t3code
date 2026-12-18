@@ -13,7 +13,7 @@ import { AutoSettleDaysField } from "./components/AutoSettleDaysField";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -21,6 +21,7 @@ import { DEFAULT_SERVER_SETTINGS, isSettingPathManaged } from "@t3tools/contract
 import { supportsSharedSettingsSync } from "@t3tools/client-runtime/state/shared-settings";
 import { AppText as Text } from "../../components/ui/AppText";
 import { useEnvironments } from "../../state/environments";
+import { evaExtension } from "../../native/eva-extension";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -544,6 +545,36 @@ function MachineBetaSection({
         })}
       </SettingsSection>
       <Text className="px-2 text-sm text-foreground-muted">{description}</Text>
+    </View>
+  );
+}
+
+export function EvaSettingsSection() {
+  const gt = useGT();
+  const [allowed, setAllowed] = useState(
+    () => evaExtension?.isAssistantAutomationAllowed() ?? null,
+  );
+  if (evaExtension === null || allowed === null) return null;
+
+  return (
+    <View className="gap-3">
+      <SettingsSection title="EVA">
+        <SettingsSwitchRow
+          icon="mic"
+          label={gt`Let EVA run threads`}
+          value={allowed}
+          onValueChange={(value) => {
+            evaExtension?.setAssistantAutomationAllowed(value);
+            setAllowed(value);
+          }}
+        />
+      </SettingsSection>
+      <Text className="px-2 text-sm text-foreground-muted">
+        <T>
+          The EVA assistant can start threads and send messages without opening T3 Code, even while
+          the phone is locked. Only the signed EVA app can use this.
+        </T>
+      </Text>
     </View>
   );
 }

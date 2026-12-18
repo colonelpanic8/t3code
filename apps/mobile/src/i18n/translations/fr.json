@@ -14543,6 +14543,8 @@
   "602c4efa1da4bf91": "Aucun environnement connecté ne prend en charge Voix en direct. Mettez à jour vos serveurs T3 Code pour l’activer.",
   "6248c476f83eb3c4": "L’appel Voix en direct a échoué.",
   "88841ce439f19894": "Démarrer Voix en direct",
+  "af6bacc949867547": "Laisser EVA exécuter des fils",
+  "b93fb957abc27fc5": "L’assistant EVA peut démarrer des fils et envoyer des messages sans ouvrir T3 Code, même lorsque le téléphone est verrouillé. Seule l’app EVA signée peut l’utiliser.",
   "280f5129804c69ed": [["label"], " (facultatif)"],
   "025dcc42eb22e58a": "Ouvrir les fils à votre dernier message",
   "3b2d9ef9d4799c03": "Ouverture des fils",
