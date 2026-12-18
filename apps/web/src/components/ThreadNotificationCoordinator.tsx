@@ -53,6 +53,7 @@ import {
 } from "../sidebarProjectGrouping";
 import { useUiStateStore } from "../uiStateStore";
 import { environmentProjects } from "../state/projects";
+import { appOwnsLocalEnvironment } from "../state/environments";
 import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
 
 interface NotificationState extends ThreadNotificationObservation {
@@ -508,6 +509,7 @@ export function startThreadNotifications(
         settings,
         groupScratchProjects: true,
         primaryEnvironmentId: registry.get(primaryEnvironmentIdAtom),
+        ownsLocalEnvironment: appOwnsLocalEnvironment(),
         resolveEnvironmentLabel: () => null,
       },
       mSource,
