@@ -45,6 +45,36 @@ side lists and revokes it in Sharing & access like any other session, and owns i
   [`PeerThreadRelay`](../../apps/server/src/peer/PeerThreadRelay.ts) proxies the same stream format
   read-only so there is no second transcript schema to maintain.
 
+## Trust clusters
+
+A [trust cluster](../../apps/server/src/cluster/Clusters.ts) is a set of signed records every member
+[evaluates the same way](../../packages/shared/src/cluster.ts); it adds discovery and standing
+consent on top of peer links and pairing, not a new kind of access.
+
+- **Servers and clients stay different things.** A member is a key with a kind. Only a server can
+  serve, and a client's member key is its device proof key, so what a server hands it is an ordinary
+  pairing credential bound to that key. A distinct subject per cluster and device lets removal
+  revoke those standard client sessions without touching other pairings of the same key.
+  A server gets a peer-link session capped by its admission, the serving member's offer and policy.
+- **No session guards the cluster routes.** `/api/cluster/*` requests are signed by the member key
+  for one environment (`aud`), a short time window and a single use. Membership is decided from the
+  records after the caller's own admission chain is merged, never from the caller's say-so.
+- **The cluster id is the creating key's thumbprint**, so an invitation that names it lets the
+  joiner verify the answer instead of trusting the address that gave it.
+- **Evaluation must not depend on arrival order.** Admissions settle outward from the creating key,
+  and a removal counts only from a member no farther from that key than its target. Removals target
+  an admission id, not a key, so re-admission works and a removal cannot be replayed against it.
+- **Exactly the records that count are stored.** Dropping a record that stopped counting is what
+  keeps a removed member's signatures from coming back through a stale peer.
+- **Routes are hints here too.** A link is made only to an address that answers as the member's
+  environment, and the exchange answer must be signed by that member's key.
+- **A cluster touches only links it made.** Ownership is the link's token name; a link made by hand
+  or by another cluster for the same environment is left alone.
+- **Sharing is membership, not a cross-cluster check.** A shared cluster's servers join the other
+  cluster providing only, because honoring that cluster's removals needs its records. A membership
+  acquired by sharing does not follow further shares. Local limits on serving, reaching and
+  admitting continue to apply when other members send new records.
+
 ## Hosted web is a client
 
 The hosted web app stores its connection catalog in the browser and connects directly to each
