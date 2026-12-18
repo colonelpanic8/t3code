@@ -8001,10 +8001,16 @@
   "67869bdb794465ef": "Résultats de la recherche de fils",
   "234faf7d865dd9e7": "Impossible de rechercher dans les messages des fils",
   "783b07af89f80cc1": "Aucun fil trouvé",
+  "658c2224cb7963c3": "Aucun fil actif dans ce filtre",
+  "54e3c2b830383218": "Aucun fil dans ce filtre pour l’instant",
   "ca631f58b4dc43da": "Aucun fil actif dans ces projets",
   "90ed733a01d81862": ["Aucun fil actif dans ", ["project"]],
   "88ebc386a522f422": "Pas encore de fil dans ces projets",
   "cbe7b2d6bc34a814": ["Pas encore de fil dans ", ["project"]],
+  "fd60d0176a7aafce": "Aucun fil actif dans ces environnements",
+  "cf9f619d923e517d": ["Aucun fil actif sur ", ["environment"]],
+  "1060736c9514bdd2": "Aucun fil dans ces environnements pour l’instant",
+  "bde993d8a8360e4e": ["Aucun fil sur ", ["environment"], " pour l’instant"],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -8025,6 +8031,7 @@
   "b655b62eded46c1a": "Impossible de charger les fils plus anciens. Réessayer",
   "08ff4b5e32bc46b8": "Aucun projet correspondant.",
   "6392f9e0f61ae70c": "Pas encore de projet",
+  "3fe9728594a7340c": "Effacer les filtres",
   "19df05d390e2c3ae": "Afficher tous les projets",
   "84fa7d3765db7e84": "Aucun fil pour l’instant",
   "5a1318ba39deca58": [
@@ -9188,6 +9195,9 @@
   "636ff2633ab8e813": "Utiliser le frontend intégré",
   "e1ee7933d7e81c9e": "Rapport d’erreur",
   "dc51ec5b41e61ba0": "Accueil",
+  "c103372644b38441": "Vos groupes d’environnements sont masqués",
+  "19163f6c4871e3d8": "Affichez un groupe dans Connexions pour faire apparaître ses projets et ses fils.",
+  "2def50d4868ee6a0": "Gérer les groupes d’environnements",
   "a1c2e064ead9e88d": "Impossible de démarrer un nouveau fil",
   "c9f0735ef91f895b": "Le projet est toujours disponible. Essayez de rouvrir le brouillon.",
   "b3036052b23a9f21": "Impossible d’ouvrir le lien",
@@ -17040,6 +17050,45 @@
   "a0115a6c72e4a254": "Les sessions sont facturées au compte Expo du projet. « Depuis le projet du fil » lit extra.eas.projectId dans la config de l’app du projet.",
   "0e195fc3051aab63": "Expo Simulators nécessite un compte Expo payant. Une session dure jusqu’à 115 minutes et s’arrête plus tôt après le nombre de minutes d’inactivité défini, qui doit donc être inférieur aux minutes de session.",
   "51871067d54921fa": "L’enregistrement redémarre cet hôte et arrête ses sessions en cours.",
+  "8897f1a9f4d8b3d5": "Groupes d’environnements",
+  "ddef604ffce76eac": "Importer des groupes d’environnements",
+  "3b1d24de76a24f01": "Impossible de lire le fichier de groupes.",
+  "92e00e21b49d7d70": "Impossible de charger les groupes d’environnements",
+  "dd1c427ad2264be6": "Réessayez pour rétablir la visibilité configurée.",
+  "2f01e1eb91c3d514": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " environnement · ",
+          ["missingCount"],
+          " non enregistré(s) sur cet appareil"
+        ],
+        "other": [
+          ["count"],
+          " environnements · ",
+          ["missingCount"],
+          " non enregistré(s) sur cet appareil"
+        ]
+      }
+    ]
+  ],
+  "2cc08647bf57a097": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " environnement"], "other": [["count"], " environnements"] }
+    ]
+  ],
+  "54867d7f40248637": ["Afficher ", ["label"], " pour cette session"],
+  "4834b47aca24c026": "Réinitialiser la visibilité",
+  "597eb9205f164739": "Importer des groupes",
+  "ef3eb9bbde420a6f": "Affichez ou masquez des groupes pour cette session. Les connexions et le travail en cours restent actifs. Un rechargement ou un redémarrage rétablit les valeurs par défaut déclarées.",
+  "d435b58b9654da62": "Affiché par défaut",
+  "f09a137cd80710a4": "Masqué par défaut",
+  "03aef69acc3bac4e": "Importez une déclaration de groupes ou définissez environmentGroups dans les paramètres du client.",
   "36e52cafc2686202": "Connectez-vous à cet environnement pour changer son icône.",
   "3668294eefc55e68": "Votre session sur cet environnement ne peut pas modifier ses paramètres.",
   "9296fad97c2a6585": "détecté",
@@ -21579,6 +21628,7 @@
   "f3ad6fb1c4a347e5": "localhost loopback redirection de ports ouvrir sur cet appareil onglets navigateur diffusion sécurité port forwarding",
   "c9830652a255727f": "connexions serveur backend local accès distant autorisations administratives portée liens d’appairage code qr clients autorisés sessions révoquer point de terminaison",
   "7a08bf5ecf7df3eb": "associer pair autre machine vps agents y travaillent transfert code d’appairage",
+  "fc28825bf38f8b47": "machines groupes famille visibilité afficher masquer session défauts déclaratif importer",
   "e20f0878193be8ee": "ajouter appairer backend hôte code ssh config agent tunnel enregistré t3 connect",
   "4bfcc5874edbfbc4": "Répartition de charge",
   "71d313d6073a3f20": "automatique machine environnement ressources cpu mémoire capacité préférence poids projets partagés",
@@ -21664,6 +21714,22 @@
   ],
   "edb38fdc9f7c97fa": "Brouillon non envoyé",
   "90a349d827d1dcf5": "Abandonner le brouillon",
+  "8d47b0931ba49de4": ["Environnements : ", ["environments"]],
+  "fd3b1cff76b7b37f": [
+    "Environnements (",
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " groupe masqué"], "other": [["count"], " groupes masqués"] }
+    ],
+    ")"
+  ],
+  "8c8b51efe337c0ca": "Rechercher des environnements...",
+  "14e18b1d49893f00": ["Masquer ", ["group"], " pour cette session"],
+  "9bde7e4265e0d9d0": ["Afficher ", ["group"], " pour cette session"],
+  "2a77840dab9695b4": "Aucun environnement correspondant.",
+  "baa7f4c5029d2c34": "Masqué",
+  "f73d6b88be0287ff": "Réinitialiser la visibilité des groupes",
   "849be05c37ee95a4": "Déposer des dossiers nécessite l’app de bureau",
   "02851d34961b46f1": "Les navigateurs ne partagent pas les chemins des dossiers. Utilisez Ajouter un projet pour choisir un dossier.",
   "559c03ba240f117f": "Le serveur de cet ordinateur n’est pas encore connecté",
@@ -23579,6 +23645,9 @@
   "d1f5354a78226035": "Ce fil est dans sa propre fenêtre",
   "8f854df0cff4fba4": "Ramener ici",
   "42b160509203f90d": "Afficher la fenêtre",
+  "bcaa4abe78b19e62": "Cet environnement est masqué",
+  "7fab00db7060c5b7": ["Affichez ", { "i": 1, "v": "v" }, " pour ouvrir ce fil."],
+  "71b62e3df3db9731": ["Afficher ", { "i": 1, "v": "v" }, " pour cette session"],
   "4e4aef4304d3d46b": "Revenir à la fenêtre principale",
   "fdce7a834dd0dc4e": "Détacher dans une fenêtre",
   "1fc9a5b50f2757e7": "Impossible d’ouvrir la fenêtre du fil",
