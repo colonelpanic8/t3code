@@ -3962,7 +3962,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
           {showThreadList && (
             <SidebarScheduledTasks
-              environmentIds={connectedEnvironmentIds}
+              environmentIds={searchConnectedEnvironmentIds}
               scopedProjectKeys={scopedProjectKeys}
               timestampFormat={timestampFormat}
             />
