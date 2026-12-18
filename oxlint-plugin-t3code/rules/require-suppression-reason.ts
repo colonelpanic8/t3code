@@ -1,16 +1,11 @@
 import { defineRule, type ESTree } from "@oxlint/plugins";
 
-// Comments that switch a diagnostic off or on. None of them explains another.
 const DIRECTIVE_PATTERN =
   /^\s*\*?\s*(?:(?:oxlint|eslint)-(?:disable|enable)|@ts-(?:expect-error|ignore|nocheck)|@effect-diagnostics)/u;
-// TypeScript's own directives; whatever follows one is its reason.
 const TS_DIRECTIVE_PATTERN = /^\s*\*?\s*@ts-(?:expect-error|ignore|nocheck)(?![\w-])(.*)$/su;
+const EFFECT_DIRECTIVE_PATTERN = /^\s*\*?\s*@effect-diagnostics/u;
 const EMPTY_COMMENT_PATTERN = /^[\s*]*$/u;
 
-/**
- * Reports a directive that disables a lint rule or the type checker without saying why. The reason
- * is a `-- reason` suffix (text after the directive, for `@ts-*`) or a comment on the line above.
- */
 export default defineRule({
   meta: {
     type: "suggestion",
@@ -31,8 +26,6 @@ export default defineRule({
           }
         }
 
-        // A comment directly above explains a directive, even across stacked directives and empty
-        // comment lines.
         const explainedAbove = (directive: ESTree.Comment) => {
           let above = ownLineCommentsByEndLine.get(directive.loc.start.line - 1);
           while (
@@ -55,6 +48,15 @@ export default defineRule({
         }
 
         for (const comment of comments) {
+          if (EFFECT_DIRECTIVE_PATTERN.test(comment.value)) {
+            // The Effect rules still honor these, but nothing checks them for a reason or for use.
+            context.report({
+              loc: comment.loc,
+              message:
+                "Write this as `oxlint-disable[-next-line] effecttsgo/<rule-in-kebab-case> -- reason`.",
+            });
+            continue;
+          }
           const after = TS_DIRECTIVE_PATTERN.exec(comment.value)?.[1];
           if (after === undefined || after.replace(/^[\s:-]+/u, "").trim()) continue;
           if (explainedAbove(comment)) continue;
