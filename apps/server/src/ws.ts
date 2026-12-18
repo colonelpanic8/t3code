@@ -5290,8 +5290,12 @@ export const layer = Layer.unwrap(
                 ),
               ),
               Layer.provide(Layer.succeed(PeerLinks.PeerLinks, peerLinks)),
-              Layer.provide(Layer.succeed(Clusters.Clusters, clusters)),
-              Layer.provide(Layer.succeed(ClusterAccess.ClusterAccess, clusterAccess)),
+              Layer.provide(
+                Layer.merge(
+                  Layer.succeed(Clusters.Clusters, clusters),
+                  Layer.succeed(ClusterAccess.ClusterAccess, clusterAccess),
+                ),
+              ),
               Layer.provide(Layer.succeed(PeerLinkRequests.PeerLinkRequests, peerLinkRequests)),
               Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
               Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
