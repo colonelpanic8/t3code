@@ -66,6 +66,8 @@ export interface PairingConnectionInput {
   readonly host?: string;
   readonly pairingCode?: string;
   readonly expectedEnvironmentId?: EnvironmentId;
+  /** The code is bound to this device's key, so it is never spent on a session without one. */
+  readonly keyBound?: boolean;
 }
 
 export interface SshConnectionInput {
@@ -219,6 +221,12 @@ const preparePairingRegistration = Effect.fn(
         accessToken: access.access_token,
         expiresAtEpochMs: (yield* Clock.currentTimeMillis) + access.expires_in * 1_000,
       }),
+    });
+  }
+  if (input.keyBound === true) {
+    return yield* new ConnectionBlockedError({
+      reason: "configuration",
+      ...translatableDetail(msg("This device could not sign the pairing request.")),
     });
   }
   const access = yield* bootstrapRemoteBearerSession({

@@ -9,6 +9,7 @@ import {
   AuthProvidersManageScope,
   AuthSettingsWriteScope,
   AuthSourceControlWriteScope,
+  AuthStandardClientScopes,
   AuthTerminalOperateScope,
   type AuthEnvironmentScope,
   mcpClientScopes,
@@ -111,6 +112,17 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.peerLinksAnswerRequest]: AuthAccessWriteScope,
   [WS_METHODS.peerLinksPairClient]: AuthAccessWriteScope,
   [WS_METHODS.peerLinksPairLink]: AuthAccessWriteScope,
+  // A cluster decides which machines and devices reach this environment, as a link does.
+  [WS_METHODS.clustersCreate]: AuthAccessWriteScope,
+  [WS_METHODS.clustersJoin]: AuthAccessWriteScope,
+  [WS_METHODS.clustersLeave]: AuthAccessWriteScope,
+  [WS_METHODS.clustersRemoveMember]: AuthAccessWriteScope,
+  [WS_METHODS.clustersInvite]: AuthAccessWriteScope,
+  [WS_METHODS.clustersRevokeInvite]: AuthAccessWriteScope,
+  [WS_METHODS.clustersShare]: AuthAccessWriteScope,
+  [WS_METHODS.clustersUnshare]: AuthAccessWriteScope,
+  [WS_METHODS.clustersConfigure]: AuthAccessWriteScope,
+  [WS_METHODS.clustersSync]: AuthAccessWriteScope,
   // Moving a thread ends its work here and starts it on the linked environment.
   [WS_METHODS.threadHandoffStart]: AuthOrchestrationOperateScope,
   [WS_METHODS.threadHandoffCancel]: AuthOrchestrationOperateScope,
@@ -140,6 +152,19 @@ export function clientRpcRequiredScopes(
       (payload.action === "create_pr" || payload.action === "commit_push_pr")
     )
       return [AuthSourceControlWriteScope, AuthOrchestrationReadScope];
+  }
+  // Standing membership can grant a standard client session, including via a later invitation.
+  if (
+    method === WS_METHODS.clustersCreate ||
+    method === WS_METHODS.clustersInvite ||
+    method === WS_METHODS.clustersJoin ||
+    method === WS_METHODS.clustersShare ||
+    method === WS_METHODS.clustersConfigure
+  ) {
+    return [
+      AuthAccessWriteScope,
+      ...AuthStandardClientScopes.filter((scope) => scope !== AuthAccessWriteScope),
+    ];
   }
   // Handing out access takes holding it: the caller gets back a credential it can spend itself.
   if (method === WS_METHODS.peerLinksPairLink && input !== undefined) {

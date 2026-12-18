@@ -5,6 +5,8 @@ import {
   AuthProvidersManageScope,
   AuthSettingsWriteScope,
   AuthAccessWriteScope,
+  AuthStandardClientScopes,
+  ClusterId,
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   ProviderDriverKind,
@@ -361,6 +363,34 @@ it.effect("pairs a client with a linked environment only for one that may hand o
       "unsupported",
     );
     expect(asked).toBe(1);
+  }).pipe(Effect.scoped),
+);
+
+it.effect("requires the scopes a standing cluster grant can delegate", () =>
+  Effect.gen(function* () {
+    const group = WsRpcGroup.omit(
+      ...[...WsRpcGroup.requests.keys()].filter(
+        (tag): tag is Exclude<keyof typeof RPC_REQUIRED_SCOPES, typeof WS_METHODS.clustersInvite> =>
+          tag !== WS_METHODS.clustersInvite,
+      ),
+    );
+    let handled = 0;
+    const handlers = group.toLayerHandler(WS_METHODS.clustersInvite, () =>
+      Effect.sync(() => handled++).pipe(Effect.andThen(Effect.die("no invitation in this test"))),
+    );
+    const clientWith = (scopes: Parameters<typeof RpcAuthorization.layer>[0]) =>
+      RpcTest.makeClient(group).pipe(
+        Effect.provide(Layer.merge(handlers, RpcAuthorization.layer(scopes))),
+      );
+    const input = { cluster: ClusterId.make("personal"), for: "client" } as const;
+    const manager = yield* clientWith([AuthAccessWriteScope]);
+    expect(yield* manager[WS_METHODS.clustersInvite](input).pipe(Effect.flip)).toMatchObject({
+      requiredPermission: AuthOrchestrationReadScope,
+    });
+    expect(handled).toBe(0);
+    const owner = yield* clientWith(AuthStandardClientScopes);
+    yield* owner[WS_METHODS.clustersInvite](input).pipe(Effect.exit);
+    expect(handled).toBe(1);
   }).pipe(Effect.scoped),
 );
 
