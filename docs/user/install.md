@@ -32,7 +32,7 @@ Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin
 | Reclaim database space        | `t3 doctor` ([Details](./background-service.md#reclaim-database-space)) |
 | Uninstall                     | `t3 uninstall`                                                          |
 
-If `t3` reports a server is already running, connect with `t3 pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
+If `t3`, `t3 start`, or `t3 serve` reports a server is already running, connect to it (run the `t3 pair` command `t3` prints) or pass a separate `--base-dir`. Run `t3 --help` for all commands.
 
 ### Where the server keeps its files
 
