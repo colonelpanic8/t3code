@@ -14542,6 +14542,8 @@
   "602c4efa1da4bf91": "Keine verbundene Umgebung unterstützt Live-Sprache. Aktualisiere deine T3 Code-Server, um es zu aktivieren.",
   "6248c476f83eb3c4": "Live-Sprache-Anruf fehlgeschlagen.",
   "88841ce439f19894": "Live-Sprache starten",
+  "af6bacc949867547": "EVA Threads ausführen lassen",
+  "b93fb957abc27fc5": "Der EVA-Assistent kann Threads starten und Nachrichten senden, ohne T3 Code zu öffnen, auch wenn das Telefon gesperrt ist. Nur die signierte EVA-App kann dies nutzen.",
   "280f5129804c69ed": [["label"], " (optional)"],
   "025dcc42eb22e58a": "Threads bei deiner letzten Nachricht öffnen",
   "3b2d9ef9d4799c03": "Threads öffnen",
