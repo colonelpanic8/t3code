@@ -650,15 +650,19 @@ const make = Effect.gen(function* () {
       lastReachedAt: now,
       lastError: null,
     };
-    yield* store(linked, issued.access_token);
+    yield* store(linked, issued.access_token, options?.managedFingerprint);
     return { link: linked, alreadyLinked: false };
   });
 
   /** Saves a link and its token, replacing and ending any link to the same peer. */
-  const store = Effect.fn("PeerLinks.store")(function* (linked: PeerLink, accessToken: string) {
+  const store = Effect.fn("PeerLinks.store")(function* (
+    linked: PeerLink,
+    accessToken: string,
+    managedFingerprint?: string,
+  ) {
     // The token goes under a name of its own before the row points at it,
     // so the row and its token are replaced together.
-    const secretName = yield* newSecretName(options?.managedFingerprint);
+    const secretName = yield* newSecretName(managedFingerprint);
     yield* secrets
       .set(secretName, new TextEncoder().encode(accessToken))
       .pipe(Effect.catch(failStorage));
