@@ -101,6 +101,7 @@ const PEER_LINK_RENEWAL_STEP = Duration.days(1);
 const RENEWABLE_ACCESS_TOKEN_TTL = Duration.hours(1);
 const RENEWABLE_SESSION_WINDOW = Duration.days(30);
 const PAIRING_LINK_SUBJECT = "one-time-token";
+export const CLUSTER_PAIRING_PREFIX = "cluster-pairing:";
 
 export interface McpClientSession {
   readonly sessionId: AuthSessionId;
@@ -1219,12 +1220,13 @@ export const make = Effect.gen(function* () {
               if (grantedScopes.length === 0) {
                 return yield* new ServerAuthScopeNotGrantedError({});
               }
-              // Only plain pairing links renew. T3 Connect, CLI, desktop and peer sessions keep
-              // their own lifetimes, so unlinking Connect or rotating a credential still cuts off.
+              // Direct and cluster pairings renew. T3 Connect, CLI, desktop and peer sessions
+              // keep their own lifetimes so unlinking or rotating credentials still cuts off.
               const renewable =
                 input?.proofKeyThumbprint !== undefined &&
                 grant.method === "one-time-token" &&
-                grant.subject === PAIRING_LINK_SUBJECT;
+                (grant.subject === PAIRING_LINK_SUBJECT ||
+                  grant.subject.startsWith(CLUSTER_PAIRING_PREFIX));
               if (renewable && input?.consumeProof !== undefined) {
                 yield* input.consumeProof;
               }
@@ -1911,6 +1913,7 @@ const revokePairedClientsThePolicyDisallows = Effect.fn(
   const sessions = (yield* stores.sessions.listActive()).filter(
     (session) =>
       disallowed.has(session.subject) ||
+      (!remoteAllowed && session.subject.startsWith(CLUSTER_PAIRING_PREFIX)) ||
       // The startup link also pairs browsers on this machine; only a device elsewhere goes.
       (!remoteAllowed &&
         session.subject === INTERNAL_ADMINISTRATIVE_BOOTSTRAP_SUBJECT &&
@@ -1920,6 +1923,7 @@ const revokePairedClientsThePolicyDisallows = Effect.fn(
   const links = (yield* stores.pairingLinks.listActive()).filter(
     (link) =>
       disallowed.has(link.subject) ||
+      (!remoteAllowed && link.subject.startsWith(CLUSTER_PAIRING_PREFIX)) ||
       // Approval codes let an agent elsewhere sign in, as plain codes do.
       (!remoteAllowed && link.subject.startsWith(MCP_APPROVAL_SUBJECT_PREFIX)),
   );

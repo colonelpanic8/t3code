@@ -75,6 +75,7 @@ export interface SettingsSearchItem {
   readonly wslAvailableOnly?: boolean;
   readonly managedTunnelOnly?: boolean;
   readonly peerLinksOnly?: boolean;
+  readonly clusterHostOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
   readonly deleteOldToolCallsOnly?: boolean;
   readonly agentFeedbackOnly?: boolean;
@@ -93,6 +94,8 @@ export interface SettingsSearchAvailability {
   readonly hasThreadAutoSettlement: boolean;
   readonly managedTunnelActive?: boolean;
   readonly hasPeerLinkHost?: boolean;
+  /** A connected environment whose trust clusters this client may read. */
+  readonly hasClusterHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
   readonly hasDeleteOldToolCallsEnvironment?: boolean;
   readonly hasAgentFeedbackEnvironment?: boolean;
@@ -1715,6 +1718,23 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
+    id: "clusters",
+    title: msg("Clusters"),
+    to: "/settings/connections",
+    searchTerms: [msg("trust cluster join invitation invite code machines devices members leave")],
+  },
+  {
+    id: "environment-clusters",
+    clusterHostOnly: true,
+    title: msg("Environment clusters"),
+    to: "/settings/connections",
+    searchTerms: [
+      msg(
+        "trust cluster create invite invitation members remove share machines devices qr code offer addresses sync",
+      ),
+    ],
+  },
+  {
     id: "remote-environments",
     title: msg("Environments"),
     to: "/settings/connections",
@@ -1924,6 +1944,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.requiresThreadAutoSettlement || availability.hasThreadAutoSettlement) &&
       (!item.managedTunnelOnly || availability.managedTunnelActive === true) &&
       (!item.peerLinksOnly || availability.hasPeerLinkHost === true) &&
+      (!item.clusterHostOnly || availability.hasClusterHost === true) &&
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
       (!item.deleteOldToolCallsOnly || availability.hasDeleteOldToolCallsEnvironment === true) &&
