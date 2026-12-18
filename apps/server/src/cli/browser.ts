@@ -24,13 +24,15 @@ import * as ServerConfig from "../config.ts";
 import * as ExternalLauncher from "../process/externalLauncher.ts";
 import { AGENT_THREAD_ENV } from "../preview/PortScanner.ts";
 import * as PreviewBrowserHost from "../preview/PreviewBrowserHost.ts";
-import { resolveBaseDir } from "../os-jank.ts";
 import { readLiveServerRuntimeState } from "../serverRuntimeState.ts";
 import {
   authLocationFlags,
   baseDirFlag,
   type CliAuthLocationFlags,
+  currentStorageHost,
+  deriveServerStoragePaths,
   resolveCliAuthConfig,
+  resolveServerStorage,
 } from "./config.ts";
 import { resolveRootCliCommand } from "./invocation.ts";
 import { serverClient } from "./runningServer.ts";
@@ -61,20 +63,30 @@ const runStep = Effect.fn("browserSetup.runStep")(function* (
   }
 });
 
-/** Under sudo, an unspecified home uses the invoking user's ~/.t3. */
+/** Under sudo, unspecified storage resolves against the invoking user's home. */
 const setupBaseDir = Effect.fn("browserSetup.baseDir")(function* (explicit: Option.Option<string>) {
   const env = yield* HostProcess.Environment;
-  const raw = Option.getOrUndefined(explicit) ?? env.T3CODE_HOME;
-  if (raw !== undefined || env.SUDO_USER === undefined) return yield* resolveBaseDir(raw);
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const entry = yield* spawner
-    .string(
-      ChildProcess.make("getent", ["passwd", env.SUDO_USER], { stdin: "ignore", stderr: "ignore" }),
-    )
-    .pipe(Effect.orElseSucceed(() => ""));
-  const home = entry.trim().split(":")[5];
-  const path = yield* Path.Path;
-  return home ? path.join(home, ".t3") : yield* resolveBaseDir(undefined);
+  const host = yield* currentStorageHost;
+  let homeDirectory = host.homeDirectory;
+  if (env.SUDO_USER !== undefined) {
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const entry = yield* spawner
+      .string(
+        ChildProcess.make("getent", ["passwd", env.SUDO_USER], {
+          stdin: "ignore",
+          stderr: "ignore",
+        }),
+      )
+      .pipe(Effect.orElseSucceed(() => ""));
+    homeDirectory = entry.trim().split(":")[5] || homeDirectory;
+  }
+  const storage = yield* resolveServerStorage({
+    baseDir: explicit,
+    storageLayout: Option.none(),
+    isDevelopment: false,
+    host: { ...host, homeDirectory },
+  });
+  return (yield* deriveServerStoragePaths(storage, undefined, {})).baseDir;
 });
 
 const aptOffers = Effect.fn("browserSetup.aptOffers")(function* (name: string) {
