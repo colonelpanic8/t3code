@@ -130,12 +130,11 @@ const EMPTY_MANAGED_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [];
 // The desktop's managed keybindings file. A client-only desktop has no primary
 // environment, so these are the only bindings it carries beyond the defaults.
 const clientManagedKeybindingsAtom = Atom.make(
-  Effect.promise(
-    async () =>
-      (typeof window === "undefined"
-        ? undefined
-        : await window.desktopBridge?.getManagedKeybindings?.()) ?? EMPTY_MANAGED_KEYBINDINGS,
-  ),
+  Effect.suspend(() => {
+    const read =
+      typeof window === "undefined" ? undefined : window.desktopBridge?.getManagedKeybindings;
+    return read ? Effect.promise(() => read()) : Effect.succeed(EMPTY_MANAGED_KEYBINDINGS);
+  }),
 ).pipe(Atom.keepAlive, Atom.withLabel("web-client-managed-keybindings"));
 
 /** Without a primary, global shortcuts follow unscoped Settings. */
