@@ -15,11 +15,15 @@ import {
   formatDatabaseMigrationProgress,
 } from "@t3tools/shared/databaseMigrationLog";
 import {
+  legacyV2AssemblyDivergence,
+  reconcileLegacyV2AssemblyMigrations,
+} from "./reconcileLegacyV2AssemblyMigrations.ts";
+import {
   reconciledV2PreviewHistory,
   reconcileV2PreviewMigration,
 } from "./reconcileV2PreviewMigration.ts";
 
-const migrationEntries = [
+export const migrationEntries = [
   [1, "OrchestrationEvents", () => import("./Migrations/001_OrchestrationEvents.ts")],
   [
     2,
@@ -524,6 +528,18 @@ export function checkMigrationHistory(
   recorded: ReadonlyArray<MigrationRow>,
   throughId = BUILD_MIGRATION_HEAD,
 ) {
+  // Pre-merge V2 assembly ledgers are re-keyed by name before the migrator runs.
+  const legacy = legacyV2AssemblyDivergence(migrationManifest, recorded, throughId);
+  if (legacy !== undefined) {
+    if ("reason" in legacy) return { reason: legacy.reason };
+    const history = recorded.filter(({ id }) => id < legacy.firstDivergentId);
+    return {
+      history,
+      latest: history.at(-1)?.id ?? 0,
+      preview: false,
+      legacyAssembly: true,
+    };
+  }
   const unknown = recorded.findLast(
     ({ id }) => id >= FIRST_V2_MIGRATION_ID && !manifestNames.has(id),
   );
@@ -553,7 +569,7 @@ export function checkMigrationHistory(
       };
     }
   }
-  return { history, latest, preview: history !== recorded };
+  return { history, latest, preview: history !== recorded, legacyAssembly: false };
 }
 
 export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId?: number) {
@@ -561,7 +577,7 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
   const tables = yield* sql`
     SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
   `;
-  if (tables.length === 0) return { latest: 0, preview: false };
+  if (tables.length === 0) return { latest: 0, preview: false, legacyAssembly: false };
   const recorded = yield* sql<MigrationRow>`
     SELECT migration_id AS id, name FROM effect_sql_migrations ORDER BY migration_id
   `;
@@ -578,7 +594,7 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
       "Database migration history diverges from this build; recorded migration ids are skipped, not reconciled by name.",
     ).pipe(Effect.annotateLogs({ divergent }));
   }
-  return { latest: result.latest, preview: result.preview };
+  return { latest: result.latest, preview: result.preview, legacyAssembly: result.legacyAssembly };
 });
 
 export const isDatabaseBusy = (cause: unknown) =>
@@ -614,11 +630,23 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   toMigrationInclusive,
 }: RunMigrationsOptions = {}) {
   const progress = yield* Effect.serviceOption(DatabaseMigrationProgress.DatabaseMigrationProgress);
-  const { latest: latestRecordedId, preview } = yield* checkMigrations(toMigrationInclusive);
+  const checked = yield* checkMigrations(toMigrationInclusive);
+  const { preview, legacyAssembly } = checked;
   // The desktop waits past its readiness budget until the finished line follows this one.
-  if (preview || latestRecordedId < (toMigrationInclusive ?? BUILD_MIGRATION_HEAD)) {
+  if (
+    preview ||
+    legacyAssembly ||
+    checked.latest < (toMigrationInclusive ?? BUILD_MIGRATION_HEAD)
+  ) {
     yield* Effect.log(DATABASE_MIGRATIONS_STARTED_MESSAGE);
   }
+  const legacyAssemblyMigrations = legacyAssembly
+    ? yield* reconcileLegacyV2AssemblyMigrations(migrationEntries, toMigrationInclusive)
+    : [];
+  // The re-key runs every pending migration through the requested id.
+  const latestRecordedId = legacyAssembly
+    ? Math.min(toMigrationInclusive ?? BUILD_MIGRATION_HEAD, BUILD_MIGRATION_HEAD)
+    : checked.latest;
   const previewMigrations = preview ? yield* reconcileV2PreviewMigration() : [];
   const pending = migrationEntries.filter(
     ([id]) =>
@@ -626,7 +654,10 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   );
   // One transaction per migration: an index build on a large database can take minutes, and a
   // restart then resumes after the last finished migration instead of rolling all of them back.
-  const executedMigrations: Array<readonly [id: number, name: string]> = [...previewMigrations];
+  const executedMigrations: Array<readonly [id: number, name: string]> = [
+    ...legacyAssemblyMigrations,
+    ...previewMigrations,
+  ];
   yield* Effect.gen(function* () {
     if (latestRecordedId > 0 && pending.some(([id]) => id === 139 || id === 149 || id === 153)) {
       yield* prefetchMigrationPages();
