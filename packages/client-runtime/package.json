@@ -915,6 +915,10 @@
     "./composer-editor/markdown-math": {
       "types": "./src/composerEditor/markdownMath.ts",
       "default": "./src/composerEditor/markdownMath.ts"
+    },
+    "./state/environment-groups": {
+      "types": "./src/state/environmentGroups.ts",
+      "default": "./src/state/environmentGroups.ts"
     }
   },
   "scripts": {
