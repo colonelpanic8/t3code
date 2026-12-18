@@ -889,7 +889,7 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
     Stream.runForEach(() => Effect.ignore(readAll)),
     Effect.forkScoped,
   );
-  yield* Effect.sleep(options.startDelay ?? "3 seconds").pipe(
+  const poll = Effect.sleep(options.startDelay ?? "3 seconds").pipe(
     Effect.andThen(
       syncAll(undefined, { reconnect: false }).pipe(
         Effect.ignore,
@@ -897,6 +897,12 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
         Effect.forever,
       ),
     ),
+  );
+  yield* SubscriptionRef.changes(state).pipe(
+    Stream.map(({ clusters }) => clusters.some((cluster) => cluster.standing === "member")),
+    Stream.changes,
+    Stream.switchMap((active) => (active ? Stream.fromEffect(poll) : Stream.empty)),
+    Stream.runDrain,
     Effect.forkScoped,
   );
 
