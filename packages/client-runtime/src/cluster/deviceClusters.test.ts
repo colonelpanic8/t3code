@@ -23,7 +23,9 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
+import * as TestClock from "effect/testing/TestClock";
 
 import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
 import { BearerConnectionTarget } from "../connection/model.ts";
@@ -250,6 +252,7 @@ const makeDevice = Effect.fn("test.makeDevice")(function* (
   );
   const pairings: Array<ConnectionOnboarding.PairingConnectionInput> = [];
   let stored: string | null = null;
+  let reads = 0;
   const layer = DeviceClusters.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
@@ -261,6 +264,7 @@ const makeDevice = Effect.fn("test.makeDevice")(function* (
           ClusterMembershipStore,
           makeClusterMembershipStore((next) =>
             Effect.sync(() => {
+              reads += 1;
               stored = next(stored) ?? stored;
             }),
           ),
@@ -298,6 +302,7 @@ const makeDevice = Effect.fn("test.makeDevice")(function* (
   return {
     key: clusterMemberKeyOf(key.publicJwk),
     clusters,
+    storageReads: () => reads,
     pairings,
     saved: SubscriptionRef.get(entries).pipe(Effect.map((saved) => [...saved.keys()])),
     summary: (cluster: ClusterId) =>
@@ -308,6 +313,40 @@ const makeDevice = Effect.fn("test.makeDevice")(function* (
 });
 
 describe("DeviceClusters", () => {
+  it.effect("polls only while a member and discovers servers added after joining", () =>
+    Effect.gen(function* () {
+      const world = makeCluster();
+      const alpha = world.addServer("Alpha");
+      const device = yield* makeDevice(world.fetchFn);
+      yield* TestClock.adjust(0);
+      const idleReads = device.storageReads();
+      yield* TestClock.adjust("1 hour");
+      expect(device.storageReads()).toBe(idleReads);
+
+      yield* device.clusters.join({ invite: world.inviteFrom(alpha) });
+      const bravo = world.addServer("Bravo");
+      yield* TestClock.adjust("3 seconds");
+      yield* SubscriptionRef.changes(device.clusters.state).pipe(
+        Stream.filter((state) =>
+          state.clusters.some((cluster) =>
+            cluster.members.some(
+              (member) =>
+                member.environmentId === bravo.environmentId && member.connection === "connected",
+            ),
+          ),
+        ),
+        Stream.runHead,
+      );
+      expect(yield* device.saved).toContain(bravo.environmentId);
+
+      yield* device.clusters.leave(world.cluster);
+      yield* TestClock.adjust(0);
+      const afterLeave = device.storageReads();
+      yield* TestClock.adjust("1 hour");
+      expect(device.storageReads()).toBe(afterLeave);
+    }).pipe(Effect.scoped),
+  );
+
   it.effect("joining saves the servers this device lacked, and leaving removes only those", () =>
     Effect.gen(function* () {
       const world = makeCluster();
