@@ -93,6 +93,15 @@ import {
   EnvironmentSpeechTranscriptionResult,
 } from "./speech.ts";
 import { PeerLinkClientPairingCredential, PeerLinkClientPairingRequest } from "./peerLink.ts";
+import {
+  ClusterExchangeInput,
+  ClusterExchangeResult,
+  ClusterJoinInput,
+  ClusterJoinResult,
+  ClusterRequestRefused,
+  ClusterSyncInput,
+  ClusterSyncResult,
+} from "./cluster.ts";
 import { SecretReference } from "./secretReference.ts";
 import {
   OrchestrationV2ShellHttpSnapshot,
@@ -1281,6 +1290,33 @@ class EnvironmentPeerLinkHttpApi extends HttpApiGroup.make("peerLink").add(
   }),
 ) {}
 
+/**
+ * What cluster members ask of each other. No session authenticates these: each request is signed
+ * by the asking member's key, and the handler checks it against the cluster's records.
+ */
+class EnvironmentClusterHttpApi extends HttpApiGroup.make("cluster")
+  .add(
+    HttpApiEndpoint.post("join", "/api/cluster/join", {
+      payload: ClusterJoinInput,
+      success: ClusterJoinResult,
+      error: [ClusterRequestRefused, EnvironmentHttpInternalServerError],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("sync", "/api/cluster/sync", {
+      payload: ClusterSyncInput,
+      success: ClusterSyncResult,
+      error: [ClusterRequestRefused, EnvironmentHttpInternalServerError],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("exchange", "/api/cluster/exchange", {
+      payload: ClusterExchangeInput,
+      success: ClusterExchangeResult,
+      error: [ClusterRequestRefused, EnvironmentHttpInternalServerError],
+    }),
+  ) {}
+
 // Path tokens and optional body signatures authenticate webhooks; read raw bytes to verify signatures.
 const WebhookParams = Schema.Struct({
   hookId: TrimmedNonEmptyString,
@@ -1313,4 +1349,5 @@ export class EnvironmentHttpApi extends HttpApi.make("environment")
   .add(EnvironmentVoiceHttpApi)
   .add(EnvironmentConnectHttpApi)
   .add(EnvironmentWebhooksHttpApi)
-  .add(EnvironmentPeerLinkHttpApi) {}
+  .add(EnvironmentPeerLinkHttpApi)
+  .add(EnvironmentClusterHttpApi) {}

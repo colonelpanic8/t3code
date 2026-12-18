@@ -326,6 +326,7 @@ const runStory = Effect.fn("ClientStory.run")(function* (
       ...(includeDpopSigner ? [dpopSigner.layer] : []),
       layerRelayClient,
       layerDeterministicRandom,
+      SecureRandom.layerWebCrypto,
       ...(options.extraLayer === undefined ? [] : [options.extraLayer]),
     );
     const fullLayer = ClientState.layer().pipe(
