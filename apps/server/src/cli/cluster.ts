@@ -43,17 +43,22 @@ const runWithClusters = Effect.fn("cluster.runWithClusters")(function* <A, E>(
 ) {
   const logLevel = yield* GlobalFlag.LogLevel;
   const config = yield* resolveCliAuthConfig(flags, logLevel, options);
-  const serverRunning = yield* readLiveServerRuntimeState(config.serverRuntimeStatePath).pipe(
-    Effect.map(Option.isSome),
-    Effect.orElseSucceed(() => false),
+  const runtime = yield* readLiveServerRuntimeState(config.serverRuntimeStatePath).pipe(
+    Effect.orElseSucceed(() => Option.none()),
   );
+  const serverRunning = Option.isSome(runtime);
+  // Fleet services set the environment id in their own process, outside the CLI's shell.
+  const local =
+    Option.isSome(runtime) && runtime.value.environmentIdOverride
+      ? { ...config, environmentIdOverride: runtime.value.environmentIdOverride }
+      : config;
   return yield* Clusters.Clusters.pipe(
     Effect.flatMap((clusters) => run(clusters, { serverRunning })),
     // A refusal or an unreachable member is an expected outcome: print its message, not a stack.
     Effect.catchIf(Schema.is(Clusters.ClusterError), (error) =>
       Effect.fail(new CliError.UserError({ cause: error, userMessage: error.message })),
     ),
-    Effect.provide(Clusters.layer.pipe(Layer.provide(layerPeerLinks(config, options)))),
+    Effect.provide(Clusters.layer.pipe(Layer.provide(layerPeerLinks(local, options)))),
   );
 });
 
