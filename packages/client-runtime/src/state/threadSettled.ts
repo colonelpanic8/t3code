@@ -319,15 +319,21 @@ function snoozePresetLabel(setting: SnoozePresetSetting, daysAhead: number, reso
         : resolve(msg("This evening"));
   }
   if (daysAhead === 1) return resolve(msg("Tomorrow"));
+  if (setting.kind === "days") return snoozeDurationLabel(daysAhead * 24 * 60, resolve);
   if (setting.day === "monday") return resolve(msg("Next week"));
   if (setting.day === "today" || setting.day === "tomorrow") return "";
   return resolve(daysAhead === 7 ? NEXT_WEEKDAY_LABELS[setting.day] : WEEKDAY_LABELS[setting.day]);
 }
 
 export function snoozePresetId(setting: SnoozePresetSetting): string {
-  return setting.kind === "after"
-    ? `after:${setting.minutes}`
-    : `at:${setting.day}:${setting.time}`;
+  switch (setting.kind) {
+    case "after":
+      return `after:${setting.minutes}`;
+    case "at":
+      return `at:${setting.day}:${setting.time}`;
+    case "days":
+      return `days:${setting.days}:${setting.time}`;
+  }
 }
 
 // Date picks the first occurrence of a repeated local time. Once it passes, try the
@@ -353,7 +359,7 @@ export function resolveSnoozePreset(
   if (setting.kind === "after") {
     wake = DateTime.toDate(DateTime.makeUnsafe(now.getTime() + setting.minutes * 60_000));
   } else {
-    daysAhead = snoozePresetDaysAhead(setting, now);
+    daysAhead = setting.kind === "days" ? setting.days : snoozePresetDaysAhead(setting, now);
     wake = snoozeDateAt(
       now,
       daysAhead,
@@ -365,8 +371,9 @@ export function resolveSnoozePreset(
     if (wake.getTime() <= now.getTime()) return null;
   }
   const label = snoozePresetLabel(setting, daysAhead, resolve);
-  // Durations and "Next week" don't name the wake day, so a wake on another day shows it.
-  const labelNamesDay = setting.kind === "at" && !(daysAhead > 1 && setting.day === "monday");
+  // Durations, "In 3 days", and "Next week" don't name the wake day; one on another day shows it.
+  const labelNamesDay =
+    setting.kind === "at" ? !(daysAhead > 1 && setting.day === "monday") : daysAhead === 1;
   const time = formatTime(wake);
   // A weekday alone is ambiguous a week or more out ("Thu" on a Thursday), so name the date.
   const weekOut = snoozeDateAt(now, 7, 0, 0);
