@@ -284,13 +284,13 @@ describe("Spec: Server Usage Summary", () => {
     },
   );
 
-  it.effect("does not persist hourly usage summary windows to query cache", () => {
+  it.effect("persists hourly usage summary windows under their window shape", () => {
     const host = Server.host("env-usage-hourly", {
       label: "Usage Hourly Host",
       httpBaseUrl: "https://usage-hourly.example.test",
     });
 
-    return Story.make({ name: "usage-hourly-not-persisted", hosts: [host] })(
+    return Story.make({ name: "usage-hourly-persisted-by-shape", hosts: [host] })(
       Server.connect(host),
       Server.mountUsageSummary(
         host,
@@ -302,9 +302,9 @@ describe("Spec: Server Usage Summary", () => {
       ),
       Server.expectUsageSummary(
         host,
-        "hourly window does not write to queryCache",
+        "hourly window writes one record for its window shape",
         (_summary, { queryCacheDelta }) => {
-          expect(queryCacheDelta).toBe(0);
+          expect(queryCacheDelta).toBe(1);
         },
         { yieldAfter: true },
       ),
