@@ -39,8 +39,8 @@ it.effect("reads layered feedback settings before opening a database", () =>
     const settings = path.join(stateDir, "settings.json");
     const local = '{"agentFeedback":{"mode":"off"}}';
     yield* fs.writeFileString(settings, local);
-    const error = yield* run(env).pipe(Effect.flip);
-    expect(String(error)).toContain(FEEDBACK_OFF_MESSAGE);
+    yield* run(env).pipe(Effect.flip);
+    expect(yield* TestConsole.errorLines).toEqual([FEEDBACK_OFF_MESSAGE]);
     yield* run({ ...env, T3CODE_MANAGED_SETTINGS_FILE: managed });
     const managedOutput = yield* TestConsole.logLines;
     expect(managedOutput.at(-1)).toBe("[]");
