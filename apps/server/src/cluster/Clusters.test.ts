@@ -14,6 +14,7 @@ import type * as Scope from "effect/Scope";
 import { FetchHttpClient, type HttpClient } from "effect/http";
 
 import { descriptorOf } from "../peer/PeerLinks.testkit.ts";
+import { clusterRoutes } from "./ClusterKeeper.ts";
 import { makeClientDevice, serveMember, type ServedMember } from "./Clusters.testkit.ts";
 
 const serve = (id: string, label: string) => serveMember(descriptorOf(`environment-${id}`, label));
@@ -53,6 +54,29 @@ const serverInvite = (
 
 const run = <A, E, R>(effect: Effect.Effect<A, E, R | HttpClient.HttpClient | Scope.Scope>) =>
   Effect.scoped(effect).pipe(Effect.provide(FetchHttpClient.layer));
+
+it("announces only usable routes, matching a bare tailnet address to this server's DNS name", () => {
+  const found = [
+    { kind: "tailnet", httpBaseUrl: "http://100.70.0.8:45123/" },
+    { kind: "tailnet", httpBaseUrl: "http://100.70.0.9:45124/" },
+    { kind: "lan", httpBaseUrl: "http://192.168.1.7:45123/" },
+    { kind: "tailnet", httpBaseUrl: "https://alpha.example.ts.net/" },
+  ] as const;
+  const status = {
+    running: true,
+    magicDnsName: "alpha.example.ts.net",
+    tailnetIpv4Addresses: ["100.70.0.8"],
+    httpsServeEnabled: true,
+  };
+  expect(clusterRoutes(found, status)).toEqual([
+    "https://alpha.example.ts.net",
+    "http://alpha.example.ts.net:45123",
+  ]);
+  expect(clusterRoutes(found, undefined)).toEqual(["https://alpha.example.ts.net"]);
+  expect(clusterRoutes(found, { ...status, running: false })).toEqual([
+    "https://alpha.example.ts.net",
+  ]);
+});
 
 it.live("members that never met find and link each other through the cluster", () =>
   run(
@@ -440,7 +464,11 @@ it.live("a cluster shared with another lets that one's members in and reaches no
         serve("den", "Den"),
       ]);
       const mine = (yield* ivan.clusters.create({ name: "mine" })).cluster;
-      const dads = (yield* dad.clusters.create({ name: "dads" })).cluster;
+      const dads = (yield* dad.clusters.create({
+        name: "dads",
+        offer: "read-only",
+        advertise: [dad.url],
+      })).cluster;
       yield* den.clusters.join({ invite: yield* serverInvite(dad, dads) });
       yield* settle(dad, den);
 
@@ -467,6 +495,14 @@ it.live("a cluster shared with another lets that one's members in and reaches no
       yield* settle(dad, den, ivan);
 
       expect(yield* linkedTo(ivan)).toEqual(["Dad", "Den"]);
+      expect(yield* dad.clusters.get(mine)).toMatchObject({
+        offer: "read-only",
+        advertise: [dad.url],
+        sharedFrom: dads,
+      });
+      expect((yield* ivan.links.list).find((link) => link.label === "Dad")?.access).toBe(
+        "read-only",
+      );
       expect(yield* linkedTo(dad)).toEqual(["Den"]);
       expect(yield* linkedTo(den)).toEqual(["Dad"]);
       expect(yield* ivan.linkSessions).toEqual([]);

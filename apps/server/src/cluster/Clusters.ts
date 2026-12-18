@@ -1518,7 +1518,10 @@ const make = Effect.gen(function* () {
     const rows = yield* readMemberships;
     if (rows.length === 0) return [];
     const key = yield* memberKey;
-    const wanted = new Map<ClusterId, { readonly from: ClusterId; readonly invite: string }>();
+    const wanted = new Map<
+      ClusterId,
+      { readonly from: ClusterMembership; readonly invite: string }
+    >();
     for (const row of rows) {
       // Sharing A with B never gives a third cluster B shares with access to A.
       if (row.shared_from !== null) continue;
@@ -1533,7 +1536,8 @@ const make = Effect.gen(function* () {
           invited.value.cluster !== shared.to
         )
           continue;
-        if (!wanted.has(shared.to)) wanted.set(shared.to, { from, invite: shared.invite });
+        if (!wanted.has(shared.to))
+          wanted.set(shared.to, { from: toMembership(row), invite: shared.invite });
       }
     }
     const held = new Map(rows.map((row) => [ClusterId.make(row.cluster_id), row]));
@@ -1541,7 +1545,13 @@ const make = Effect.gen(function* () {
     for (const [to, { from, invite }] of wanted) {
       // In it already, by a share or on its own account. One that was removed stays removed.
       if (held.has(to)) continue;
-      yield* join({ invite, provideOnly: true, sharedFrom: from }).pipe(
+      yield* join({
+        invite,
+        provideOnly: true,
+        sharedFrom: from.cluster,
+        offer: from.offer,
+        advertise: from.advertise,
+      }).pipe(
         Effect.match({
           onSuccess: () => void joined.push(to),
           onFailure: () => undefined,
