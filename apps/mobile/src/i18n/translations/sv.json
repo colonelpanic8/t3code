@@ -14343,6 +14343,8 @@
   "602c4efa1da4bf91": "Ingen ansluten miljö stöder Liveröst. Uppdatera dina T3 Code-servrar för att aktivera det.",
   "6248c476f83eb3c4": "Liveröstsamtalet misslyckades.",
   "88841ce439f19894": "Starta Liveröst",
+  "af6bacc949867547": "Låt EVA köra trådar",
+  "b93fb957abc27fc5": "EVA-assistenten kan starta trådar och skicka meddelanden utan att öppna T3 Code, även när telefonen är låst. Endast den signerade EVA-appen kan använda detta.",
   "280f5129804c69ed": [["label"], " (valfritt)"],
   "025dcc42eb22e58a": "Öppna trådar vid ditt senaste meddelande",
   "3b2d9ef9d4799c03": "Öppna trådar",
