@@ -40,6 +40,31 @@ import {
 } from "./config.ts";
 import { readSettingsObject, resolveSettingsPaths, updateSettingsFile } from "./theme.ts";
 
+/** This environment's links and what they are stored in, for a command run beside its server. */
+export const layerPeerLinks = (
+  config: ServerConfig.ServerConfig["Service"],
+  options?: { readonly quietLogs?: boolean },
+) =>
+  PeerLinks.layer.pipe(
+    Layer.provideMerge(Layer.mergeAll(ServerSecretStore.layer, SqlitePersistence.layerCliConfig)),
+    Layer.provideMerge(ServerEnvironment.layer.pipe(Layer.provide(ServerSecretStore.layer))),
+    Layer.provide(
+      ServerSettings.layer.pipe(
+        Layer.provide(
+          Layer.mergeAll(
+            ServerSecretStore.layer,
+            SqlitePersistence.layerCliConfig,
+            ManagedPolicy.layer,
+          ),
+        ),
+      ),
+    ),
+    Layer.provideMerge(ServerConfig.layer(config)),
+    Layer.provide(
+      Layer.succeed(References.MinimumLogLevel, options?.quietLogs ? "Error" : config.logLevel),
+    ),
+  );
+
 /**
  * Links live in this environment's database and secret store, so these
  * commands work whether or not its server is running.
@@ -57,27 +82,7 @@ const runWithPeerLinks = Effect.fn("environment.runWithPeerLinks")(function* <A,
     Effect.catchIf(Schema.is(PeerLinkError), (error) =>
       Effect.fail(new CliError.UserError({ cause: error, userMessage: error.message })),
     ),
-    Effect.provide(
-      PeerLinks.layer.pipe(
-        Layer.provide(Layer.mergeAll(ServerSecretStore.layer, SqlitePersistence.layerCliConfig)),
-        Layer.provide(ServerEnvironment.layer.pipe(Layer.provide(ServerSecretStore.layer))),
-        Layer.provide(
-          ServerSettings.layer.pipe(
-            Layer.provide(
-              Layer.mergeAll(
-                ServerSecretStore.layer,
-                SqlitePersistence.layerCliConfig,
-                ManagedPolicy.layer,
-              ),
-            ),
-          ),
-        ),
-        Layer.provide(ServerConfig.layer(config)),
-        Layer.provide(
-          Layer.succeed(References.MinimumLogLevel, options?.quietLogs ? "Error" : config.logLevel),
-        ),
-      ),
-    ),
+    Effect.provide(layerPeerLinks(config, options)),
   );
 });
 

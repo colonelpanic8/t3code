@@ -117,6 +117,11 @@ import * as PeerForwarding from "./peer/PeerForwarding.ts";
 import * as ManagedPeerLinks from "./peer/ManagedPeerLinks.ts";
 import * as RemoteDelegation from "./peer/RemoteDelegation.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
+import * as ClusterAccess from "./cluster/ClusterAccess.ts";
+import * as ClusterKeeper from "./cluster/ClusterKeeper.ts";
+import * as Clusters from "./cluster/Clusters.ts";
+import * as ClustersFile from "./cluster/ClustersFile.ts";
+import * as ClusterHttp from "./cluster/http.ts";
 import * as PeerClientPairingHttp from "./peer/http.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
 import * as HandoffGit from "./peer/handoff/HandoffGit.ts";
@@ -998,6 +1003,7 @@ const layerMakeRoutes = Layer.mergeAll(
       Layer.provide(AuthHttp.layer),
       Layer.provide(McpOAuthHttp.layer.pipe(Layer.provide(McpOAuth.layer))),
       Layer.provide(PeerClientPairingHttp.layer.pipe(Layer.provide(PeerClientPairing.layerIssuer))),
+      Layer.provide(ClusterHttp.layer),
       Layer.provide(CloudHttp.layer),
       Layer.provide(OrchestrationHttp.layer),
       Layer.provide(PullRequestHttp.layer),
@@ -1048,6 +1054,7 @@ const layerMakeRoutes = Layer.mergeAll(
   Layer.effectDiscard(
     ThreadHandoff.ThreadHandoff.pipe(Effect.flatMap((handoff) => handoff.start_())),
   ),
+  ClusterKeeper.layer,
   // Shares the WebSocket's ProviderMaintenanceRunner, so its updates queue behind manual ones.
   ProviderAutoUpdate.layer,
   // Live Voice gets its own transport at /mcp/voice so the voice model's tool

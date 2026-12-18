@@ -85,6 +85,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
         const environmentAuth = yield* EnvironmentAuth.EnvironmentAuth;
         const phone = yield* sessions.issue({ subject: "one-time-token" });
         const bot = yield* sessions.issue({ subject: "cli-issued-session" });
+        const subject = `${EnvironmentAuth.CLUSTER_PAIRING_PREFIX}example:device`;
+        const device = yield* sessions.issue({ subject });
+        yield* environmentAuth.createPairingLink({ subject });
         const startup = (ipAddress: string) =>
           sessions.issue({
             subject: EnvironmentAuth.INTERNAL_ADMINISTRATIVE_BOOTSTRAP_SUBJECT,
@@ -110,6 +113,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
         assert.notInclude(remaining, phone.sessionId);
         assert.notInclude(remaining, startupPhone.sessionId);
         assert.notInclude(remaining, fleetPhone.sessionId);
+        assert.notInclude(remaining, device.sessionId);
         assert.include(remaining, startupBrowser.sessionId);
         assert.include(remaining, bot.sessionId);
         assert.lengthOf(yield* pairingLinks.listActive(), 0);
