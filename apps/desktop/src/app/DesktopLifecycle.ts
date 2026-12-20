@@ -17,10 +17,12 @@ import { stopChildProcessesBeforeExit, stopZygotesBeforeExit } from "./DesktopEx
 import { makeComponentLogger } from "./DesktopObservability.ts";
 import * as DesktopShutdown from "./DesktopShutdown.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
+import * as ElectronPowerMonitor from "../electron/ElectronPowerMonitor.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
 import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import * as DesktopState from "./DesktopState.ts";
+import { SYSTEM_RESUME_CHANNEL } from "../ipc/channels.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
 
 export class DesktopLifecycleRelaunchError extends Schema.TaggedError<DesktopLifecycleRelaunchError>()(
@@ -45,10 +47,11 @@ export type DesktopLifecycleRuntimeServices =
 
 type DesktopLifecycleRegistrationServices =
   | DesktopLifecycleRuntimeServices
+  | ElectronPowerMonitor.ElectronPowerMonitor
   | ElectronWindow.ElectronWindow;
 
 /**
- * @effect-expect-leaking DesktopEnvironment | DesktopShutdown | DesktopState | DesktopWindow | ElectronApp | ElectronTheme | ElectronWindow
+ * @effect-expect-leaking DesktopEnvironment | DesktopShutdown | DesktopState | DesktopWindow | ElectronApp | ElectronPowerMonitor | ElectronTheme | ElectronWindow
  */
 export class DesktopLifecycle extends Context.Service<
   DesktopLifecycle,
@@ -329,6 +332,27 @@ const make = (quit: QuitState): DesktopLifecycle["Service"] => ({
             yield* app.quit;
           }
         }).pipe(Effect.withSpan("desktop.lifecycle.windowAllClosed")),
+      );
+    });
+
+    // Sockets and setup attempts from before a lock are often dead without a
+    // close. DesktopWindow forwards resume; a wake from sleep reports resume
+    // and then unlock-screen, so only a lock without sleep is forwarded here.
+    const powerMonitor = yield* ElectronPowerMonitor.ElectronPowerMonitor;
+    let lockedWithoutResume = false;
+    yield* powerMonitor.onSimpleEvent("lock-screen", () => {
+      lockedWithoutResume = true;
+    });
+    yield* powerMonitor.onSimpleEvent("resume", () => {
+      lockedWithoutResume = false;
+    });
+    yield* powerMonitor.onSimpleEvent("unlock-screen", () => {
+      if (!lockedWithoutResume) return;
+      lockedWithoutResume = false;
+      void runEffect(
+        electronWindow
+          .sendAll(SYSTEM_RESUME_CHANNEL)
+          .pipe(Effect.withSpan("desktop.lifecycle.unlockWake")),
       );
     });
 

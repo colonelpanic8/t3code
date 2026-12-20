@@ -16,8 +16,8 @@ consume the runtime. Keeping retry and session ownership here prevents competing
   one exception: a socket that died during suspension can give no close event. On mobile resume
   or desktop system wake, a slow probe races a replacement connection. A successful probe keeps
   the existing subscriptions because the socket has delivered all earlier updates. Desktop uses
-  Electron's resume event because the window can stay visible across sleep. Ordinary visibility
-  changes still give a busy host time to answer.
+  Electron's resume event, or unlock after a lock without sleep, because the window can stay
+  visible across both. Ordinary visibility changes still give a busy host time to answer.
 - Android stops JS timers while the app is in the background (iOS runs them only during its short
   background grace). Pings, debounces, and periodic checks go quiet there, so anything that must
   reach a host as the app backgrounds is sent from the AppState event, not behind a timer.
