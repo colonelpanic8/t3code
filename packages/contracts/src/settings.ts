@@ -1,5 +1,6 @@
 import { ReadAloudPreference } from "./readAloud.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
+import { EnvironmentGroups } from "./environmentGroups.ts";
 import {
   AuthOrchestrationOperateScope,
   AuthAccessWriteScope,
@@ -436,6 +437,7 @@ export const VoiceTranscriptionDestination = Schema.Union([
 export type VoiceTranscriptionDestination = typeof VoiceTranscriptionDestination.Type;
 
 export const ClientSettingsSchema = Schema.Struct({
+  environmentGroups: EnvironmentGroups.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   notificationMode: NotificationMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("off" as const)),
   ),

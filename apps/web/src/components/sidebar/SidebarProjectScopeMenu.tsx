@@ -21,7 +21,10 @@ import { useProjectPin } from "~/hooks/useProjectGroupUpdate";
 import { shortcutLabelForCommand } from "~/keybindings";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import { textDirection } from "~/textDirection";
-import { SidebarEnvironmentFilter } from "./SidebarEnvironmentFilter";
+import {
+  SidebarEnvironmentFilter,
+  type SidebarEnvironmentGroupOption,
+} from "./SidebarEnvironmentFilter";
 import { ProjectRowActions } from "../ProjectComboboxRow";
 import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
 import { ProjectFavicon } from "../ProjectFavicon";
@@ -69,6 +72,10 @@ export interface SidebarProjectScopeMenuProps {
   readonly environments: readonly { environmentId: EnvironmentId; label: string }[];
   readonly excludedEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly onChangeEnvironmentFilter: (next: ReadonlySet<EnvironmentId>) => void;
+  readonly environmentGroups: readonly SidebarEnvironmentGroupOption[];
+  readonly canResetGroupVisibility: boolean;
+  readonly onSetGroupVisible: (groupId: string, visible: boolean) => void;
+  readonly onResetGroupVisibility: () => void;
   readonly scopeGroups: readonly SidebarProjectSnapshot[];
   readonly scopedProjectGroups: readonly SidebarProjectSnapshot[];
   readonly projectScopeKeys: readonly string[];
@@ -90,6 +97,10 @@ export function SidebarProjectScopeMenu({
   environments,
   excludedEnvironmentIds,
   onChangeEnvironmentFilter,
+  environmentGroups,
+  canResetGroupVisibility,
+  onSetGroupVisible,
+  onResetGroupVisibility,
   scopeGroups,
   scopedProjectGroups,
   projectScopeKeys,
@@ -107,7 +118,7 @@ export function SidebarProjectScopeMenu({
     (environment) => !excludedEnvironmentIds.has(environment.environmentId),
   );
   const filtered = selected.length < environments.length;
-  const showEnvironmentFilter = environments.length > 1 || filtered;
+  const showEnvironmentFilter = environments.length > 1 || filtered || environmentGroups.length > 0;
   const environmentLabel = !filtered
     ? gt`All environments`
     : selected.length === 0
@@ -486,6 +497,10 @@ export function SidebarProjectScopeMenu({
             machineByEnvironmentId={environmentMachineById}
             primaryEnvironmentId={primaryEnvironmentId}
             onChange={onChangeEnvironmentFilter}
+            groups={environmentGroups}
+            canResetGroupVisibility={canResetGroupVisibility}
+            onSetGroupVisible={onSetGroupVisible}
+            onResetGroupVisibility={onResetGroupVisibility}
           />
         ) : null}
       </ComboboxPopup>
