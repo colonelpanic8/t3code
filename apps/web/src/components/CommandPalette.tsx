@@ -71,6 +71,7 @@ import {
   ChevronRightIcon,
   CornerLeftUpIcon,
   FileSearchIcon,
+  FileTextIcon,
   FolderGit2Icon,
   FolderIcon,
   FolderPlusIcon,
@@ -111,6 +112,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { type DraftId, useComposerDraftStore } from "../composerDraftStore";
 import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstraps";
+import { useCopyThreadMarkdown } from "../hooks/useCopyThreadMarkdown";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useActiveCopyReferenceTarget } from "../hooks/useActiveCopyReferenceTarget";
 import { configuredHostedAppUrl } from "../hostedPairing";
@@ -633,6 +635,7 @@ function OpenCommandPaletteDialog(props: {
               activeThread.linkedPullRequest?.url ?? activeThread.branchPullRequest?.url ?? null,
           },
   });
+  const copyThreadMarkdown = useCopyThreadMarkdown();
   const copyActiveThreadReference = async () => {
     if (activeThreadReferenceCopyTarget === null) return;
     await copyActiveReference(activeThreadReferenceCopyTarget, { notifySuccess: true });
@@ -1801,6 +1804,18 @@ function OpenCommandPaletteDialog(props: {
       icon: <LinkIcon className={ITEM_ICON_CLASS} />,
       shortcutCommand: "thread.copyReference",
       run: copyActiveThreadReference,
+    });
+  }
+
+  if (activeThread !== null) {
+    const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
+    actionItems.push({
+      kind: "action",
+      value: "action:copy-thread-markdown",
+      searchTerms: ["copy", "export", "thread", "markdown", "transcript", "conversation"],
+      title: gt`Copy thread as Markdown`,
+      icon: <FileTextIcon className={ITEM_ICON_CLASS} />,
+      run: () => copyThreadMarkdown(threadRef),
     });
   }
 
