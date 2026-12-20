@@ -396,7 +396,7 @@ export class ServerSettingsService extends Context.Service<
       projectId: ProjectId,
       update: (current: ProjectSettingsOverrides | undefined) => ProjectSettingsOverrides,
       patch?: ProjectSettingsOverrides,
-    ) => Effect.Effect<ServerSettings, ServerSettingsError>;
+    ) => Effect.Effect<ServerSettings, ServerSettingsError | ManagedSettingWriteError>;
 
     readonly withSettingsSnapshot: <A, E, R>(
       use: (settings: ServerSettings) => Effect.Effect<A, E, R>,
