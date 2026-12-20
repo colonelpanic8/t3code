@@ -30,10 +30,11 @@ import {
 import { mSource, msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
 import { FolderGit2Icon, TerminalIcon } from "lucide-react";
 import type { MessageResolver } from "../i18n/messages";
+import { isRemoteEnvironmentId } from "../environmentPresence";
 import {
   useEnvironmentLabel,
   useEnvironmentMachineKind,
-  usePrimaryEnvironmentId,
+  useEnvironmentPresenceScope,
 } from "../state/environments";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { useProject } from "../state/entities";
@@ -1375,8 +1376,8 @@ export function ThreadRowTrailingStatus({ thread }: { thread: SidebarThreadSumma
     environmentId: thread.environmentId,
     threadId: thread.id,
   });
-  const primaryEnvironmentId = usePrimaryEnvironmentId();
-  const isRemoteThread = thread.environmentId !== primaryEnvironmentId;
+  const presenceScope = useEnvironmentPresenceScope();
+  const isRemoteThread = isRemoteEnvironmentId(thread.environmentId, presenceScope);
   const remoteEnvLabel = useEnvironmentLabel(isRemoteThread ? thread.environmentId : null);
   const threadEnvironmentLabel = isRemoteThread
     ? (remoteEnvLabel ?? gt({ context: "machine location" })`Remote`)
