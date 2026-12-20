@@ -212,10 +212,10 @@ export const make = Effect.fn("desktop.runningLocalServers.make")(function* (
     }
 
     const rawOutput = yield* runPairCommand;
-    // No cause: decode issues can quote stdout, which carries the credential.
     const output = yield* decodePairCommandOutput(rawOutput).pipe(
       Effect.mapError(
         () =>
+          // oxlint-disable-next-line t3code/require-error-cause -- decode issues can quote stdout, which carries the credential
           new LocalServerPairingError({
             reason: "request_failed",
             detail: "The local T3 Code pairing command returned invalid JSON.",
