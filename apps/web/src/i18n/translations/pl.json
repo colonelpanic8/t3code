@@ -21551,6 +21551,9 @@
   "3273d954445bbc67": "Nie udało się przeskanować środowiska serwera",
   "af28cc71f5d384a9": "Jeszcze nic nie wykryto",
   "e66ec0ee0c0d48bf": "Zainstaluj Git na serwerze, dodaj opcjonalne integracje hostingowe lub poświadczenia, których potrzebuje Twój workspace, a następnie przeskanuj ponownie.",
+  "430207ea85cda2a9": "Pomija te repozytoria na liście pull requestów, chyba że filtrujesz według ich projektu. Użyj formatu owner/name, oddzielając przecinkami.",
+  "bf023dbbdd0ba10f": "Przywróć domyślne ukryte repozytoria",
+  "cb947770165ee30f": "Repozytoria ukryte na liście pull requestów",
   "9f34376031ff77dd": "Przeskanuj ponownie środowisko serwera",
   "3de25d9875977472": "Dostawcy kontroli wersji",
   "b1341a2ae07d83d1": [
@@ -23004,6 +23007,8 @@
   "05687ad16a38bd2d": "pull request scalenie squash rebase ostatnio wybrane",
   "8741aa00df2aae1a": "linear jira zgłoszenia tracker zespół klucz api połącz powiąż projekt",
   "c3b53d05717c10dd": "Kontrola wersji",
+  "bccad4c8356752af": "Ukryte repozytoria",
+  "072d07f372e86ad4": "pull requesty lista ukryj wyklucz repozytoria repo hałaśliwe upstream",
   "21eb8942d936fa12": "Interwał git fetch",
   "ae890328c0aa7f00": "automatyczne zdalne gałąź odświeżanie w tle poświadczenia bezpieczeństwo klucze sekundy wyłączone",
   "da27e07cec27dd20": "statyczne semantyczne prefiks własny prompt instrukcje feat fix refactor chore",

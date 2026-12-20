@@ -20050,6 +20050,9 @@
   "3273d954445bbc67": "No se pudo escanear el entorno del servidor",
   "af28cc71f5d384a9": "Aún no se ha detectado nada",
   "e66ec0ee0c0d48bf": "Instala Git en el servidor, añade las integraciones de hosting opcionales o las credenciales que necesite tu espacio de trabajo y vuelve a escanear.",
+  "430207ea85cda2a9": "Excluye estos repositorios de la lista de pull requests salvo que filtres por su proyecto. Usa owner/name, separados por comas.",
+  "bf023dbbdd0ba10f": "Restablecer los repositorios ocultos a los valores predeterminados",
+  "cb947770165ee30f": "Repositorios ocultos de pull requests",
   "9f34376031ff77dd": "Volver a escanear el entorno del servidor",
   "3de25d9875977472": "Proveedores de control de versiones",
   "b1341a2ae07d83d1": [
@@ -21439,6 +21442,8 @@
   "05687ad16a38bd2d": "pull request fusionar squash rebase último seleccionado",
   "8741aa00df2aae1a": "linear jira issues gestor equipo clave api conectar vincular proyecto",
   "c3b53d05717c10dd": "Control de versiones",
+  "bccad4c8356752af": "Repositorios ocultos",
+  "072d07f372e86ad4": "pull requests lista ocultar excluir repositorios repo ruidoso upstream",
   "21eb8942d936fa12": "Intervalo de git fetch",
   "ae890328c0aa7f00": "automático remoto rama actualizar segundo plano credenciales llaves de seguridad segundos desactivado",
   "da27e07cec27dd20": "estático semántico prefijo prompt personalizado instrucciones feat fix refactor chore",
