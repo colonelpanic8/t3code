@@ -14503,6 +14503,8 @@
   "602c4efa1da4bf91": "Ningún entorno conectado admite Voz en vivo. Actualiza tus servidores de T3 Code para activarla.",
   "6248c476f83eb3c4": "La llamada de Voz en vivo falló.",
   "88841ce439f19894": "Iniciar Voz en vivo",
+  "af6bacc949867547": "Permitir que EVA ejecute hilos",
+  "b93fb957abc27fc5": "El asistente EVA puede iniciar hilos y enviar mensajes sin abrir T3 Code, incluso con el teléfono bloqueado. Solo la app EVA firmada puede usarlo.",
   "280f5129804c69ed": [["label"], " (opcional)"],
   "025dcc42eb22e58a": "Abrir los hilos en tu último mensaje",
   "3b2d9ef9d4799c03": "Abrir hilos",
