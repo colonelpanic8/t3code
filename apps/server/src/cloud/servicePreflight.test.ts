@@ -194,10 +194,14 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
     ["a V2 server in another home", "t3-work", "statev2.sqlite"],
   ] as const)("the steps for %s name its database and home", ([, directory, file]) =>
     Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const home = path.resolve("/home/me");
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-preflight-home-" });
       const baseDir = path.join(home, directory);
       const databasePath = path.join(baseDir, "userdata", file);
+      // An initialized ~/.t3 is the storage a bare `t3 update` selects.
+      yield* fs.makeDirectory(path.dirname(databasePath), { recursive: true });
+      yield* fs.writeFileString(databasePath, "");
       const { reason } = yield* askPreflight(
         databasePath,
         JSON.stringify({ ...launcher, update: timedOut }),

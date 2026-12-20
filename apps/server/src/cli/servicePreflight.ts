@@ -3,6 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import { Command, Flag } from "effect/cli";
 
@@ -16,6 +17,7 @@ import { databaseLiveBytes } from "../persistence/databaseMigrationHead.ts";
 import { migrationPrefetchBytes } from "../persistence/Migrations.ts";
 import { AGENT_THREAD_ENV } from "../preview/PortScanner.ts";
 import * as ProcessRunner from "../processRunner.ts";
+import { currentStorageHost, deriveServerStoragePaths, resolveServerStorage } from "./config.ts";
 import { hostShellWord } from "./invocation.ts";
 
 // Remote and local updates pass the same arguments. Only the server's own request runs here
@@ -32,12 +34,31 @@ export const trialUnderLauncher = Effect.fn("cli.service_preflight.trial")(funct
   // one still running: a committed update repoints it without restarting the launcher.
   if (launcher.waitsForMigrations) return undefined;
   const available = yield* HostProcess.AvailableMemoryBytes;
-  // The server's database is in <T3 home>/userdata. Always pass --base-dir so an outside shell's
-  // T3CODE_HOME cannot redirect the update away from this service.
+  // A shell on the host may not have the server's storage flags or T3CODE_HOME, so name its home.
+  // Split storage has no home to name; only the default one is reachable, by a bare `t3 update`.
   const path = yield* Path.Path;
+  const defaultSplitStateDir = yield* resolveServerStorage({
+    baseDir: Option.none(),
+    storageLayout: Option.none(),
+    isDevelopment: false,
+    host: yield* currentStorageHost,
+  }).pipe(
+    Effect.flatMap((storage) =>
+      storage.roots.layout === "split"
+        ? deriveServerStoragePaths(storage, undefined, {}).pipe(
+            Effect.map(({ derivedPaths }) => path.dirname(derivedPaths.dbPath)),
+          )
+        : Effect.undefined,
+    ),
+    Effect.orElseSucceed(() => undefined),
+  );
+  // Outside split storage the server's database is in <T3 home>/userdata.
   const baseDir = path.dirname(path.dirname(databasePath));
   return {
-    updateCommand: `t3 update --yes --base-dir ${hostShellWord(yield* HostProcess.Platform, baseDir)}`,
+    updateCommand:
+      path.dirname(databasePath) === defaultSplitStateDir
+        ? "t3 update --yes"
+        : `t3 update --yes --base-dir ${hostShellWord(yield* HostProcess.Platform, baseDir)}`,
     launcherVersion:
       launcherProtocol === 3
         ? yield* installedLauncherVersion().pipe(Effect.provide(ProcessRunner.layer))
