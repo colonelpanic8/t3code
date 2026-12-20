@@ -12364,6 +12364,7 @@
   "59e2cb8caa77614c": ["Einmal gezählt über Umgebungen mit gemeinsamem Transkriptverzeichnis: ", ["sources"]],
   "5758f87ffa26c1a3": [["count", "plural", { "one": [["count"], " Umgebung"], "other": [["count"], " Umgebungen"] }]],
   "6595ad358d877e28": "Umgebungen filtern",
+  "58d45556c3141419": ["Nur ", ["label"], " anzeigen"],
   "05df841368f3c7ec": "Einige Umgebungen konnten keine Nutzung melden",
   "d66fb5526257009b": "Wird gescannt…",
   "9e0cde6ba449c59f": "Bereit",

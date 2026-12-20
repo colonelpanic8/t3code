@@ -247,6 +247,7 @@ import { createSidebarShiftGuard } from "./Sidebar.shiftGuard";
 import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "./Sidebar.snooze";
 import { deriveProviderEntriesByEnvironment } from "../providerInstances";
 import { useStableCallback } from "../hooks/useStableCallback";
+import { useAtomCommand } from "../state/use-atom-command";
 import {
   resolveSidebarRouteReveal,
   type SidebarRouteReveal,
@@ -1021,6 +1022,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const gt = useGT();
   const messages = useMessages();
   const groupVisibility = useAtomValue(environmentCatalog.groups.stateAtom);
+  const setGroupVisible = useAtomCommand(environmentCatalog.groups.setVisible);
+  const resetGroupVisibility = useAtomCommand(environmentCatalog.groups.resetVisibility);
   const excludedIds = useUiStateStore((store) => store.sidebarExcludedEnvironmentIds);
   const excludedEnvironmentIds = new Set(excludedIds);
   const {
@@ -1317,6 +1320,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       sidebarExcludedEnvironmentIds: [...next],
       sidebarProjectScopeKeys: [...keys],
     });
+  });
+  const environmentGroups = Object.entries(groupVisibility.groups).map(([groupId, group]) => ({
+    groupId,
+    label: group.label,
+    visible: groupVisibility.overrides.get(groupId) ?? group.defaultVisible,
+    environmentIds: group.environmentIds,
+  }));
+  const changeGroupVisible = useStableCallback((groupId: string, visible: boolean) => {
+    void setGroupVisible({ groupId, visible });
+  });
+  const resetGroupVisibilityOverrides = useStableCallback(() => {
+    void resetGroupVisibility();
   });
   const toggleProjectScopeKey = useStableCallback((key: string) =>
     setProjectScopeKeys(
@@ -2504,6 +2519,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         ([draftKey, session]) =>
           session.promotedTo == null &&
           !excludedEnvironmentIds.has(session.environmentId) &&
+          !groupVisibility.hiddenEnvironmentIds.has(session.environmentId) &&
           (scopedProjectKeys === null ||
             scopedProjectKeys.has(`${session.environmentId}:${session.projectId}`)) &&
           (draftTerminalLabel(session, draftTerminalLabels) !== null ||
@@ -3806,13 +3822,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             }}
           >
             <SidebarThreadHeader
-              hasProjects={projects.length > 0 || excludedIds.length > 0}
+              hasProjects={
+                projects.length > 0 || excludedIds.length > 0 || environmentGroups.length > 0
+              }
               projectScope={
                 <SidebarProjectScopeMenu
                   triggerRef={projectScopeTriggerRef}
                   environments={environments}
                   excludedEnvironmentIds={excludedEnvironmentIds}
                   onChangeEnvironmentFilter={changeEnvironmentFilter}
+                  environmentGroups={environmentGroups}
+                  canResetGroupVisibility={groupVisibility.overrides.size > 0}
+                  onSetGroupVisible={changeGroupVisible}
+                  onResetGroupVisibility={resetGroupVisibilityOverrides}
                   scopeGroups={scopeGroups}
                   scopedProjectGroups={scopedProjectGroups}
                   projectScopeKeys={projectScopeKeys}

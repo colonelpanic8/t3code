@@ -12067,6 +12067,7 @@
   "59e2cb8caa77614c": ["Contado uma vez entre ambientes que compartilham um diretório de transcrições: ", ["sources"]],
   "5758f87ffa26c1a3": [["count", "plural", { "one": [["count"], " ambiente"], "other": [["count"], " ambientes"] }]],
   "6595ad358d877e28": "Filtrar ambientes",
+  "58d45556c3141419": ["Mostrar apenas ", ["label"]],
   "05df841368f3c7ec": "Alguns ambientes não conseguiram informar o uso",
   "d66fb5526257009b": "Verificando…",
   "9e0cde6ba449c59f": "Pronto",

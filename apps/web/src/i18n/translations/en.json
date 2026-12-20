@@ -11579,6 +11579,7 @@
   "59e2cb8caa77614c": ["Counted once across environments sharing a transcript directory: ", ["sources"]],
   "5758f87ffa26c1a3": [["count", "plural", { "one": [["count"], " environments"], "other": [["count"], " environments"] }]],
   "6595ad358d877e28": "Filter environments",
+  "58d45556c3141419": ["Show only ", ["label"]],
   "05df841368f3c7ec": "Some environments could not report usage",
   "d66fb5526257009b": "Scanning…",
   "9e0cde6ba449c59f": "Ready",

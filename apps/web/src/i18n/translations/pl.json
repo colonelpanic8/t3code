@@ -12835,6 +12835,7 @@
   "59e2cb8caa77614c": ["Liczone raz w środowiskach współdzielących katalog transkrypcji: ", ["sources"]],
   "5758f87ffa26c1a3": [["count", "plural", { "few": [["count"], " środowiska"], "many": [["count"], " środowisk"], "one": [["count"], " środowisko"], "other": [["count"], " środowisk"] }]],
   "6595ad358d877e28": "Filtruj środowiska",
+  "58d45556c3141419": ["Pokaż tylko ", ["label"]],
   "05df841368f3c7ec": "Niektóre środowiska nie mogły raportować użycia",
   "d66fb5526257009b": "Skanowanie…",
   "9e0cde6ba449c59f": "Gotowe",

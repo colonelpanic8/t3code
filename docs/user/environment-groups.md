@@ -10,6 +10,14 @@ backgrounding keep your choices. Reloading the web/desktop client or restarting
 the app restores the declared defaults. **Reset visibility** restores them
 immediately.
 
+On web and desktop, the same switches are in the sidebar: open **Projects**
+beside Search and expand the environment filter. Under **Environment groups**,
+check or uncheck a group to show or hide it for this session, or choose
+**Show only** beside a shown group to filter the sidebar to that group's
+environments. Check **All environments** to clear that filter. Group visibility
+and the environment filter both apply, so an environment stays out of the
+sidebar while either one hides it.
+
 ## Declare groups
 
 Add `environmentGroups` to the desktop's `client-settings.json`, or to your
