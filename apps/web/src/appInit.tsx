@@ -68,6 +68,7 @@ import { startI18n, whenLocaleReady } from "./i18n/runtime";
 import { guardDomAgainstPageTranslation } from "./lib/pageTranslationGuard";
 import { registerOpenFavoriteEditorCommand } from "./components/chat/OpenInPickerShortcut";
 import {
+  environmentThreadDetails,
   environmentThreadShells,
   installIdleThreadPages,
   threadEnvironment,
@@ -319,6 +320,7 @@ export function startAppServices(): AppRouter {
     registry: appAtomRegistry,
     threadShellAtom: environmentThreadShells.quietThreadShellAtom,
     threadRefsAtom: environmentThreadShells.threadRefsAtom,
+    threadDetailAtom: environmentThreadDetails.quietThreadAtom,
   });
   subscribeComposerDraftModelReconciliation({
     registry: appAtomRegistry,
