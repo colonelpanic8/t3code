@@ -1,6 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
-import { useMessages, T, useGT } from "gt-react";
+import { useMessages, T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
@@ -62,13 +62,18 @@ export function LocalEnvironmentSetting() {
         status={
           launchMode?.source === "existing-server" ? (
             <span className="block text-muted-foreground">
-              A T3 Code server is already running for this app&apos;s data directory, so this launch
-              does not start its own. Pair with it under Connections to use it from this app.
+              <T>
+                A T3 Code server is already running for this app&apos;s data directory, so this
+                launch does not start its own. Pair with it under Connections to use it from this
+                app.
+              </T>
             </span>
           ) : launchMode?.cliOverride ? (
             <span className="block text-muted-foreground">
-              This launch uses --backend-mode={launchMode.cliOverride}. The setting applies when
-              launched without that flag.
+              <T>
+                This launch uses --backend-mode=<Var>{launchMode.cliOverride}</Var>. The setting
+                applies when launched without that flag.
+              </T>
             </span>
           ) : null
         }

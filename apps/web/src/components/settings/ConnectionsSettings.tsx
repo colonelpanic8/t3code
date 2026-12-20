@@ -394,7 +394,7 @@ function ConnectionsSettingsContent({
         (error: unknown) => {
           setRunningLocalServers(EMPTY_RUNNING_LOCAL_SERVERS);
           setLocalServerDiscoveryError(
-            error instanceof Error ? error.message : "Could not scan for local T3 Code servers.",
+            error instanceof Error ? error.message : gt`Could not scan for local T3 Code servers.`,
           );
         },
       )
@@ -435,8 +435,11 @@ function ConnectionsSettingsContent({
       }
       toastManager.add({
         type: "success",
-        title: status === "pair-again" ? `Paired ${server.label} again` : `Paired ${server.label}`,
-        description: "It is saved under Environments.",
+        title:
+          status === "pair-again"
+            ? gt`Paired ${{ label: server.label }} again`
+            : gt`Paired ${{ label: server.label }}`,
+        description: gt`It is saved under Environments.`,
       });
     });
     if (settled._tag === "Failure") {
@@ -444,9 +447,9 @@ function ConnectionsSettingsContent({
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: "Could not pair local server",
+          title: gt`Could not pair local server`,
           description:
-            error instanceof Error ? error.message : "Could not pair the local T3 Code server.",
+            error instanceof Error ? error.message : gt`Could not pair the local T3 Code server.`,
         }),
       );
     }
@@ -1922,7 +1925,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
       ) : null}
       {localServerPairingCandidates.length > 0 || localServerDiscoveryError !== null ? (
         <SettingsSection
-          title="Available on this computer"
+          title={gt`Available on this computer`}
           headerAction={
             <Button
               size="xs"
@@ -1935,14 +1938,16 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
               ) : (
                 <RefreshCwIcon className="size-3" />
               )}
-              Scan again
+              <T>Scan again</T>
             </Button>
           }
         >
           {localServerPairingCandidates.length > 0 ? (
             <p className="px-1 text-xs text-muted-foreground">
-              Running from this app&apos;s data directory. Pairing saves a connection to it; this
-              app does not manage the server process.
+              <T>
+                Running from this app&apos;s data directory. Pairing saves a connection to it; this
+                app does not manage the server process.
+              </T>
             </p>
           ) : null}
           {localServerPairingCandidates.map((candidate) => {
@@ -1960,18 +1965,24 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                     {server.label}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {server.httpBaseUrl} · process {server.pid}
+                    <T>
+                      <Var>{server.httpBaseUrl}</Var> · process <Var>{server.pid}</Var>
+                    </T>
                   </span>
                   {status === "version-mismatch" ? (
                     <span className="block text-xs text-muted-foreground">
-                      Runs T3 Code {server.serverVersion}, a different version from this app. Run{" "}
-                      <code>t3 pair</code> on this computer and paste the link under Add
-                      environment.
+                      <T>
+                        Runs T3 Code <Var>{server.serverVersion}</Var>, a different version from
+                        this app. Run <code>t3 pair</code> on this computer and paste the link under
+                        Add environment.
+                      </T>
                     </span>
                   ) : null}
                 </span>
                 {status === "paired" ? (
-                  <span className="shrink-0 text-xs text-muted-foreground">Paired</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {gt({ context: "local server pairing status" })`Paired`}
+                  </span>
                 ) : status === "version-mismatch" ? null : (
                   <Button
                     size="sm"
@@ -1982,7 +1993,9 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                     {pairingLocalServerEnvironmentId === server.environmentId ? (
                       <Spinner className="size-3.5" />
                     ) : null}
-                    {status === "pair-again" ? "Pair again" : "Pair"}
+                    {status === "pair-again"
+                      ? gt`Pair again`
+                      : gt({ context: "verb, pair with a local server" })`Pair`}
                   </Button>
                 )}
               </div>
