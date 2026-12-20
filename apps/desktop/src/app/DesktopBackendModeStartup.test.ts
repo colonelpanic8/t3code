@@ -1,10 +1,13 @@
+import * as NodePath from "@effect/platform-node/NodePath";
 import { assert, describe, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
@@ -34,22 +37,59 @@ describe("desktop backend mode startup", () => {
             isDevelopment: false,
           } as DesktopEnvironment.DesktopEnvironment["Service"]),
         ),
-        Layer.mock(DesktopRunningLocalServers.DesktopRunningLocalServers)({}),
+        Layer.effect(
+          DesktopRunningLocalServers.DesktopRunningLocalServers,
+          DesktopRunningLocalServers.make({
+            baseDir: "/test/.t3",
+            backendEntryPath: "/bundle/apps/server/dist/bin.mjs",
+            backendCwd: "/home/user",
+            executablePath: "/bundle/electron",
+            bundledServerVersion: "0.0.0",
+            runsOwnBackend: Effect.succeed(true),
+            probeEnvironment: () => Effect.succeed(null),
+          }),
+        ).pipe(
+          Layer.provide(
+            Layer.mergeAll(
+              FileSystem.layerNoop({}),
+              NodePath.layer,
+              Layer.succeed(
+                ChildProcessSpawner.ChildProcessSpawner,
+                ChildProcessSpawner.make(() => Effect.die("unexpected pairing command")),
+              ),
+            ),
+          ),
+        ),
         DesktopShutdown.layer,
         DesktopState.layer,
-        Layer.mock(ElectronApp.ElectronApp)({
+        Layer.succeed(ElectronApp.ElectronApp, {
+          metadata: Effect.die("unexpected metadata read"),
+          systemLocale: Effect.succeed("en-US"),
+          preferredSystemLanguages: Effect.succeed(["en-US"]),
+          whenReady: Effect.void,
+          requestSingleInstanceLock: () => Effect.succeed(true),
           quit: Ref.update(quitCount, (count) => count + 1),
-        }),
-        Layer.mock(ElectronDialog.ElectronDialog)({
+          exit: () => Effect.void,
+          relaunch: () => Effect.void,
+          setPath: () => Effect.void,
+          setName: () => Effect.void,
+          setAboutPanelOptions: () => Effect.void,
+          setAppUserModelId: () => Effect.void,
+          getAppMetrics: Effect.succeed([]),
+          setDockIcon: () => Effect.void,
+          appendCommandLineSwitch: () => Effect.void,
+          onBeforeQuitForUpdate: () => Effect.void,
+          removeCommandLineSwitch: () => Effect.void,
+          on: () => Effect.void,
+        } satisfies ElectronApp.ElectronApp["Service"]),
+        Layer.succeed(ElectronDialog.ElectronDialog, {
+          pickFolder: () => Effect.succeedNone,
+          pickFiles: () => Effect.succeed([]),
+          showMessageBox: () => Effect.die("unexpected message box"),
+          showMessageBoxSync: () => Effect.succeed(0),
           showErrorBox: (title, content) =>
-            Ref.update(shownErrors, (errors) => [
-              ...errors,
-              {
-                title,
-                content,
-              },
-            ]),
-        }),
+            Ref.update(shownErrors, (errors) => [...errors, { title, content }]),
+        } satisfies ElectronDialog.ElectronDialog["Service"]),
       );
       yield* Effect.gen(function* () {
         const exit = yield* Effect.exit(decideDesktopBackendMode);
