@@ -2696,6 +2696,72 @@
   "84d2e00915e85ac4": "Could not create the environment authorization proof.",
   "bb92b468263bf828": "Could not load the environment authorization key.",
   "10a08bee0ec77b65": "Timed out renewing the environment credential.",
+  "ce3c8ba9b2b951db": [
+    ["name"],
+    " did not accept this device's request. If this keeps happening, check that the clocks on both are right."
+  ],
+  "17af1707c6f96c85": [["name"], " does not count this device as a member of the cluster."],
+  "e8689fb623925e4e": [
+    ["name"],
+    " did not accept the invitation. It may have expired or been used already."
+  ],
+  "08fa3bfa323c63f5": [["name"], " does not let this device do that in the cluster."],
+  "5a28b4a05aea5d10": [["name"], " is not sharing itself with the cluster right now."],
+  "1d5241c3fe2acfbf": "This device's clusters could not be read or saved.",
+  "8ecf0ff980a6f14d": "This device has no key of its own to prove who it is, so it cannot join or use a cluster.",
+  "56ad2044a5374cea": "This device could not sign the request with its key.",
+  "c5941801f0d1635c": [["name"], " did not answer at any of its addresses."],
+  "019fa476f7c3771a": [["name"], " did not answer the cluster request at ", ["url"], "."],
+  "68b7a46dec009b1b": ["Update T3 Code on ", ["name"], " to use clusters."],
+  "5ab7b46786c4d4cf": [
+    "Update T3 Code on ",
+    ["name"],
+    " so this device can sign in to it with its own key."
+  ],
+  "56045434a8750316": [
+    ["name"],
+    " did not prove it is the cluster member it says it is, so this device did not connect to it."
+  ],
+  "e785b36bf1cb3e6f": "This device's key has changed since it joined this cluster. Leave it and join again.",
+  "e5057ba0c736ba56": [
+    "That is not a cluster invitation. Paste the whole code, which starts with ",
+    ["prefix"]
+  ],
+  "3de15e5bbb310a28": ["This device is already in ", ["name"], "."],
+  "a93cf5cfc93a346c": [
+    "The member that made this invitation to ",
+    ["name"],
+    " did not answer at any of the invitation's addresses."
+  ],
+  "a87049df3ed998f6": [
+    ["host"],
+    " answered, but its answer does not admit this device to ",
+    ["name"],
+    "."
+  ],
+  "b2c8348b81116878": "Machine",
+  "1635b4e383b884a4": "Device",
+  "93ab629aac06ece5": "Lets members in",
+  "7b9a920c59197e62": "Is let in",
+  "4090bbf0fa41e8c5": "May invite and remove members",
+  "11dd5cef62be8ccd": "Both ways",
+  "85e8e2b8bbcbe26a": "Lets the cluster's members in and gets access to them.",
+  "f00c249c039136bc": "Lets others in only",
+  "0503af9daea40ca2": "Lets the cluster's members in and gets access to none of them.",
+  "263b5cd81e2f5877": "Is let in only",
+  "f30d428c8826fb59": "Gets access to the cluster's members and lets none of them in.",
+  "1df595b285e09384": "A machine",
+  "db9d1d0d3d13f247": "A computer that hosts an environment, such as a server or a desktop.",
+  "675de5296d1d8206": "A device",
+  "3dd98e897fb0fb1d": "A phone or browser that runs the app.",
+  "00f6738196830b9a": "Another cluster",
+  "2a0bd021fdfa3f74": "Its machines let this cluster's members in and get no access to this cluster's machines.",
+  "51bc0e376d49308f": "1 hour",
+  "e2eda3619661f16f": "1 day",
+  "e092a244bb16bcb4": "This device is no longer in this cluster. Remove it to also remove the machines it added.",
+  "353ce539e53900a9": "No machine in this cluster is sharing itself yet.",
+  "c2ee66a1533c8559": "This device is connected to every machine in this cluster.",
+  "6eb2508f8902cb14": "This device is not connected to every machine in this cluster.",
   "9c707077ee352c90": [
     "This client is not supported by this server. Update your app or use a compatible release to connect to ",
     ["host"],
@@ -2794,6 +2860,8 @@
   "af6e26f55b8534f4": ["Make sure T3 Code is running on ", ["host"], "."],
   "908211dc25baaa25": "Retry. If it keeps failing, copy the diagnostics.",
   "d794ec1b0592d85a": "This device",
+  "0e9b304f3d0150f7": "Connected",
+  "be43546a97dbdf89": "Removed from this app. Sync now to add it back.",
   "febd60fc49e52e52": [["host"], " tunnel"],
   "77cf0dd437e97fc8": ["T3 Code on ", ["host"]],
   "19525502f7f9d83d": "Cause",
@@ -8267,7 +8335,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8276,7 +8348,11 @@
           [
             "term",
             "select",
-            { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -13425,7 +13501,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -15106,7 +15192,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15138,10 +15231,24 @@
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
@@ -15774,6 +15881,8 @@
   "dd89d1ad1667ec1e": ["Connected for ", ["duration"]],
   "4c036a30f07c7caf": ["Last connected at ", ["time"]],
   "3590f38baae16865": "Not connected yet.",
+  "25943b7619fa867b": "A machine that does not share itself with this cluster.",
+  "c23c903fcee9330d": "Another device in this cluster.",
   "6926af8ef81aa40a": "Desktop",
   "e29138233134f2b1": "Mobile",
   "b496347fa0c25ab7": "Tablet",
@@ -15847,7 +15956,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -16209,6 +16327,25 @@
       "v": "v"
     }
   ],
+  "b50387192dad87d8": "Clusters · This device",
+  "646915cff9c1587f": "This app is the member here. It connects to every machine in a cluster it joins.",
+  "f969bacb07904832": "No clusters",
+  "c3e61b4b3c95d881": "A cluster is a group of your machines and devices that trust each other. Join one with an invitation and this app connects to every machine in it, with no pairing code for each.",
+  "a5afd97ce3fe4e53": ["Could not sync ", ["name"]],
+  "0c88f2c59770e886": [
+    "Remove ",
+    ["name"],
+    "? The machines it added are removed from this app too."
+  ],
+  "682d6034ffc7ff99": [
+    "Leave ",
+    ["name"],
+    "? This device is signed out of its machines, and the ones it added are removed from this app."
+  ],
+  "bba3252b2b943b5d": ["Could not remove ", ["name"]],
+  "0aa7017785395706": ["Could not leave ", ["name"]],
+  "8f761dd2e82d6d3d": "Syncing…",
+  "ea9332c4741b2afe": "Sync now",
   "a875ca0320fde4a2": "ChatGPT account",
   "96e0b0d8c9ffbc58": "Preparing sign-in.",
   "94906bc2c1703d86": "Codex setup failed. Try again.",
@@ -16822,6 +16959,54 @@
   "d435b58b9654da62": "Shown by default",
   "f09a137cd80710a4": "Hidden by default",
   "03aef69acc3bac4e": "Import a group declaration or set environmentGroups in your client settings.",
+  "5e5f9485312fb325": ["Could not sync the clusters of ", ["environment"]],
+  "461b5b046e2290a5": ["Clusters · ", ["environment"]],
+  "0c7d0cf6afa1ed63": [
+    ["environment"],
+    " is the member here, not this app. Members' agents can work on it, and its agents can work on the other machines."
+  ],
+  "a2c0421dc137a40b": "Could not load clusters",
+  "7f32c31076341cad": "Loading clusters…",
+  "a18d06cf00032411": "Create a cluster to group this environment with your other machines and devices, or join one with an invitation.",
+  "a7176246592abe76": "View only",
+  "e27406655c829205": "This connection can see this environment's clusters but may not change who has access to it.",
+  "bdee9646387a4241": [
+    "Take ",
+    ["environment"],
+    " out of ",
+    ["name"],
+    "? Members lose their access to it and it loses its access to them. The members it invited stay."
+  ],
+  "fb89eaa5ea230183": ["Remove ", ["name"], " from ", ["environment"], "?"],
+  "746dd72291535f33": [
+    "Stop sharing ",
+    ["name"],
+    " with ",
+    ["other"],
+    "? Members of ",
+    ["other"],
+    " lose their access to the machines in ",
+    ["name"],
+    "."
+  ],
+  "fb00eea4cbb8c889": ["Could not stop sharing with ", ["other"]],
+  "e9476900a798567a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " member"],
+        "other": [["count"], " members"]
+      }
+    ]
+  ],
+  "b72896770de6d734": "This environment was removed from this cluster.",
+  "c1ea97de9fefd04a": "Not synced yet",
+  "df77f42e14e64da4": ["Last synced ", ["time"]],
+  "0867477efe4ebedf": "Members",
+  "9fa89cfd1d37fa43": "Shared with",
+  "866c0c95b68995b5": "Leave cluster",
+  "080f2740c3edb9d5": "Remove",
   "36e52cafc2686202": "Connect to this environment to change its icon.",
   "3668294eefc55e68": "Your session on this environment cannot change its settings.",
   "9296fad97c2a6585": "detected",
@@ -17212,6 +17397,29 @@
   "dffcdfb797dc8a95": [["name"], " options"],
   "0a50dcfccedd6ac3": "Connect to an environment to clear profile data",
   "f0d321812ac7d718": "Removing…",
+  "36d8d0f60b98c9fb": "Remove",
+  "295809b2963d8b07": "Leaving…",
+  "c9ea4a4f6bbdb3e4": "Leave",
+  "4fb1d5faf10c6c81": ["Members of ", ["name"]],
+  "41388d427ccc665b": "Join a cluster",
+  "6b128495f7c30571": "Paste the invitation code",
+  "907323dee2b35458": "Joining…",
+  "8736da5b2f54877a": "Join",
+  "ddf0e1eb84511ae2": "Join a cluster",
+  "0c12b99bb392daa5": "This app connects to every machine in the cluster, now and as machines join it. Each machine lists this device in its Sharing & access, and removing this device from the cluster signs it out of all of them.",
+  "4a1e8c36013e2eca": "Invitation",
+  "07fb98694c185048": [
+    "Make one on a machine that is in the cluster with",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite --client"
+    },
+    "."
+  ],
+  "6c5daa51cda57211": "Name for this device",
+  "c02e9bd29637b612": "What the cluster's other members see this device as.",
   "f49e36698fbde6b1": "Remove profile",
   "f63f7adfba08c279": "Could not open System Settings",
   "973682dea38b30bc": "Open Privacy & Security → Full Disk Access manually.",
@@ -20607,6 +20815,106 @@
   "8244be81de37ed4b": ["Export ", ["label"]],
   "e49961fa6e1aa29c": ["Remove themes from ", ["collectionLabel"]],
   "17c9ab9aeaeaba26": ["Remove ", ["label"]],
+  "d94cf421c6ab3834": "Remove",
+  "c9fb0f938044ac99": ["Could not remove ", ["label"]],
+  "14911d00a1902a97": ["Remove ", ["label"], " from ", ["name"], "?"],
+  "4d100e160771ef01": "Also remove everyone it invited",
+  "35d44c288f01ef34": "For a machine or device that was lost or broken into.",
+  "c420653b451da3a7": "End this invitation? Nobody else can join with it. Members it already let in stay.",
+  "ec5a6893c674e753": "Could not end the invitation",
+  "998c752ee9bf558d": "Open invitations",
+  "38c9bb9944f08a9d": "Ending…",
+  "601313d775a45913": "Revoke",
+  "41182845eca79828": "What this environment offers",
+  "b8671bd3ec5023a4": "What members' agents may do here",
+  "d113b58865a2c1fd": "Could not change what members may do here",
+  "330a9986e73aee63": "Automatic. Enter one address per line to announce only those.",
+  "c06bfa2134ca4655": "Could not change the announced addresses",
+  "79e7e6e699a22915": "Create cluster",
+  "25f27aae66274eff": ["Create a cluster on ", ["environment"]],
+  "17a288eb6b23af93": "Create",
+  "6260493ad6660a30": ["Join ", ["environment"], " to a cluster"],
+  "b9e419a8b64749c8": "How it joins",
+  "132c4b41fd0e0c33": ["Shared ", ["name"], " with ", ["other"]],
+  "3e6265a2d89b496c": "Share with another cluster",
+  "4e548eda1fb544df": ["Share ", ["name"], " with another cluster"],
+  "9bb4e26ba2a170a7": "Sharing…",
+  "7bb11f16ad2da889": "Share",
+  "9ea28e52fb6c81b8": "Invite",
+  "0e9098bd2b71a592": ["Invite to ", ["name"]],
+  "b997af073b7e12be": "Making…",
+  "8044175c815cdb3e": "Make invitation",
+  "29c5c085d3138727": "Who it is for",
+  "814af8c38140144f": "It can also share the cluster with another one.",
+  "d0d9a057336a689e": "Reusable",
+  "1001ddbf7b7165fe": "Any number of members can join with it until it expires, as a clusters file needs. Anyone who reads it can join.",
+  "dcfa9ef2fbcbf946": "Expires after",
+  "97615fbb1a92ad8a": "Could not copy the invitation",
+  "3f95228fa9e9087e": "Select it and copy it.",
+  "98db2b3589856518": ["Invitation to ", ["name"]],
+  "c73872ed83172f0f": ["Copy it now. It is shown once and expires ", ["time"], "."],
+  "c829a5cb9effd26d": "Invitation",
+  "0831e315430fc43f": "Cluster invitation. Scan to copy it on the device",
+  "44962dfd6c543885": "Copy invitation",
+  "2cf7e72f75b9c483": "Not shared. Sharing lets another cluster's members in to every machine in this one, and gives this cluster no access to theirs.",
+  "9223100e1923cc8a": "This environment created the cluster.",
+  "9589d8c8cef2237d": "This environment is here because a cluster it is in is shared with this one. It lets this cluster's members in and reaches none of them.",
+  "092d640f304606cf": "This membership is set in the environment's clusters file. Change what it offers, or leave, by editing that file.",
+  "63e7c217676a1e28": "This environment may not invite or remove members, or share this cluster. A member that may can do it.",
+  "747583fbed1a064f": "This environment",
+  "a983b246ae1b30c5": "Every member ends its access as it hears of it. A machine that is off hears when it next starts.",
+  "1fbd8b62b8b33707": "Loading invitations…",
+  "90654fc948a177ac": "None. An invitation's code is shown once, when it is made.",
+  "9c81eb6fdbece579": "Addresses members reach it at",
+  "34419dbfa6d56e1c": "The environment announces the addresses its server finds, preferring its Tailscale HTTPS name.",
+  "837ac1180d93d02a": "Only these addresses are announced, in place of the ones the server finds.",
+  "d69ff9740ded18e9": "Save addresses",
+  "27091de2600459fa": "Reset to automatic",
+  "abaed083ab6f9271": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " becomes its first member and may invite the others. Each machine and device joins with an invitation made here."
+  ],
+  "8a687b6dbf969f53": "Name",
+  "39bc643d4f388ebe": [
+    "This joins ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", not this app. To connect this app to a cluster's machines, use Join a cluster under Clusters · This device."
+  ],
+  "31c114d0375c6bad": [
+    "Make one for a machine on a member of the cluster, with Invite there or",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite"
+    },
+    "."
+  ],
+  "b8479a2b7266eb41": [
+    "Every machine in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", including ones added later, lets the other cluster's members in. This cluster gets no access to their machines. Every member here can read the invitation."
+  ],
+  "40b4923fd2470b37": [
+    "Paste an invitation the other cluster made for a cluster, with Invite → Another cluster there or ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite --for-cluster"
+    },
+    "."
+  ],
+  "0f319add1110c9de": "Nothing joins by being added here. The invited machine or device redeems the invitation itself, while this environment's server is running.",
+  "ae8f61040b1d6cdd": "Scan it with the device's camera to copy the invitation there.",
   "e150e5d592b88663": "Remove themes",
   "26e72b087b08e2e9": "Remove theme",
   "f1e050b52ceeca5b": "Use the first variants for light and dark",
@@ -21328,6 +21636,10 @@
   "c9830652a255727f": "connections server backend local remote access administrative permissions scope pairing links qr code authorized clients sessions revoke endpoint",
   "7a08bf5ecf7df3eb": "link peer another machine vps agents work there handoff pairing code",
   "fc28825bf38f8b47": "machines groups family visibility show hide session defaults declarative import",
+  "4a008f4f68773609": "Clusters",
+  "b77bdd4e04894aca": "trust cluster join invitation invite code machines devices members leave",
+  "405e587028aafa74": "Environment clusters",
+  "ae4885f995ba77b4": "trust cluster create invite invitation members remove share machines devices qr code offer addresses sync",
   "e20f0878193be8ee": "add pair backend host code ssh config agent tunnel saved t3 connect",
   "4bfcc5874edbfbc4": "Load balancing",
   "71d313d6073a3f20": "automatic machine environment resources cpu memory capacity preference weight shared projects",
@@ -22349,6 +22661,20 @@
   "d62deebbf56a21aa": "Past 24h",
   "31d67745f32ff01e": "7 days",
   "034099202926ab1d": "30 days",
+  "6ec4b1012d829a5a": "1 year",
+  "8ec2bea8777f75e9": [
+    "On the other machine, run ",
+    ["command"],
+    ", or paste it under Join a cluster in that environment's cluster settings."
+  ],
+  "eeb7a5c32f26f1d7": "On the device, open Settings → Environments → Clusters → Join a cluster and paste it.",
+  "a81ae2b90cc7467c": [
+    "In the other cluster, on a machine that may invite members, run ",
+    ["command"],
+    " or use Share with another cluster there."
+  ],
+  "e5bb4d03b593f887": ["Reusable. Expires ", ["time"], "."],
+  "54ba2cdd52011bfe": ["Uses left: ", ["count"], ". Expires ", ["time"], "."],
   "c641e18bae73f231": "90 days",
   "3ab4f889a53e08cf": "All time",
   "ce090394867122c2": "Leave without saving? Your changes to this file are lost.",
@@ -23663,8 +23989,23 @@
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" ", "via", " ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " ",
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
@@ -23688,11 +24029,21 @@
     " owner in Source control settings."
   ],
   "a21254b9f28477f8": [["label"], " account for ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Default (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Default (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Default",
   "9074ac3bf0bf490a": [
     "This login is no longer signed in, so ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " uses the default account."
   ],
   "4e1b110c75783939": "Clear override",

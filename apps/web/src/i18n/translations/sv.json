@@ -2733,6 +2733,72 @@
   "84d2e00915e85ac4": "Kunde inte skapa miljöns auktoriseringsbevis.",
   "bb92b468263bf828": "Kunde inte läsa in miljöns auktoriseringsnyckel.",
   "10a08bee0ec77b65": "Tidsgränsen nåddes när miljöns autentiseringsuppgift skulle förnyas.",
+  "ce3c8ba9b2b951db": [
+    ["name"],
+    " godtog inte den här enhetens begäran. Om det fortsätter, kontrollera att klockorna på båda går rätt."
+  ],
+  "17af1707c6f96c85": [["name"], " räknar inte den här enheten som medlem i klustret."],
+  "e8689fb623925e4e": [
+    ["name"],
+    " godtog inte inbjudan. Den kan ha gått ut eller redan ha använts."
+  ],
+  "08fa3bfa323c63f5": [["name"], " låter inte den här enheten göra det i klustret."],
+  "5a28b4a05aea5d10": [["name"], " delar sig inte med klustret just nu."],
+  "1d5241c3fe2acfbf": "Det gick inte att läsa eller spara den här enhetens kluster.",
+  "8ecf0ff980a6f14d": "Den här enheten har ingen egen nyckel för att bevisa vem den är, så den kan inte gå med i eller använda ett kluster.",
+  "56ad2044a5374cea": "Den här enheten kunde inte signera begäran med sin nyckel.",
+  "c5941801f0d1635c": [["name"], " svarade inte på någon av sina adresser."],
+  "019fa476f7c3771a": [["name"], " svarade inte på klusterbegäran på ", ["url"], "."],
+  "68b7a46dec009b1b": ["Uppdatera T3 Code på ", ["name"], " för att använda kluster."],
+  "5ab7b46786c4d4cf": [
+    "Uppdatera T3 Code på ",
+    ["name"],
+    " så att den här enheten kan logga in där med sin egen nyckel."
+  ],
+  "56045434a8750316": [
+    ["name"],
+    " bevisade inte att den är den klustermedlem den utger sig för att vara, så den här enheten anslöt inte till den."
+  ],
+  "e785b36bf1cb3e6f": "Den här enhetens nyckel har ändrats sedan den gick med i klustret. Lämna det och gå med igen.",
+  "e5057ba0c736ba56": [
+    "Det där är ingen klusterinbjudan. Klistra in hela koden, som börjar med ",
+    ["prefix"]
+  ],
+  "3de15e5bbb310a28": ["Den här enheten är redan med i ", ["name"], "."],
+  "a93cf5cfc93a346c": [
+    "Medlemmen som skapade den här inbjudan till ",
+    ["name"],
+    " svarade inte på någon av inbjudans adresser."
+  ],
+  "a87049df3ed998f6": [
+    ["host"],
+    " svarade, men svaret släpper inte in den här enheten i ",
+    ["name"],
+    "."
+  ],
+  "b2c8348b81116878": "Dator",
+  "1635b4e383b884a4": "Enhet",
+  "93ab629aac06ece5": "Släpper in medlemmar",
+  "7b9a920c59197e62": "Släpps in",
+  "4090bbf0fa41e8c5": "Får bjuda in och ta bort medlemmar",
+  "11dd5cef62be8ccd": "Åt båda håll",
+  "85e8e2b8bbcbe26a": "Släpper in klustrets medlemmar och får åtkomst till dem.",
+  "f00c249c039136bc": "Släpper bara in andra",
+  "0503af9daea40ca2": "Släpper in klustrets medlemmar och får inte åtkomst till någon av dem.",
+  "263b5cd81e2f5877": "Släpps bara in",
+  "f30d428c8826fb59": "Får åtkomst till klustrets medlemmar och släpper inte in någon av dem.",
+  "1df595b285e09384": "En dator",
+  "db9d1d0d3d13f247": "En dator som är värd för en miljö, till exempel en server eller en stationär dator.",
+  "675de5296d1d8206": "En enhet",
+  "3dd98e897fb0fb1d": "En telefon eller webbläsare som kör appen.",
+  "00f6738196830b9a": "Ett annat kluster",
+  "2a0bd021fdfa3f74": "Dess datorer släpper in det här klustrets medlemmar och får ingen åtkomst till det här klustrets datorer.",
+  "51bc0e376d49308f": "1 timme",
+  "e2eda3619661f16f": "1 dag",
+  "e092a244bb16bcb4": "Den här enheten är inte längre med i klustret. Ta bort det för att också ta bort datorerna som det lade till.",
+  "353ce539e53900a9": "Ingen dator i klustret delar sig själv ännu.",
+  "c2ee66a1533c8559": "Den här enheten är ansluten till alla datorer i klustret.",
+  "6eb2508f8902cb14": "Den här enheten är inte ansluten till alla datorer i klustret.",
   "9c707077ee352c90": [
     "Den här klienten stöds inte av servern. Uppdatera appen eller använd en kompatibel version för att ansluta till ",
     ["host"],
@@ -2837,6 +2903,8 @@
   "af6e26f55b8534f4": ["Se till att T3 Code körs på ", ["host"], "."],
   "908211dc25baaa25": "Försök igen. Om det fortsätter att misslyckas, kopiera diagnostiken.",
   "d794ec1b0592d85a": "Den här enheten",
+  "0e9b304f3d0150f7": "Ansluten",
+  "be43546a97dbdf89": "Borttagen från den här appen. Synkronisera nu för att lägga till den igen.",
   "febd60fc49e52e52": ["Tunnel för ", ["host"]],
   "77cf0dd437e97fc8": ["T3 Code på ", ["host"]],
   "19525502f7f9d83d": "Orsak",
@@ -8344,7 +8412,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8353,7 +8425,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -13572,7 +13648,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15231,7 +15317,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15263,10 +15356,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15890,6 +15997,8 @@
   "dd89d1ad1667ec1e": ["Ansluten i ", ["duration"]],
   "4c036a30f07c7caf": ["Senast ansluten ", ["time"]],
   "3590f38baae16865": "Inte ansluten än.",
+  "25943b7619fa867b": "En dator som inte delar sig själv med klustret.",
+  "c23c903fcee9330d": "En annan enhet i klustret.",
   "6926af8ef81aa40a": "Skrivbord",
   "e29138233134f2b1": "Mobil",
   "b496347fa0c25ab7": "Surfplatta",
@@ -15963,7 +16072,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -16324,6 +16442,25 @@
       "v": "v"
     }
   ],
+  "b50387192dad87d8": "Kluster · Den här enheten",
+  "646915cff9c1587f": "Här är det den här appen som är medlem. Den ansluter till alla datorer i ett kluster som den går med i.",
+  "f969bacb07904832": "Inga kluster",
+  "c3e61b4b3c95d881": "Ett kluster är en grupp av dina datorer och enheter som litar på varandra. Gå med i ett med en inbjudan så ansluter den här appen till alla datorer i det, utan en parkopplingskod för var och en.",
+  "a5afd97ce3fe4e53": ["Det gick inte att synkronisera ", ["name"]],
+  "0c88f2c59770e886": [
+    "Ta bort ",
+    ["name"],
+    "? Datorerna som det lade till tas också bort från den här appen."
+  ],
+  "682d6034ffc7ff99": [
+    "Lämna ",
+    ["name"],
+    "? Den här enheten loggas ut från klustrets datorer, och de som det lade till tas bort från den här appen."
+  ],
+  "bba3252b2b943b5d": ["Det gick inte att ta bort ", ["name"]],
+  "0aa7017785395706": ["Det gick inte att lämna ", ["name"]],
+  "8f761dd2e82d6d3d": "Synkroniserar…",
+  "ea9332c4741b2afe": "Synkronisera nu",
   "a875ca0320fde4a2": "ChatGPT-konto",
   "96e0b0d8c9ffbc58": "Förbereder inloggning.",
   "94906bc2c1703d86": "Konfigurationen av Codex misslyckades. Försök igen.",
@@ -16935,6 +17072,55 @@
   "d435b58b9654da62": "Visas som standard",
   "f09a137cd80710a4": "Dold som standard",
   "03aef69acc3bac4e": "Importera en gruppdeklaration eller ange environmentGroups i klientinställningarna.",
+  "5e5f9485312fb325": ["Det gick inte att synkronisera klustren för ", ["environment"]],
+  "461b5b046e2290a5": ["Kluster · ", ["environment"]],
+  "0c7d0cf6afa1ed63": [
+    "Här är det ",
+    ["environment"],
+    " som är medlem, inte den här appen. Medlemmarnas agenter kan arbeta i den, och dess agenter kan arbeta på de andra datorerna."
+  ],
+  "a2c0421dc137a40b": "Det gick inte att läsa in kluster",
+  "7f32c31076341cad": "Läser in kluster…",
+  "a18d06cf00032411": "Skapa ett kluster för att gruppera den här miljön med dina andra datorer och enheter, eller gå med i ett med en inbjudan.",
+  "a7176246592abe76": "Endast visning",
+  "e27406655c829205": "Den här anslutningen kan se den här miljöns kluster men får inte ändra vem som har åtkomst till den.",
+  "bdee9646387a4241": [
+    "Ta ",
+    ["environment"],
+    " ur ",
+    ["name"],
+    "? Medlemmarna förlorar sin åtkomst till den och den förlorar sin åtkomst till dem. Medlemmarna som den bjöd in är kvar."
+  ],
+  "fb89eaa5ea230183": ["Ta bort ", ["name"], " från ", ["environment"], "?"],
+  "746dd72291535f33": [
+    "Sluta dela ",
+    ["name"],
+    " med ",
+    ["other"],
+    "? Medlemmarna i ",
+    ["other"],
+    " förlorar sin åtkomst till datorerna i ",
+    ["name"],
+    "."
+  ],
+  "fb00eea4cbb8c889": ["Det gick inte att sluta dela med ", ["other"]],
+  "e9476900a798567a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " medlem"],
+        "other": [["count"], " medlemmar"]
+      }
+    ]
+  ],
+  "b72896770de6d734": "Den här miljön togs bort från klustret.",
+  "c1ea97de9fefd04a": "Inte synkroniserat ännu",
+  "df77f42e14e64da4": ["Senast synkroniserat ", ["time"]],
+  "0867477efe4ebedf": "Medlemmar",
+  "9fa89cfd1d37fa43": "Delas med",
+  "866c0c95b68995b5": "Lämna klustret",
+  "080f2740c3edb9d5": "Ta bort",
   "36e52cafc2686202": "Anslut till den här miljön för att ändra dess ikon.",
   "3668294eefc55e68": "Din session i den här miljön kan inte ändra dess inställningar.",
   "9296fad97c2a6585": "identifierad",
@@ -17319,6 +17505,29 @@
   "dffcdfb797dc8a95": ["Alternativ för ", ["name"]],
   "0a50dcfccedd6ac3": "Anslut till en miljö för att rensa profildata",
   "f0d321812ac7d718": "Tar bort…",
+  "36d8d0f60b98c9fb": "Ta bort",
+  "295809b2963d8b07": "Lämnar…",
+  "c9ea4a4f6bbdb3e4": "Lämna",
+  "4fb1d5faf10c6c81": ["Medlemmar i ", ["name"]],
+  "41388d427ccc665b": "Gå med i ett kluster",
+  "6b128495f7c30571": "Klistra in inbjudningskoden",
+  "907323dee2b35458": "Går med…",
+  "8736da5b2f54877a": "Gå med",
+  "ddf0e1eb84511ae2": "Gå med i ett kluster",
+  "0c12b99bb392daa5": "Den här appen ansluter till alla datorer i klustret, nu och när fler går med. Varje dator visar den här enheten under Delning och åtkomst, och om enheten tas bort från klustret loggas den ut från alla.",
+  "4a1e8c36013e2eca": "Inbjudan",
+  "07fb98694c185048": [
+    "Skapa en på en dator som är med i klustret med",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite --client"
+    },
+    "."
+  ],
+  "6c5daa51cda57211": "Namn på den här enheten",
+  "c02e9bd29637b612": "Det här är vad klustrets andra medlemmar ser enheten som.",
   "f49e36698fbde6b1": "Ta bort profil",
   "f63f7adfba08c279": "Kunde inte öppna Systeminställningar",
   "973682dea38b30bc": "Öppna Integritet och säkerhet → Full skivåtkomst manuellt.",
@@ -20745,6 +20954,105 @@
   "8244be81de37ed4b": ["Exportera ", ["label"]],
   "e49961fa6e1aa29c": ["Ta bort teman från ", ["collectionLabel"]],
   "17c9ab9aeaeaba26": ["Ta bort ", ["label"]],
+  "d94cf421c6ab3834": "Ta bort",
+  "c9fb0f938044ac99": ["Det gick inte att ta bort ", ["label"]],
+  "14911d00a1902a97": ["Ta bort ", ["label"], " från ", ["name"], "?"],
+  "4d100e160771ef01": "Ta även bort alla som den bjöd in",
+  "35d44c288f01ef34": "För en dator eller enhet som har tappats bort eller utsatts för intrång.",
+  "c420653b451da3a7": "Avsluta den här inbjudan? Ingen annan kan gå med med den. Medlemmar som den redan har släppt in är kvar.",
+  "ec5a6893c674e753": "Det gick inte att avsluta inbjudan",
+  "998c752ee9bf558d": "Öppna inbjudningar",
+  "38c9bb9944f08a9d": "Avslutar…",
+  "601313d775a45913": "Återkalla",
+  "41182845eca79828": "Vad den här miljön erbjuder",
+  "b8671bd3ec5023a4": "Vad medlemmarnas agenter får göra här",
+  "d113b58865a2c1fd": "Det gick inte att ändra vad medlemmar får göra här",
+  "330a9986e73aee63": "Automatiskt. Ange en adress per rad för att bara annonsera dem.",
+  "c06bfa2134ca4655": "Det gick inte att ändra de annonserade adresserna",
+  "79e7e6e699a22915": "Skapa kluster",
+  "25f27aae66274eff": ["Skapa ett kluster på ", ["environment"]],
+  "17a288eb6b23af93": "Skapa",
+  "6260493ad6660a30": ["Låt ", ["environment"], " gå med i ett kluster"],
+  "b9e419a8b64749c8": "Hur den går med",
+  "132c4b41fd0e0c33": ["Delade ", ["name"], " med ", ["other"]],
+  "3e6265a2d89b496c": "Dela med ett annat kluster",
+  "4e548eda1fb544df": ["Dela ", ["name"], " med ett annat kluster"],
+  "9bb4e26ba2a170a7": "Delar…",
+  "7bb11f16ad2da889": "Dela",
+  "9ea28e52fb6c81b8": "Bjud in",
+  "0e9098bd2b71a592": ["Bjud in till ", ["name"]],
+  "b997af073b7e12be": "Skapar…",
+  "8044175c815cdb3e": "Skapa inbjudan",
+  "29c5c085d3138727": "Vem den är till för",
+  "814af8c38140144f": "Den kan också dela klustret med ett annat.",
+  "d0d9a057336a689e": "Återanvändbar",
+  "1001ddbf7b7165fe": "Hur många medlemmar som helst kan gå med med den tills den går ut, vilket en klusterfil behöver. Alla som läser den kan gå med.",
+  "dcfa9ef2fbcbf946": "Går ut efter",
+  "97615fbb1a92ad8a": "Det gick inte att kopiera inbjudan",
+  "3f95228fa9e9087e": "Markera den och kopiera den.",
+  "98db2b3589856518": ["Inbjudan till ", ["name"]],
+  "c73872ed83172f0f": ["Kopiera den nu. Den visas bara en gång. Går ut: ", ["time"], "."],
+  "c829a5cb9effd26d": "Inbjudan",
+  "0831e315430fc43f": "Klusterinbjudan. Skanna för att kopiera den på enheten",
+  "44962dfd6c543885": "Kopiera inbjudan",
+  "2cf7e72f75b9c483": "Inte delat. Delning släpper in ett annat klusters medlemmar på alla datorer i det här, och ger inte det här klustret någon åtkomst till deras.",
+  "9223100e1923cc8a": "Den här miljön skapade klustret.",
+  "9589d8c8cef2237d": "Den här miljön är här eftersom ett kluster som den är med i delas med det här. Den släpper in det här klustrets medlemmar och når ingen av dem.",
+  "092d640f304606cf": "Det här medlemskapet anges i miljöns klusterfil. Ändra vad den erbjuder, eller lämna, genom att redigera den filen.",
+  "63e7c217676a1e28": "Den här miljön får inte bjuda in eller ta bort medlemmar, eller dela det här klustret. En medlem som får det kan göra det.",
+  "747583fbed1a064f": "Den här miljön",
+  "a983b246ae1b30c5": "Varje medlem avslutar dess åtkomst när den får veta det. En dator som är avstängd får veta det nästa gång den startar.",
+  "1fbd8b62b8b33707": "Läser in inbjudningar…",
+  "90654fc948a177ac": "Inga. En inbjudans kod visas en gång, när den skapas.",
+  "9c81eb6fdbece579": "Adresser där medlemmar når den",
+  "34419dbfa6d56e1c": "Miljön annonserar adresserna som dess server hittar och föredrar sitt Tailscale-HTTPS-namn.",
+  "837ac1180d93d02a": "Bara de här adresserna annonseras, i stället för dem som servern hittar.",
+  "d69ff9740ded18e9": "Spara adresser",
+  "27091de2600459fa": "Återställ till automatiskt",
+  "abaed083ab6f9271": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " blir dess första medlem och får bjuda in de andra. Varje dator och enhet går med med en inbjudan som skapas här."
+  ],
+  "8a687b6dbf969f53": "Namn",
+  "39bc643d4f388ebe": [
+    "Det här låter ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " gå med, inte den här appen. Om du vill ansluta den här appen till ett klusters datorer använder du Gå med i ett kluster under Kluster · Den här enheten."
+  ],
+  "31c114d0375c6bad": [
+    "Skapa en för en dator på en medlem i klustret, med Bjud in där eller med ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite"
+    },
+    "."
+  ],
+  "b8479a2b7266eb41": [
+    "Varje dator i ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", även de som läggs till senare, släpper in det andra klustrets medlemmar. Det här klustret får ingen åtkomst till deras datorer. Alla medlemmar här kan läsa inbjudan."
+  ],
+  "40b4923fd2470b37": [
+    "Klistra in en inbjudan som det andra klustret har skapat för ett kluster, med Bjud in → Ett annat kluster där eller med ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite --for-cluster"
+    },
+    "."
+  ],
+  "0f319add1110c9de": "Inget går med genom att läggas till här. Den inbjudna datorn eller enheten löser själv in inbjudan medan den här miljöns server körs.",
+  "ae8f61040b1d6cdd": "Skanna den med enhetens kamera för att kopiera inbjudan där.",
   "e150e5d592b88663": "Ta bort teman",
   "26e72b087b08e2e9": "Ta bort tema",
   "f1e050b52ceeca5b": "Använd de första varianterna för ljust och mörkt",
@@ -21478,6 +21786,10 @@
   "c9830652a255727f": "anslutningar server backend lokal fjärråtkomst administrativa behörigheter omfång parkopplingslänkar qr-kod auktoriserade klienter sessioner återkalla slutpunkt",
   "7a08bf5ecf7df3eb": "länka peer annan dator vps agenter arbetar där överlämning parkopplingskod",
   "fc28825bf38f8b47": "maskiner grupper familj synlighet visa dölj session standard deklarativ importera",
+  "4a008f4f68773609": "Kluster",
+  "b77bdd4e04894aca": "förtroende kluster gå med inbjudan bjud in kod datorer enheter medlemmar lämna",
+  "405e587028aafa74": "Miljöns kluster",
+  "ae4885f995ba77b4": "förtroende kluster skapa bjud in inbjudan medlemmar ta bort dela datorer enheter qr kod erbjuda adresser synkronisera",
   "e20f0878193be8ee": "lägg till parkoppla backend värd kod ssh-konfiguration agent tunnel sparad t3 connect",
   "4bfcc5874edbfbc4": "Lastbalansering",
   "71d313d6073a3f20": "automatisk dator miljö resurser cpu minne kapacitet preferens vikt delade projekt",
@@ -22484,6 +22796,20 @@
   "d62deebbf56a21aa": "Senaste 24 h",
   "31d67745f32ff01e": "7 dagar",
   "034099202926ab1d": "30 dagar",
+  "6ec4b1012d829a5a": "1 år",
+  "8ec2bea8777f75e9": [
+    "Kör ",
+    ["command"],
+    " på den andra datorn, eller klistra in den under Gå med i ett kluster i den miljöns klusterinställningar."
+  ],
+  "eeb7a5c32f26f1d7": "Öppna Inställningar → Miljöer → Kluster → Gå med i ett kluster på enheten och klistra in den.",
+  "a81ae2b90cc7467c": [
+    "I det andra klustret, på en dator som får bjuda in medlemmar, kör ",
+    ["command"],
+    " eller använd Dela med ett annat kluster där."
+  ],
+  "e5bb4d03b593f887": ["Återanvändbar. Går ut: ", ["time"], "."],
+  "54ba2cdd52011bfe": ["Användningar kvar: ", ["count"], ". Går ut: ", ["time"], "."],
   "c641e18bae73f231": "90 dagar",
   "3ab4f889a53e08cf": "All tid",
   "ce090394867122c2": "Lämna utan att spara? Dina ändringar i filen går förlorade.",
@@ -23807,8 +24133,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -23832,11 +24171,21 @@
     " i inställningarna för versionshantering."
   ],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Den här inloggningen är inte längre inloggad, så ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " använder standardkontot."
   ],
   "4e1b110c75783939": "Ta bort åsidosättning",

@@ -43,6 +43,20 @@ import {
   PeerLinkThreadReadError,
 } from "./peerLink.ts";
 import {
+  ClusterConfigureInput,
+  ClusterCreateInput,
+  ClusterEnvironmentJoinInput,
+  ClusterId,
+  ClusterInfo,
+  ClusterInviteCreateInput,
+  ClusterInviteCreated,
+  ClusterInviteInfo,
+  ClusterManageError,
+  ClusterRemoveMemberInput,
+  ClusterShareInput,
+  ClusterUnshareInput,
+} from "./cluster.ts";
+import {
   ChatGptReconnectProfileInput,
   ChatGptReconnectProfile,
   ChatGptImportProfileInput,
@@ -687,6 +701,18 @@ export const WS_METHODS = {
   peerLinksThreadItem: "peerLinks.threadItem",
   peerLinksPairClient: "peerLinks.pairClient",
   peerLinksPairLink: "peerLinks.pairLink",
+  clustersList: "clusters.list",
+  clustersCreate: "clusters.create",
+  clustersJoin: "clusters.join",
+  clustersLeave: "clusters.leave",
+  clustersRemoveMember: "clusters.removeMember",
+  clustersInvite: "clusters.invite",
+  clustersInvites: "clusters.invites",
+  clustersRevokeInvite: "clusters.revokeInvite",
+  clustersShare: "clusters.share",
+  clustersUnshare: "clusters.unshare",
+  clustersConfigure: "clusters.configure",
+  clustersSync: "clusters.sync",
   serverGetSettings: "server.getSettings",
   serverUpdateSettings: "server.updateSettings",
   serverDiscoverSourceControl: "server.discoverSourceControl",
@@ -1145,6 +1171,82 @@ const WsThreadHandoffAdoptRpc = Rpc.make(WS_METHODS.threadHandoffAdopt, {
 const WsServerReclaimDatabaseSpaceRpc = Rpc.make(WS_METHODS.serverReclaimDatabaseSpace, {
   payload: Schema.Struct({}),
   error: Schema.Union([DatabaseReclaimError, EnvironmentAuthorizationError]),
+});
+
+const clusterManageError = Schema.Union([ClusterManageError, EnvironmentAuthorizationError]);
+const ClusterInfos = Schema.Struct({ clusters: Schema.Array(ClusterInfo) });
+
+/** The trust clusters of the environment asked, as it sees them now. */
+const WsClustersListRpc = Rpc.make(WS_METHODS.clustersList, {
+  payload: Schema.Struct({}),
+  success: ClusterInfos,
+  error: clusterManageError,
+});
+
+const WsClustersCreateRpc = Rpc.make(WS_METHODS.clustersCreate, {
+  payload: ClusterCreateInput,
+  success: ClusterInfo,
+  error: clusterManageError,
+});
+
+const WsClustersJoinRpc = Rpc.make(WS_METHODS.clustersJoin, {
+  payload: ClusterEnvironmentJoinInput,
+  success: ClusterInfo,
+  error: clusterManageError,
+});
+
+const WsClustersLeaveRpc = Rpc.make(WS_METHODS.clustersLeave, {
+  payload: Schema.Struct({ cluster: ClusterId }),
+  error: clusterManageError,
+});
+
+const WsClustersRemoveMemberRpc = Rpc.make(WS_METHODS.clustersRemoveMember, {
+  payload: ClusterRemoveMemberInput,
+  error: clusterManageError,
+});
+
+const WsClustersInviteRpc = Rpc.make(WS_METHODS.clustersInvite, {
+  payload: ClusterInviteCreateInput,
+  success: ClusterInviteCreated,
+  error: clusterManageError,
+});
+
+/** The invitations still open. Their secrets are not kept, so none is returned. */
+const WsClustersInvitesRpc = Rpc.make(WS_METHODS.clustersInvites, {
+  payload: Schema.Struct({ cluster: ClusterId }),
+  success: Schema.Struct({ invites: Schema.Array(ClusterInviteInfo) }),
+  error: clusterManageError,
+});
+
+const WsClustersRevokeInviteRpc = Rpc.make(WS_METHODS.clustersRevokeInvite, {
+  payload: Schema.Struct({ inviteId: TrimmedNonEmptyString }),
+  success: Schema.Struct({ revoked: Schema.Boolean }),
+  error: clusterManageError,
+});
+
+const WsClustersShareRpc = Rpc.make(WS_METHODS.clustersShare, {
+  payload: ClusterShareInput,
+  success: Schema.Struct({ cluster: ClusterId, name: Schema.String }),
+  error: clusterManageError,
+});
+
+const WsClustersUnshareRpc = Rpc.make(WS_METHODS.clustersUnshare, {
+  payload: ClusterUnshareInput,
+  success: Schema.Struct({ ended: Schema.Boolean }),
+  error: clusterManageError,
+});
+
+const WsClustersConfigureRpc = Rpc.make(WS_METHODS.clustersConfigure, {
+  payload: ClusterConfigureInput,
+  success: ClusterInfo,
+  error: clusterManageError,
+});
+
+/** Asks the members for news now and brings the environment's links in line. */
+const WsClustersSyncRpc = Rpc.make(WS_METHODS.clustersSync, {
+  payload: Schema.Struct({}),
+  success: ClusterInfos,
+  error: clusterManageError,
 });
 
 const WsPeerLinksListRpc = Rpc.make(WS_METHODS.peerLinksList, {
@@ -2890,6 +2992,18 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerUpdateSettingsRpc,
   WsPeerLinksListRpc,
   WsPeerLinksNamesRpc,
+  WsClustersListRpc,
+  WsClustersCreateRpc,
+  WsClustersJoinRpc,
+  WsClustersLeaveRpc,
+  WsClustersRemoveMemberRpc,
+  WsClustersInviteRpc,
+  WsClustersInvitesRpc,
+  WsClustersRevokeInviteRpc,
+  WsClustersShareRpc,
+  WsClustersUnshareRpc,
+  WsClustersConfigureRpc,
+  WsClustersSyncRpc,
   WsThreadHandoffOptionsRpc,
   WsThreadHandoffStartRpc,
   WsThreadHandoffCancelRpc,

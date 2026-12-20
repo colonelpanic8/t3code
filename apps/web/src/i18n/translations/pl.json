@@ -3382,6 +3382,72 @@
   "84d2e00915e85ac4": "Nie udało się utworzyć dowodu autoryzacji środowiska.",
   "bb92b468263bf828": "Nie udało się załadować klucza autoryzacji środowiska.",
   "10a08bee0ec77b65": "Minął limit czasu podczas odnawiania poświadczenia środowiska.",
+  "ce3c8ba9b2b951db": [
+    ["name"],
+    " nie przyjmuje żądania tego urządzenia. Jeśli to się powtarza, sprawdź, czy zegary obu urządzeń są dobrze ustawione."
+  ],
+  "17af1707c6f96c85": [["name"], " nie uznaje tego urządzenia za członka klastra."],
+  "e8689fb623925e4e": [
+    ["name"],
+    " nie przyjmuje zaproszenia. Mogło wygasnąć albo zostało już użyte."
+  ],
+  "08fa3bfa323c63f5": [["name"], " nie pozwala temu urządzeniu na to w klastrze."],
+  "5a28b4a05aea5d10": [["name"], " nie udostępnia się teraz klastrowi."],
+  "1d5241c3fe2acfbf": "Nie udało się odczytać ani zapisać klastrów tego urządzenia.",
+  "8ecf0ff980a6f14d": "To urządzenie nie ma własnego klucza, którym mogłoby potwierdzić swoją tożsamość, więc nie może dołączyć do klastra ani z niego korzystać.",
+  "56ad2044a5374cea": "To urządzenie nie mogło podpisać żądania swoim kluczem.",
+  "c5941801f0d1635c": [["name"], " nie odpowiada pod żadnym ze swoich adresów."],
+  "019fa476f7c3771a": [["name"], " nie odpowiada na żądanie klastra pod adresem ", ["url"], "."],
+  "68b7a46dec009b1b": ["Zaktualizuj T3 Code na ", ["name"], ", aby korzystać z klastrów."],
+  "5ab7b46786c4d4cf": [
+    "Zaktualizuj T3 Code na ",
+    ["name"],
+    ", aby to urządzenie mogło się tam zalogować własnym kluczem."
+  ],
+  "56045434a8750316": [
+    ["name"],
+    " nie potwierdza, że jest członkiem klastra, za którego się podaje, więc to urządzenie się z nim nie połączyło."
+  ],
+  "e785b36bf1cb3e6f": "Klucz tego urządzenia zmienił się, odkąd dołączyło ono do tego klastra. Opuść klaster i dołącz ponownie.",
+  "e5057ba0c736ba56": [
+    "To nie jest zaproszenie do klastra. Wklej cały kod, który zaczyna się od ",
+    ["prefix"]
+  ],
+  "3de15e5bbb310a28": ["To urządzenie już należy do ", ["name"], "."],
+  "a93cf5cfc93a346c": [
+    "Członek, który utworzył to zaproszenie do ",
+    ["name"],
+    ", nie odpowiada pod żadnym z adresów z zaproszenia."
+  ],
+  "a87049df3ed998f6": [
+    ["host"],
+    " odpowiada, ale jego odpowiedź nie przyjmuje tego urządzenia do ",
+    ["name"],
+    "."
+  ],
+  "b2c8348b81116878": "Komputer",
+  "1635b4e383b884a4": "Urządzenie",
+  "93ab629aac06ece5": "Wpuszcza członków",
+  "7b9a920c59197e62": "Jest wpuszczany",
+  "4090bbf0fa41e8c5": "Może zapraszać i usuwać członków",
+  "11dd5cef62be8ccd": "W obie strony",
+  "85e8e2b8bbcbe26a": "Wpuszcza członków klastra i uzyskuje do nich dostęp.",
+  "f00c249c039136bc": "Tylko wpuszcza innych",
+  "0503af9daea40ca2": "Wpuszcza członków klastra i nie uzyskuje dostępu do żadnego z nich.",
+  "263b5cd81e2f5877": "Jest tylko wpuszczany",
+  "f30d428c8826fb59": "Uzyskuje dostęp do członków klastra i nie wpuszcza żadnego z nich.",
+  "1df595b285e09384": "Komputer",
+  "db9d1d0d3d13f247": "Komputer, który hostuje środowisko, na przykład serwer lub komputer stacjonarny.",
+  "675de5296d1d8206": "Urządzenie",
+  "3dd98e897fb0fb1d": "Telefon lub przeglądarka, w której działa aplikacja.",
+  "00f6738196830b9a": "Inny klaster",
+  "2a0bd021fdfa3f74": "Jego komputery wpuszczają członków tego klastra i nie uzyskują dostępu do komputerów tego klastra.",
+  "51bc0e376d49308f": "1 godzina",
+  "e2eda3619661f16f": "1 dzień",
+  "e092a244bb16bcb4": "To urządzenie nie należy już do tego klastra. Usuń go, aby usunąć także komputery, które dodał.",
+  "353ce539e53900a9": "Żaden komputer w tym klastrze jeszcze się nie udostępnia.",
+  "c2ee66a1533c8559": "To urządzenie jest połączone z każdym komputerem w tym klastrze.",
+  "6eb2508f8902cb14": "To urządzenie nie jest połączone z każdym komputerem w tym klastrze.",
   "9c707077ee352c90": [
     "Ten klient nie jest obsługiwany przez ten serwer. Zaktualizuj aplikację lub użyj zgodnego wydania, aby połączyć się z ",
     ["host"],
@@ -3486,6 +3552,8 @@
   "af6e26f55b8534f4": ["Upewnij się, że na ", ["host"], " działa T3 Code."],
   "908211dc25baaa25": "Spróbuj ponownie. Jeśli nadal się nie udaje, skopiuj diagnostykę.",
   "d794ec1b0592d85a": "To urządzenie",
+  "0e9b304f3d0150f7": "Połączono",
+  "be43546a97dbdf89": "Usunięto z tej aplikacji. Zsynchronizuj teraz, aby dodać ponownie.",
   "febd60fc49e52e52": ["Tunel ", ["host"]],
   "77cf0dd437e97fc8": ["T3 Code na ", ["host"]],
   "19525502f7f9d83d": "Przyczyna",
@@ -9304,7 +9372,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9313,7 +9385,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9322,7 +9398,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9331,7 +9411,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -14782,7 +14866,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16636,7 +16730,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17353,6 +17454,8 @@
   "dd89d1ad1667ec1e": ["Połączono od ", ["duration"]],
   "4c036a30f07c7caf": ["Ostatnio połączono ", ["time"]],
   "3590f38baae16865": "Jeszcze nie połączono.",
+  "25943b7619fa867b": "Komputer, który nie udostępnia się temu klastrowi.",
+  "c23c903fcee9330d": "Inne urządzenie w tym klastrze.",
   "6926af8ef81aa40a": "Komputer stacjonarny",
   "e29138233134f2b1": "Telefon",
   "b496347fa0c25ab7": "Tablet",
@@ -17430,7 +17533,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -17834,6 +17942,25 @@
       "v": "v"
     }
   ],
+  "b50387192dad87d8": "Klastry · To urządzenie",
+  "646915cff9c1587f": "Tutaj członkiem jest ta aplikacja. Łączy się z każdym komputerem w klastrze, do którego dołącza.",
+  "f969bacb07904832": "Brak klastrów",
+  "c3e61b4b3c95d881": "Klaster to grupa Twoich komputerów i urządzeń, które sobie ufają. Dołącz do niego za pomocą zaproszenia, a ta aplikacja połączy się z każdym jego komputerem bez osobnych kodów parowania.",
+  "a5afd97ce3fe4e53": ["Nie udało się zsynchronizować ", ["name"]],
+  "0c88f2c59770e886": [
+    "Usunąć ",
+    ["name"],
+    "? Komputery, które dodał, również zostaną usunięte z tej aplikacji."
+  ],
+  "682d6034ffc7ff99": [
+    "Opuścić ",
+    ["name"],
+    "? To urządzenie zostanie wylogowane z jego komputerów, a te, które dodał, zostaną usunięte z tej aplikacji."
+  ],
+  "bba3252b2b943b5d": ["Nie udało się usunąć ", ["name"]],
+  "0aa7017785395706": ["Nie udało się opuścić ", ["name"]],
+  "8f761dd2e82d6d3d": "Synchronizowanie…",
+  "ea9332c4741b2afe": "Synchronizuj teraz",
   "a875ca0320fde4a2": "Konto ChatGPT",
   "96e0b0d8c9ffbc58": "Przygotowywanie logowania.",
   "94906bc2c1703d86": "Konfiguracja Codex nie powiodła się. Spróbuj ponownie.",
@@ -18464,6 +18591,57 @@
   "d435b58b9654da62": "Domyślnie widoczna",
   "f09a137cd80710a4": "Domyślnie ukryta",
   "03aef69acc3bac4e": "Zaimportuj deklarację grup lub ustaw environmentGroups w ustawieniach klienta.",
+  "5e5f9485312fb325": ["Nie udało się zsynchronizować klastrów środowiska ", ["environment"]],
+  "461b5b046e2290a5": ["Klastry · ", ["environment"]],
+  "0c7d0cf6afa1ed63": [
+    "Tutaj członkiem jest ",
+    ["environment"],
+    ", a nie ta aplikacja. Agenci członków mogą pracować w tym środowisku, a jego agenci mogą pracować na pozostałych komputerach."
+  ],
+  "a2c0421dc137a40b": "Nie udało się wczytać klastrów",
+  "7f32c31076341cad": "Wczytywanie klastrów…",
+  "a18d06cf00032411": "Utwórz klaster, aby połączyć to środowisko z innymi komputerami i urządzeniami, albo dołącz do istniejącego za pomocą zaproszenia.",
+  "a7176246592abe76": "Tylko podgląd",
+  "e27406655c829205": "To połączenie może przeglądać klastry tego środowiska, ale nie może zmieniać tego, kto ma do niego dostęp.",
+  "bdee9646387a4241": [
+    "Usunąć ",
+    ["environment"],
+    " z klastra ",
+    ["name"],
+    "? Członkowie tracą dostęp do tego środowiska, a ono traci dostęp do nich. Członkowie, których zaprosiło, pozostają."
+  ],
+  "fb89eaa5ea230183": ["Usunąć ", ["name"], " z ", ["environment"], "?"],
+  "746dd72291535f33": [
+    "Przestać udostępniać ",
+    ["name"],
+    " klastrowi ",
+    ["other"],
+    "? Członkowie klastra ",
+    ["other"],
+    " tracą dostęp do komputerów w ",
+    ["name"],
+    "."
+  ],
+  "fb00eea4cbb8c889": ["Nie udało się przestać udostępniać klastrowi ", ["other"]],
+  "e9476900a798567a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " członek"],
+        "few": [["count"], " członków"],
+        "many": [["count"], " członków"],
+        "other": [["count"], " członka"]
+      }
+    ]
+  ],
+  "b72896770de6d734": "To środowisko zostało usunięte z tego klastra.",
+  "c1ea97de9fefd04a": "Jeszcze nie zsynchronizowano",
+  "df77f42e14e64da4": ["Ostatnia synchronizacja: ", ["time"]],
+  "0867477efe4ebedf": "Członkowie",
+  "9fa89cfd1d37fa43": "Udostępniony dla",
+  "866c0c95b68995b5": "Opuść klaster",
+  "080f2740c3edb9d5": "Usuń",
   "36e52cafc2686202": "Połącz się z tym środowiskiem, aby zmienić jego ikonę.",
   "3668294eefc55e68": "Twoja sesja w tym środowisku nie może zmieniać jego ustawień.",
   "9296fad97c2a6585": "wykryte",
@@ -18890,6 +19068,29 @@
   "dffcdfb797dc8a95": ["Opcje ", ["name"]],
   "0a50dcfccedd6ac3": "Połącz się ze środowiskiem, aby wyczyścić dane profilu",
   "f0d321812ac7d718": "Usuwanie…",
+  "36d8d0f60b98c9fb": "Usuń",
+  "295809b2963d8b07": "Opuszczanie…",
+  "c9ea4a4f6bbdb3e4": "Opuść",
+  "4fb1d5faf10c6c81": ["Członkowie ", ["name"]],
+  "41388d427ccc665b": "Dołącz do klastra",
+  "6b128495f7c30571": "Wklej kod zaproszenia",
+  "907323dee2b35458": "Dołączanie…",
+  "8736da5b2f54877a": "Dołącz",
+  "ddf0e1eb84511ae2": "Dołącz do klastra",
+  "0c12b99bb392daa5": "Ta aplikacja łączy się z każdym komputerem w klastrze, teraz i gdy dołączą kolejne. Każdy komputer pokazuje to urządzenie w sekcji Udostępnianie i dostęp, a usunięcie tego urządzenia z klastra wylogowuje je ze wszystkich.",
+  "4a1e8c36013e2eca": "Zaproszenie",
+  "07fb98694c185048": [
+    "Utwórz je na komputerze należącym do klastra poleceniem",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite --client"
+    },
+    "."
+  ],
+  "6c5daa51cda57211": "Nazwa tego urządzenia",
+  "c02e9bd29637b612": "Pod tą nazwą widzą to urządzenie pozostali członkowie klastra.",
   "f49e36698fbde6b1": "Usuń profil",
   "f63f7adfba08c279": "Nie udało się otworzyć ustawień systemowych",
   "973682dea38b30bc": "Otwórz ręcznie sekcję Prywatność i bezpieczeństwo → Pełny dostęp do dysku.",
@@ -22399,6 +22600,105 @@
   "8244be81de37ed4b": ["Eksportuj ", ["label"]],
   "e49961fa6e1aa29c": ["Usuń motywy z ", ["collectionLabel"]],
   "17c9ab9aeaeaba26": ["Usuń ", ["label"]],
+  "d94cf421c6ab3834": "Usuń",
+  "c9fb0f938044ac99": ["Nie udało się usunąć ", ["label"]],
+  "14911d00a1902a97": ["Usunąć ", ["label"], " z ", ["name"], "?"],
+  "4d100e160771ef01": "Usuń także wszystkich, których zaprosił ten członek",
+  "35d44c288f01ef34": "Dla komputera lub urządzenia, które zgubiono lub do którego się włamano.",
+  "c420653b451da3a7": "Zakończyć to zaproszenie? Nikt więcej nie dołączy za jego pomocą. Członkowie, których już wpuściło, pozostają.",
+  "ec5a6893c674e753": "Nie udało się zakończyć zaproszenia",
+  "998c752ee9bf558d": "Otwarte zaproszenia",
+  "38c9bb9944f08a9d": "Kończenie…",
+  "601313d775a45913": "Unieważnij",
+  "41182845eca79828": "Co oferuje to środowisko",
+  "b8671bd3ec5023a4": "Co agenci członków mogą tutaj robić",
+  "d113b58865a2c1fd": "Nie udało się zmienić tego, co członkowie mogą tutaj robić",
+  "330a9986e73aee63": "Automatycznie. Wpisz po jednym adresie w wierszu, aby ogłaszać tylko te adresy.",
+  "c06bfa2134ca4655": "Nie udało się zmienić ogłaszanych adresów",
+  "79e7e6e699a22915": "Utwórz klaster",
+  "25f27aae66274eff": ["Utwórz klaster na ", ["environment"]],
+  "17a288eb6b23af93": "Utwórz",
+  "6260493ad6660a30": ["Dołącz ", ["environment"], " do klastra"],
+  "b9e419a8b64749c8": "Jak dołącza",
+  "132c4b41fd0e0c33": ["Udostępniono ", ["name"], " klastrowi ", ["other"]],
+  "3e6265a2d89b496c": "Udostępnij innemu klastrowi",
+  "4e548eda1fb544df": ["Udostępnij ", ["name"], " innemu klastrowi"],
+  "9bb4e26ba2a170a7": "Udostępnianie…",
+  "7bb11f16ad2da889": "Udostępnij",
+  "9ea28e52fb6c81b8": "Zaproś",
+  "0e9098bd2b71a592": ["Zaproś do ", ["name"]],
+  "b997af073b7e12be": "Tworzenie…",
+  "8044175c815cdb3e": "Utwórz zaproszenie",
+  "29c5c085d3138727": "Dla kogo",
+  "814af8c38140144f": "Może też udostępnić klaster innemu klastrowi.",
+  "d0d9a057336a689e": "Wielokrotnego użytku",
+  "1001ddbf7b7165fe": "Dowolna liczba członków może dołączyć za jego pomocą, dopóki nie wygaśnie, czego wymaga plik klastrów. Każdy, kto je odczyta, może dołączyć.",
+  "dcfa9ef2fbcbf946": "Wygasa po",
+  "97615fbb1a92ad8a": "Nie udało się skopiować zaproszenia",
+  "3f95228fa9e9087e": "Zaznacz je i skopiuj.",
+  "98db2b3589856518": ["Zaproszenie do ", ["name"]],
+  "c73872ed83172f0f": ["Skopiuj je teraz. Jest pokazywane tylko raz. Wygasa: ", ["time"], "."],
+  "c829a5cb9effd26d": "Zaproszenie",
+  "0831e315430fc43f": "Zaproszenie do klastra. Zeskanuj, aby skopiować je na urządzeniu",
+  "44962dfd6c543885": "Kopiuj zaproszenie",
+  "2cf7e72f75b9c483": "Nie udostępniono. Udostępnienie wpuszcza członków innego klastra na każdy komputer w tym klastrze i nie daje temu klastrowi dostępu do ich komputerów.",
+  "9223100e1923cc8a": "To środowisko utworzyło klaster.",
+  "9589d8c8cef2237d": "To środowisko jest tutaj, ponieważ klaster, do którego należy, jest udostępniony temu klastrowi. Wpuszcza członków tego klastra i nie ma dostępu do żadnego z nich.",
+  "092d640f304606cf": "To członkostwo jest ustawione w pliku klastrów środowiska. Aby zmienić to, co oferuje, albo opuścić klaster, edytuj ten plik.",
+  "63e7c217676a1e28": "To środowisko nie może zapraszać ani usuwać członków ani udostępniać tego klastra. Może to zrobić członek, który ma takie uprawnienie.",
+  "747583fbed1a064f": "To środowisko",
+  "a983b246ae1b30c5": "Każdy członek kończy jego dostęp, gdy tylko się o tym dowie. Wyłączony komputer dowie się przy następnym uruchomieniu.",
+  "1fbd8b62b8b33707": "Wczytywanie zaproszeń…",
+  "90654fc948a177ac": "Brak. Kod zaproszenia jest pokazywany tylko raz, w chwili jego utworzenia.",
+  "9c81eb6fdbece579": "Adresy, pod którymi członkowie się z nim łączą",
+  "34419dbfa6d56e1c": "Środowisko ogłasza adresy, które znajduje jego serwer, preferując swoją nazwę HTTPS Tailscale.",
+  "837ac1180d93d02a": "Ogłaszane są tylko te adresy, zamiast tych, które znajduje serwer.",
+  "d69ff9740ded18e9": "Zapisz adresy",
+  "27091de2600459fa": "Przywróć automatyczne",
+  "abaed083ab6f9271": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " zostaje jego pierwszym członkiem i może zapraszać pozostałych. Każdy komputer i każde urządzenie dołącza za pomocą utworzonego tutaj zaproszenia."
+  ],
+  "8a687b6dbf969f53": "Nazwa",
+  "39bc643d4f388ebe": [
+    "To dołącza ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", a nie tę aplikację. Aby połączyć tę aplikację z komputerami klastra, użyj opcji Dołącz do klastra w sekcji Klastry · To urządzenie."
+  ],
+  "31c114d0375c6bad": [
+    "Utwórz zaproszenie dla komputera na członku klastra, tam za pomocą opcji Zaproś albo poleceniem ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite"
+    },
+    "."
+  ],
+  "b8479a2b7266eb41": [
+    "Każdy komputer w ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", także dodany później, wpuszcza członków drugiego klastra. Ten klaster nie uzyskuje dostępu do ich komputerów. Każdy członek tego klastra może odczytać zaproszenie."
+  ],
+  "40b4923fd2470b37": [
+    "Wklej zaproszenie, które drugi klaster utworzył dla klastra, tam za pomocą opcji Zaproś → Inny klaster albo poleceniem ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite --for-cluster"
+    },
+    "."
+  ],
+  "0f319add1110c9de": "Nic nie dołącza przez samo dodanie tutaj. Zaproszony komputer lub zaproszone urządzenie samo wykorzystuje zaproszenie, gdy serwer tego środowiska jest uruchomiony.",
+  "ae8f61040b1d6cdd": "Zeskanuj go aparatem urządzenia, aby skopiować tam zaproszenie.",
   "e150e5d592b88663": "Usuń motywy",
   "26e72b087b08e2e9": "Usuń motyw",
   "f1e050b52ceeca5b": "Użyj pierwszych wariantów dla trybu jasnego i ciemnego",
@@ -23153,6 +23453,10 @@
   "c9830652a255727f": "połączenia serwer backend lokalny zdalny dostęp administracyjne uprawnienia zakres parowanie linki kod qr autoryzowani klienci sesje cofnij punkt końcowy",
   "7a08bf5ecf7df3eb": "link peer inna maszyna vps agenci praca tam przekazanie kod parowania",
   "fc28825bf38f8b47": "maszyny grupy rodzina widoczność pokaż ukryj sesja domyślne deklaratywne importuj",
+  "4a008f4f68773609": "Klastry",
+  "b77bdd4e04894aca": "zaufanie klaster dołącz zaproszenie zaproś kod komputery urządzenia członkowie opuść",
+  "405e587028aafa74": "Klastry środowiska",
+  "ae4885f995ba77b4": "zaufanie klaster utwórz zaproś zaproszenie członkowie usuń udostępnij komputery urządzenia kod qr oferta adresy synchronizuj",
   "e20f0878193be8ee": "dodaj sparuj backend host kod ssh konfiguracja agent tunel zapisany t3 connect",
   "4bfcc5874edbfbc4": "Równoważenie obciążenia",
   "71d313d6073a3f20": "automatyczne maszyna środowisko zasoby cpu pamięć pojemność preferencja waga współdzielone projekty",
@@ -24328,6 +24632,20 @@
   "d62deebbf56a21aa": "Ostatnie 24 godziny",
   "31d67745f32ff01e": "7 dni",
   "034099202926ab1d": "30 dni",
+  "6ec4b1012d829a5a": "1 rok",
+  "8ec2bea8777f75e9": [
+    "Na drugim komputerze uruchom ",
+    ["command"],
+    " albo wklej je w sekcji Dołącz do klastra w ustawieniach klastrów tego środowiska."
+  ],
+  "eeb7a5c32f26f1d7": "Na urządzeniu otwórz Ustawienia → Środowiska → Klastry → Dołącz do klastra i wklej je.",
+  "a81ae2b90cc7467c": [
+    "W drugim klastrze, na komputerze, który może zapraszać członków, uruchom ",
+    ["command"],
+    " albo użyj tam opcji Udostępnij innemu klastrowi."
+  ],
+  "e5bb4d03b593f887": ["Wielokrotnego użytku. Wygasa: ", ["time"], "."],
+  "54ba2cdd52011bfe": ["Pozostałe użycia: ", ["count"], ". Wygasa: ", ["time"], "."],
   "c641e18bae73f231": "90 dni",
   "3ab4f889a53e08cf": "Cały okres",
   "ce090394867122c2": "Wyjść bez zapisywania? Twoje zmiany w tym pliku zostaną utracone.",
@@ -25690,8 +26008,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25715,11 +26046,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

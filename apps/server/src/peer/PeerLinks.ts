@@ -5,6 +5,7 @@ import {
   EnvironmentHttpApi,
   EnvironmentId,
   type ExecutionEnvironmentCapabilities,
+  type ExecutionEnvironmentDescriptor,
   managedCapabilityDenial,
   MCP_PEER_LINK_SOFTWARE_ID,
   type PeerLink,
@@ -140,6 +141,29 @@ export class PeerLinks extends Context.Service<
       environmentId: EnvironmentId,
       expiresAt: DateTime.Utc,
     ) => Effect.Effect<void>;
+    /**
+     * Stores a link whose session token the peer handed over itself, as a trust cluster's
+     * exchange does, in place of signing in with a pairing code. The addresses are checked to
+     * answer as the peer first.
+     */
+    readonly adopt: (input: AdoptedPeerLink) => Effect.Effect<PeerLink, PeerLinkError>;
+    /** The name each link's token is kept under, which changes whenever the link is made again. */
+    readonly tokenNames: Effect.Effect<ReadonlyMap<EnvironmentId, string>, PeerLinkError>;
+    /** The addresses that answer as `environmentId`, among those credentials may travel to. */
+    readonly reach: (
+      urls: ReadonlyArray<string>,
+      environmentId: EnvironmentId,
+      name: string,
+    ) => Effect.Effect<
+      {
+        readonly primary: string;
+        readonly peer: ExecutionEnvironmentDescriptor;
+        readonly origins: ReadonlyArray<string>;
+      },
+      PeerLinkError
+    >;
+    /** The client links call peers with: it follows no redirect and looks names up through the peer gate. */
+    readonly http: Effect.Effect<HttpClient.HttpClient>;
   }
 >()("t3/peer/PeerLinks") {}
 
@@ -159,6 +183,15 @@ const managedFingerprintOf = (secretName: string) => {
   const [fingerprint] = secretName.slice(MANAGED_SECRET_PREFIX.length).split("-");
   return fingerprint === undefined || fingerprint === "" ? undefined : fingerprint;
 };
+
+export interface AdoptedPeerLink {
+  readonly environmentId: EnvironmentId;
+  readonly label: string;
+  readonly urls: ReadonlyArray<string>;
+  readonly access: AuthMcpClientAccess;
+  readonly token: string;
+  readonly expiresAt: DateTime.Utc;
+}
 
 interface PeerLinkRow {
   readonly environment_id: string;
@@ -617,16 +650,22 @@ const make = Effect.gen(function* () {
       lastReachedAt: now,
       lastError: null,
     };
+    yield* store(linked, issued.access_token);
+    return { link: linked, alreadyLinked: false };
+  });
+
+  /** Saves a link and its token, replacing and ending any link to the same peer. */
+  const store = Effect.fn("PeerLinks.store")(function* (linked: PeerLink, accessToken: string) {
     // The token goes under a name of its own before the row points at it,
     // so the row and its token are replaced together.
     const secretName = yield* newSecretName(options?.managedFingerprint);
     yield* secrets
-      .set(secretName, new TextEncoder().encode(issued.access_token))
+      .set(secretName, new TextEncoder().encode(accessToken))
       .pipe(Effect.catch(failStorage));
     // A token no row names could never be removed.
     const previous = yield* Effect.gen(function* () {
-      const urlsJson = yield* encodeUrls(origins).pipe(Effect.catch(failStorage));
-      const previous = yield* readRow(peer.environmentId);
+      const urlsJson = yield* encodeUrls(linked.urls).pipe(Effect.catch(failStorage));
+      const previous = yield* readRow(linked.environmentId);
       yield* sql`
         INSERT INTO peer_environment_links (
           environment_id, secret_name, label, urls_json, access, linked_at, expires_at,
@@ -634,7 +673,7 @@ const make = Effect.gen(function* () {
         ) VALUES (
           ${linked.environmentId}, ${secretName}, ${linked.label}, ${urlsJson}, ${linked.access},
           ${DateTime.formatIso(linked.linkedAt)}, ${DateTime.formatIso(linked.expiresAt)},
-          ${DateTime.formatIso(now)}, NULL, 1
+          ${DateTime.formatIso(linked.linkedAt)}, NULL, 1
         )
         ON CONFLICT (environment_id) DO UPDATE SET
           secret_name = excluded.secret_name,
@@ -658,14 +697,53 @@ const make = Effect.gen(function* () {
       yield* secrets.remove(previous.value.secret_name).pipe(Effect.ignore);
       if (Option.isSome(token)) {
         yield* revokeAtPeer(
-          peer.environmentId,
+          linked.environmentId,
           previous.value.urls_json,
           new TextDecoder().decode(token.value),
         );
       }
     }
-    return { link: linked, alreadyLinked: false };
   });
+
+  const adopt: PeerLinks["Service"]["adopt"] = Effect.fn("PeerLinks.adopt")(function* (input) {
+    if (disabled !== undefined) {
+      return yield* new PeerLinkError({ reason: "disabled", message: disabled });
+    }
+    const self = yield* environment.getDescriptor;
+    if (input.environmentId === self.environmentId) {
+      return yield* new PeerLinkError({
+        reason: "self",
+        message: "That address is this environment.",
+      });
+    }
+    const { peer, origins } = yield* answeringAs(input.urls, input.environmentId, input.label);
+    if (!linkLimitsHold(peer)) {
+      return yield* new PeerLinkError({
+        reason: "incompatible",
+        message: `${peer.label} runs a T3 Code version that cannot keep a linked agent's limits. Update it, then link again.`,
+      });
+    }
+    const now = yield* DateTime.now;
+    const linked: PeerLink = {
+      environmentId: peer.environmentId,
+      label: peer.label,
+      urls: origins,
+      access: input.access,
+      linkedAt: now,
+      expiresAt: input.expiresAt,
+      lastReachedAt: now,
+      lastError: null,
+    };
+    yield* store(linked, input.token);
+    return linked;
+  });
+
+  const tokenNames: PeerLinks["Service"]["tokenNames"] = readRows.pipe(
+    Effect.map(
+      (rows) =>
+        new Map(rows.map((row) => [EnvironmentId.make(row.environment_id), row.secret_name])),
+    ),
+  );
 
   const link: PeerLinks["Service"]["link"] = (input, options) =>
     linkWith(input, false, options).pipe(Effect.map((result) => result.link));
@@ -925,6 +1003,10 @@ const make = Effect.gen(function* () {
     resolve,
     recordOutcome,
     recordExpiry,
+    adopt,
+    tokenNames,
+    reach: answeringAs,
+    http: Effect.succeed(peerHttpClient),
   });
 });
 

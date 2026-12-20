@@ -2741,6 +2741,77 @@
   "84d2e00915e85ac4": "Impossible de créer la preuve d’autorisation de l’environnement.",
   "bb92b468263bf828": "Impossible de charger la clé d’autorisation de l’environnement.",
   "10a08bee0ec77b65": "Délai dépassé lors du renouvellement des identifiants de l’environnement.",
+  "ce3c8ba9b2b951db": [
+    ["name"],
+    " n’a pas accepté la requête de cet appareil. Si cela se reproduit, vérifiez que les horloges des deux sont à l’heure."
+  ],
+  "17af1707c6f96c85": [["name"], " ne considère pas cet appareil comme un membre du cluster."],
+  "e8689fb623925e4e": [
+    ["name"],
+    " n’a pas accepté l’invitation. Elle a peut-être expiré ou déjà été utilisée."
+  ],
+  "08fa3bfa323c63f5": [["name"], " n’autorise pas cet appareil à faire cela dans le cluster."],
+  "5a28b4a05aea5d10": [["name"], " ne se partage pas avec le cluster pour le moment."],
+  "1d5241c3fe2acfbf": "Impossible de lire ou d’enregistrer les clusters de cet appareil.",
+  "8ecf0ff980a6f14d": "Cet appareil n’a pas de clé qui lui soit propre pour prouver son identité : il ne peut donc ni rejoindre ni utiliser un cluster.",
+  "56ad2044a5374cea": "Cet appareil n’a pas pu signer la requête avec sa clé.",
+  "c5941801f0d1635c": [["name"], " n’a répondu à aucune de ses adresses."],
+  "019fa476f7c3771a": [
+    ["name"],
+    " n’a pas répondu à la requête du cluster à l’adresse ",
+    ["url"],
+    "."
+  ],
+  "68b7a46dec009b1b": ["Mettez à jour T3 Code sur ", ["name"], " pour utiliser les clusters."],
+  "5ab7b46786c4d4cf": [
+    "Mettez à jour T3 Code sur ",
+    ["name"],
+    " pour que cet appareil puisse s’y connecter avec sa propre clé."
+  ],
+  "56045434a8750316": [
+    ["name"],
+    " n’a pas prouvé être le membre du cluster qu’il prétend être : cet appareil ne s’y est donc pas connecté."
+  ],
+  "e785b36bf1cb3e6f": "La clé de cet appareil a changé depuis qu’il a rejoint ce cluster. Quittez-le puis rejoignez-le à nouveau.",
+  "e5057ba0c736ba56": [
+    "Ceci n’est pas une invitation à un cluster. Collez le code complet, qui commence par ",
+    ["prefix"]
+  ],
+  "3de15e5bbb310a28": ["Cet appareil fait déjà partie de ", ["name"], "."],
+  "a93cf5cfc93a346c": [
+    "Le membre qui a créé cette invitation à ",
+    ["name"],
+    " n’a répondu à aucune des adresses de l’invitation."
+  ],
+  "a87049df3ed998f6": [
+    ["host"],
+    " a répondu, mais sa réponse n’admet pas cet appareil dans ",
+    ["name"],
+    "."
+  ],
+  "b2c8348b81116878": "Machine",
+  "1635b4e383b884a4": "Appareil",
+  "93ab629aac06ece5": "Laisse entrer les membres",
+  "7b9a920c59197e62": "Est admis",
+  "4090bbf0fa41e8c5": "Peut inviter et supprimer des membres",
+  "11dd5cef62be8ccd": "Dans les deux sens",
+  "85e8e2b8bbcbe26a": "Laisse entrer les membres du cluster et obtient l’accès à ceux-ci.",
+  "f00c249c039136bc": "Laisse seulement entrer les autres",
+  "0503af9daea40ca2": "Laisse entrer les membres du cluster et n’obtient l’accès à aucun d’eux.",
+  "263b5cd81e2f5877": "Est seulement admis",
+  "f30d428c8826fb59": "Obtient l’accès aux membres du cluster et n’en laisse entrer aucun.",
+  "1df595b285e09384": "Une machine",
+  "db9d1d0d3d13f247": "Un ordinateur qui héberge un environnement, comme un serveur ou un ordinateur de bureau.",
+  "675de5296d1d8206": "Un appareil",
+  "3dd98e897fb0fb1d": "Un téléphone ou un navigateur qui exécute l’app.",
+  "00f6738196830b9a": "Un autre cluster",
+  "2a0bd021fdfa3f74": "Ses machines laissent entrer les membres de ce cluster et n’obtiennent aucun accès aux machines de ce cluster.",
+  "51bc0e376d49308f": "1 heure",
+  "e2eda3619661f16f": "1 jour",
+  "e092a244bb16bcb4": "Cet appareil ne fait plus partie de ce cluster. Supprimez-le pour supprimer aussi les machines qu’il a ajoutées.",
+  "353ce539e53900a9": "Aucune machine de ce cluster ne se partage encore.",
+  "c2ee66a1533c8559": "Cet appareil est connecté à toutes les machines de ce cluster.",
+  "6eb2508f8902cb14": "Cet appareil n’est pas connecté à toutes les machines de ce cluster.",
   "9c707077ee352c90": [
     "Ce client n’est pas pris en charge par ce serveur. Mettez à jour votre app ou utilisez une version compatible pour vous connecter à ",
     ["host"],
@@ -2845,6 +2916,8 @@
   "af6e26f55b8534f4": ["Vérifiez que T3 Code est lancé sur ", ["host"], "."],
   "908211dc25baaa25": "Réessayez. Si l’échec persiste, copiez les diagnostics.",
   "d794ec1b0592d85a": "Cet appareil",
+  "0e9b304f3d0150f7": "Connecté",
+  "be43546a97dbdf89": "Supprimée de cette app. Synchronisez maintenant pour la rajouter.",
   "febd60fc49e52e52": ["Tunnel de ", ["host"]],
   "77cf0dd437e97fc8": ["T3 Code sur ", ["host"]],
   "19525502f7f9d83d": "Cause",
@@ -8453,7 +8526,11 @@
           [
             "term",
             "select",
-            { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "demande de modification",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8462,7 +8539,11 @@
           [
             "term",
             "select",
-            { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -13712,7 +13793,17 @@
   "ec4bf0bce12d6b9c": "Association...",
   "3e42814d5a07cf27": "Associer",
   "2fa87a620c5db1e0": "Associer une pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " veut fusionner dans ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " veut fusionner dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Impossible d’enregistrer l’accès des mainteneurs",
   "0132728080519974": [
     "Impossible de copier le lien de la ",
@@ -15372,7 +15463,14 @@
   "90084d8fffa782d8": "Associée par vous",
   "d7ed527e069220cf": "Créée depuis ce fil",
   "8f6d43742110dd63": "Associée par l’agent",
-  "a3d03da7c8b9912e": ["associée", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "associée",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Trouvée dans la pile",
   "edd5611a96a67013": "Écartée",
   "3d6039f3e56f6448": "En attente de l’état de l’hôte",
@@ -15405,10 +15503,24 @@
   "5f029a6440de2840": "Éléments associés indisponibles",
   "f4c3f09d10b451b3": "L’environnement du fil n’est pas disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " associée"], "other": [["count"], " associées"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " associée"],
+        "other": [["count"], " associées"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " ouverte"], "other": [["count"], " ouvertes"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ouverte"],
+        "other": [["count"], " ouvertes"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Surveillance : l’agent se réveille quand les checks se terminent, que quelqu’un commente ou que la branche entre en conflit",
   "15a560968264b0ed": "Ouvrir",
@@ -16042,6 +16154,8 @@
   "dd89d1ad1667ec1e": ["Connecté depuis ", ["duration"]],
   "4c036a30f07c7caf": ["Dernière connexion à ", ["time"]],
   "3590f38baae16865": "Pas encore connecté.",
+  "25943b7619fa867b": "Une machine qui ne se partage pas avec ce cluster.",
+  "c23c903fcee9330d": "Un autre appareil de ce cluster.",
   "6926af8ef81aa40a": "Ordinateur de bureau",
   "e29138233134f2b1": "Mobile",
   "b496347fa0c25ab7": "Tablette",
@@ -16119,7 +16233,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -16488,6 +16611,25 @@
       "v": "v"
     }
   ],
+  "b50387192dad87d8": "Clusters · Cet appareil",
+  "646915cff9c1587f": "Ici, le membre est cette app. Elle se connecte à toutes les machines d’un cluster qu’elle rejoint.",
+  "f969bacb07904832": "Aucun cluster",
+  "c3e61b4b3c95d881": "Un cluster est un groupe de vos machines et appareils qui se font mutuellement confiance. Rejoignez-en un avec une invitation et cette app se connecte à toutes ses machines, sans code d’appairage pour chacune.",
+  "a5afd97ce3fe4e53": ["Impossible de synchroniser ", ["name"]],
+  "0c88f2c59770e886": [
+    "Supprimer ",
+    ["name"],
+    " ? Les machines qu’il a ajoutées sont également supprimées de cette app."
+  ],
+  "682d6034ffc7ff99": [
+    "Quitter ",
+    ["name"],
+    " ? Cet appareil est déconnecté de ses machines, et celles qu’il a ajoutées sont supprimées de cette app."
+  ],
+  "bba3252b2b943b5d": ["Impossible de supprimer ", ["name"]],
+  "0aa7017785395706": ["Impossible de quitter ", ["name"]],
+  "8f761dd2e82d6d3d": "Synchronisation…",
+  "ea9332c4741b2afe": "Synchroniser maintenant",
   "a875ca0320fde4a2": "Compte ChatGPT",
   "96e0b0d8c9ffbc58": "Préparation de la connexion.",
   "94906bc2c1703d86": "Échec de la configuration de Codex. Réessayez.",
@@ -17123,6 +17265,55 @@
   "d435b58b9654da62": "Affiché par défaut",
   "f09a137cd80710a4": "Masqué par défaut",
   "03aef69acc3bac4e": "Importez une déclaration de groupes ou définissez environmentGroups dans les paramètres du client.",
+  "5e5f9485312fb325": ["Impossible de synchroniser les clusters de ", ["environment"]],
+  "461b5b046e2290a5": ["Clusters · ", ["environment"]],
+  "0c7d0cf6afa1ed63": [
+    "Ici, le membre est ",
+    ["environment"],
+    ", pas cette app. Les agents des membres peuvent y travailler, et ses agents peuvent travailler sur les autres machines."
+  ],
+  "a2c0421dc137a40b": "Impossible de charger les clusters",
+  "7f32c31076341cad": "Chargement des clusters…",
+  "a18d06cf00032411": "Créez un cluster pour regrouper cet environnement avec vos autres machines et appareils, ou rejoignez-en un avec une invitation.",
+  "a7176246592abe76": "Lecture seule",
+  "e27406655c829205": "Cette connexion peut voir les clusters de cet environnement, mais ne peut pas modifier qui y a accès.",
+  "bdee9646387a4241": [
+    "Retirer ",
+    ["environment"],
+    " de ",
+    ["name"],
+    " ? Les membres perdent leur accès à cet environnement, et il perd son accès à eux. Les membres qu’il a invités restent."
+  ],
+  "fb89eaa5ea230183": ["Supprimer ", ["name"], " de ", ["environment"], " ?"],
+  "746dd72291535f33": [
+    "Arrêter de partager ",
+    ["name"],
+    " avec ",
+    ["other"],
+    " ? Les membres de ",
+    ["other"],
+    " perdent leur accès aux machines de ",
+    ["name"],
+    "."
+  ],
+  "fb00eea4cbb8c889": ["Impossible d’arrêter le partage avec ", ["other"]],
+  "e9476900a798567a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " membre"],
+        "other": [["count"], " membres"]
+      }
+    ]
+  ],
+  "b72896770de6d734": "Cet environnement a été supprimé de ce cluster.",
+  "c1ea97de9fefd04a": "Pas encore synchronisé",
+  "df77f42e14e64da4": ["Dernière synchronisation : ", ["time"]],
+  "0867477efe4ebedf": "Membres",
+  "9fa89cfd1d37fa43": "Partagé avec",
+  "866c0c95b68995b5": "Quitter le cluster",
+  "080f2740c3edb9d5": "Supprimer",
   "36e52cafc2686202": "Connectez-vous à cet environnement pour changer son icône.",
   "3668294eefc55e68": "Votre session sur cet environnement ne peut pas modifier ses paramètres.",
   "9296fad97c2a6585": "détecté",
@@ -17514,6 +17705,29 @@
   "dffcdfb797dc8a95": ["Options de ", ["name"]],
   "0a50dcfccedd6ac3": "Connectez-vous à un environnement pour effacer les données du profil",
   "f0d321812ac7d718": "Suppression…",
+  "36d8d0f60b98c9fb": "Supprimer",
+  "295809b2963d8b07": "Départ en cours…",
+  "c9ea4a4f6bbdb3e4": "Quitter",
+  "4fb1d5faf10c6c81": ["Membres de ", ["name"]],
+  "41388d427ccc665b": "Rejoindre un cluster",
+  "6b128495f7c30571": "Collez le code d’invitation",
+  "907323dee2b35458": "Adhésion en cours…",
+  "8736da5b2f54877a": "Rejoindre",
+  "ddf0e1eb84511ae2": "Rejoindre un cluster",
+  "0c12b99bb392daa5": "Cette app se connecte à toutes les machines du cluster, maintenant et à mesure que d’autres le rejoignent. Chaque machine affiche cet appareil dans Partage et accès, et retirer cet appareil du cluster le déconnecte de toutes.",
+  "4a1e8c36013e2eca": "Invitation",
+  "07fb98694c185048": [
+    "Créez-en une sur une machine du cluster avec",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite --client"
+    },
+    "."
+  ],
+  "6c5daa51cda57211": "Nom de cet appareil",
+  "c02e9bd29637b612": "C’est sous ce nom que les autres membres du cluster voient cet appareil.",
   "f49e36698fbde6b1": "Supprimer le profil",
   "f63f7adfba08c279": "Impossible d’ouvrir les Réglages Système",
   "973682dea38b30bc": "Ouvrez manuellement Confidentialité et sécurité → Accès complet au disque.",
@@ -20978,6 +21192,109 @@
   "8244be81de37ed4b": ["Exporter ", ["label"]],
   "e49961fa6e1aa29c": ["Supprimer des thèmes de ", ["collectionLabel"]],
   "17c9ab9aeaeaba26": ["Supprimer ", ["label"]],
+  "d94cf421c6ab3834": "Supprimer",
+  "c9fb0f938044ac99": ["Impossible de supprimer ", ["label"]],
+  "14911d00a1902a97": ["Supprimer ", ["label"], " de ", ["name"], " ?"],
+  "4d100e160771ef01": "Supprimer aussi tous ceux que ce membre a invités",
+  "35d44c288f01ef34": "Pour une machine ou un appareil perdu ou compromis.",
+  "c420653b451da3a7": "Mettre fin à cette invitation ? Plus personne ne pourra rejoindre le cluster avec elle. Les membres qu’elle a déjà fait entrer restent.",
+  "ec5a6893c674e753": "Impossible de mettre fin à l’invitation",
+  "998c752ee9bf558d": "Invitations en cours",
+  "38c9bb9944f08a9d": "Arrêt en cours…",
+  "601313d775a45913": "Révoquer",
+  "41182845eca79828": "Ce que propose cet environnement",
+  "b8671bd3ec5023a4": "Ce que les agents des membres peuvent faire ici",
+  "d113b58865a2c1fd": "Impossible de modifier ce que les membres peuvent faire ici",
+  "330a9986e73aee63": "Automatique. Saisissez une adresse par ligne pour n’annoncer que celles-ci.",
+  "c06bfa2134ca4655": "Impossible de modifier les adresses annoncées",
+  "79e7e6e699a22915": "Créer un cluster",
+  "25f27aae66274eff": ["Créer un cluster sur ", ["environment"]],
+  "17a288eb6b23af93": "Créer",
+  "6260493ad6660a30": ["Faire rejoindre un cluster à ", ["environment"]],
+  "b9e419a8b64749c8": "Comment il rejoint le cluster",
+  "132c4b41fd0e0c33": [["name"], " partagé avec ", ["other"]],
+  "3e6265a2d89b496c": "Partager avec un autre cluster",
+  "4e548eda1fb544df": ["Partager ", ["name"], " avec un autre cluster"],
+  "9bb4e26ba2a170a7": "Partage en cours…",
+  "7bb11f16ad2da889": "Partager",
+  "9ea28e52fb6c81b8": "Inviter",
+  "0e9098bd2b71a592": ["Inviter dans ", ["name"]],
+  "b997af073b7e12be": "Création…",
+  "8044175c815cdb3e": "Créer l’invitation",
+  "29c5c085d3138727": "Pour qui",
+  "814af8c38140144f": "Peut aussi partager le cluster avec un autre.",
+  "d0d9a057336a689e": "Réutilisable",
+  "1001ddbf7b7165fe": "Un nombre illimité de membres peut rejoindre le cluster avec elle jusqu’à son expiration, comme l’exige un fichier de clusters. Toute personne qui la lit peut rejoindre le cluster.",
+  "dcfa9ef2fbcbf946": "Expire après",
+  "97615fbb1a92ad8a": "Impossible de copier l’invitation",
+  "3f95228fa9e9087e": "Sélectionnez-la et copiez-la.",
+  "98db2b3589856518": ["Invitation à ", ["name"]],
+  "c73872ed83172f0f": [
+    "Copiez-la maintenant. Elle n’est affichée qu’une fois. Expiration : ",
+    ["time"],
+    "."
+  ],
+  "c829a5cb9effd26d": "Invitation",
+  "0831e315430fc43f": "Invitation au cluster. Scannez-la pour la copier sur l’appareil",
+  "44962dfd6c543885": "Copier l’invitation",
+  "2cf7e72f75b9c483": "Non partagé. Le partage laisse entrer les membres d’un autre cluster sur toutes les machines de celui-ci, et ne donne à ce cluster aucun accès aux leurs.",
+  "9223100e1923cc8a": "Cet environnement a créé le cluster.",
+  "9589d8c8cef2237d": "Cet environnement est ici parce qu’un cluster dont il fait partie est partagé avec celui-ci. Il laisse entrer les membres de ce cluster et n’en atteint aucun.",
+  "092d640f304606cf": "Cette appartenance est définie dans le fichier de clusters de l’environnement. Pour modifier ce qu’il propose, ou pour quitter le cluster, modifiez ce fichier.",
+  "63e7c217676a1e28": "Cet environnement ne peut ni inviter ni supprimer des membres, ni partager ce cluster. Un membre qui y est autorisé peut le faire.",
+  "747583fbed1a064f": "Cet environnement",
+  "a983b246ae1b30c5": "Chaque membre met fin à son accès dès qu’il en est informé. Une machine éteinte l’apprend à son prochain démarrage.",
+  "1fbd8b62b8b33707": "Chargement des invitations…",
+  "90654fc948a177ac": "Aucune. Le code d’une invitation n’est affiché qu’une fois, à sa création.",
+  "9c81eb6fdbece579": "Adresses auxquelles les membres le joignent",
+  "34419dbfa6d56e1c": "L’environnement annonce les adresses que son serveur trouve, en privilégiant son nom HTTPS Tailscale.",
+  "837ac1180d93d02a": "Seules ces adresses sont annoncées, à la place de celles que le serveur trouve.",
+  "d69ff9740ded18e9": "Enregistrer les adresses",
+  "27091de2600459fa": "Rétablir le mode automatique",
+  "abaed083ab6f9271": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " en devient le premier membre et peut inviter les autres. Chaque machine et chaque appareil rejoint le cluster avec une invitation créée ici."
+  ],
+  "8a687b6dbf969f53": "Nom",
+  "39bc643d4f388ebe": [
+    "Cela fait rejoindre ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", pas cette app. Pour connecter cette app aux machines d’un cluster, utilisez Rejoindre un cluster sous Clusters · Cet appareil."
+  ],
+  "31c114d0375c6bad": [
+    "Créez-en une pour une machine sur un membre du cluster, avec Inviter sur celui-ci ou avec ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite"
+    },
+    "."
+  ],
+  "b8479a2b7266eb41": [
+    "Chaque machine de ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", y compris celles ajoutées plus tard, laisse entrer les membres de l’autre cluster. Ce cluster n’obtient aucun accès à leurs machines. Tous les membres d’ici peuvent lire l’invitation."
+  ],
+  "40b4923fd2470b37": [
+    "Collez une invitation que l’autre cluster a créée pour un cluster, avec Inviter → Un autre cluster sur celui-ci ou avec ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 cluster invite --for-cluster"
+    },
+    "."
+  ],
+  "0f319add1110c9de": "Rien ne rejoint le cluster du seul fait d’être ajouté ici. La machine ou l’appareil invité utilise lui-même l’invitation, pendant que le serveur de cet environnement est en cours d’exécution.",
+  "ae8f61040b1d6cdd": "Scannez-le avec l’appareil photo de l’appareil pour y copier l’invitation.",
   "e150e5d592b88663": "Supprimer des thèmes",
   "26e72b087b08e2e9": "Supprimer le thème",
   "f1e050b52ceeca5b": "Utiliser les premières variantes pour le mode clair et le mode sombre",
@@ -21722,6 +22039,10 @@
   "c9830652a255727f": "connexions serveur backend local accès distant autorisations administratives portée liens d’appairage code qr clients autorisés sessions révoquer point de terminaison",
   "7a08bf5ecf7df3eb": "associer pair autre machine vps agents y travaillent transfert code d’appairage",
   "fc28825bf38f8b47": "machines groupes famille visibilité afficher masquer session défauts déclaratif importer",
+  "4a008f4f68773609": "Clusters",
+  "b77bdd4e04894aca": "confiance cluster rejoindre invitation inviter code machines appareils membres quitter",
+  "405e587028aafa74": "Clusters de l’environnement",
+  "ae4885f995ba77b4": "confiance cluster créer inviter invitation membres supprimer partager machines appareils code qr proposer adresses synchroniser",
   "e20f0878193be8ee": "ajouter appairer backend hôte code ssh config agent tunnel enregistré t3 connect",
   "4bfcc5874edbfbc4": "Répartition de charge",
   "71d313d6073a3f20": "automatique machine environnement ressources cpu mémoire capacité préférence poids projets partagés",
@@ -22762,6 +23083,20 @@
   "d62deebbf56a21aa": "Dernières 24 h",
   "31d67745f32ff01e": "7 jours",
   "034099202926ab1d": "30 jours",
+  "6ec4b1012d829a5a": "1 an",
+  "8ec2bea8777f75e9": [
+    "Sur l’autre machine, exécutez ",
+    ["command"],
+    ", ou collez-la sous Rejoindre un cluster dans les paramètres de clusters de cet environnement."
+  ],
+  "eeb7a5c32f26f1d7": "Sur l’appareil, ouvrez Paramètres → Environnements → Clusters → Rejoindre un cluster et collez-la.",
+  "a81ae2b90cc7467c": [
+    "Dans l’autre cluster, sur une machine autorisée à inviter des membres, exécutez ",
+    ["command"],
+    " ou utilisez-y Partager avec un autre cluster."
+  ],
+  "e5bb4d03b593f887": ["Réutilisable. Expiration : ", ["time"], "."],
+  "54ba2cdd52011bfe": ["Utilisations restantes : ", ["count"], ". Expiration : ", ["time"], "."],
   "c641e18bae73f231": "90 jours",
   "3ab4f889a53e08cf": "Depuis le début",
   "ce090394867122c2": "Quitter sans enregistrer ? Vos modifications de ce fichier seront perdues.",
@@ -24096,8 +24431,21 @@
   "a0a40e4f3b7652dd": ["Entrées du ", ["label"]],
   "6bfbb7478e35f0f6": "dictionnaire",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "c626556267b04869": "La dictée n’a pas été envoyée. Sécurisez ou retirez les clés du brouillon d’origine, puis renvoyez-le.",
@@ -24121,11 +24469,21 @@
     " dans les réglages de Gestion de versions."
   ],
   "a21254b9f28477f8": ["Compte ", ["label"], " pour ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Par défaut (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Par défaut (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Par défaut",
   "9074ac3bf0bf490a": [
     "Cet identifiant n’est plus connecté, ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " utilise donc le compte par défaut."
   ],
   "4e1b110c75783939": "Supprimer le remplacement",
