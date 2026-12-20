@@ -294,7 +294,7 @@ it.effect("preserves a concurrent MCP override when saving project settings", ()
     const service = yield* ProjectService.make.pipe(
       Effect.provideService(ServerSettings.ServerSettingsService, {
         ...settings,
-        getSettings: settings.getSettings.pipe(Effect.tap(() => addMcp)),
+        getSettings: settings.getSettings.pipe(Effect.tap(() => Effect.orDie(addMcp))),
         updateProjectSettingsOverrides: (id, update, patch) =>
           addMcp.pipe(Effect.andThen(settings.updateProjectSettingsOverrides(id, update, patch))),
       }),

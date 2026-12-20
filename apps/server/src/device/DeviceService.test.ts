@@ -839,10 +839,21 @@ it.effect.each(["shutdown", "close"] as const)(
             booted = false;
           } else if (path === "/api/devices/boot") booted = true;
           else throw new Error(`Unexpected hub path: ${path}`);
-          return HttpClientResponse.fromWeb(request, Response.json({ ok: true, id: deviceId }));
+          return HttpClientResponse.fromWeb(
+            request,
+            Response.json({
+              ok: true,
+              id: deviceId,
+            }),
+          );
         }),
       );
-      const run = () => Effect.succeed({ code: 0, stdout: "", stderr: "" });
+      const run = () =>
+        Effect.succeed({
+          code: 0,
+          stdout: "",
+          stderr: "",
+        });
       const ready: DeviceHost.DeviceHostReady = {
         nodePath: process.execPath,
         hub: { origin: "http://device.test" },
