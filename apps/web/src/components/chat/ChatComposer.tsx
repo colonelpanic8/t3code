@@ -1,3 +1,4 @@
+import { ComposerShortcutHints, composerShortcutScopes } from "./ComposerShortcutHints";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -4570,15 +4571,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           composerBlurFrameRef.current = null;
         }
         flushSync(() => setIsComposerFocused(true));
-        const shell = composerFormRef.current?.closest('[data-slot="composer-shell"]');
-        const trigger = Array.from(
-          shell?.querySelectorAll<HTMLButtonElement>(
-            `button[data-composer-shortcut~="${command}"]:not(:disabled)`,
-          ) ?? [],
-        ).find(
-          (element) =>
-            !element.closest("[inert]") && element.checkVisibility({ visibilityProperty: true }),
-        );
+        const trigger = composerShortcutScopes(composerFormRef.current)
+          .flatMap((scope) =>
+            Array.from(
+              scope.querySelectorAll<HTMLButtonElement>(
+                `button[data-composer-shortcut~="${command}"]:not(:disabled)`,
+              ),
+            ),
+          )
+          .find(
+            (element) =>
+              !element.closest("[inert]") && element.checkVisibility({ visibilityProperty: true }),
+          );
         if (!trigger) return;
         if (trigger.getAttribute("aria-expanded") !== "true") closeOpenPopups();
         trigger.focus({ preventScroll: true });
@@ -5451,6 +5455,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           </div>
         </div>
       </div>
+      <ComposerShortcutHints
+        anchorRef={composerFormRef}
+        keybindings={keybindings}
+        trigger={settings.composerShortcutHints}
+      />
     </form>
   );
   return (
