@@ -6,11 +6,12 @@ import * as Schema from "effect/Schema";
 
 const isOrchestrationDispatchCommandError = Schema.is(OrchestrationDispatchCommandError);
 const isOrchestrationV2ThreadLaunchError = Schema.is(OrchestrationV2ThreadLaunchError);
+const isBootstrapThreadError = Schema.is(
+  Schema.Union([OrchestrationDispatchCommandError, OrchestrationV2ThreadLaunchError]),
+);
 
 export function wasBootstrapThreadDeleted(error: unknown): boolean {
-  return (
-    isOrchestrationDispatchCommandError(error) && error.bootstrapThreadDisposition === "deleted"
-  );
+  return isBootstrapThreadError(error) && error.bootstrapThreadDisposition === "deleted";
 }
 
 export function wasBootstrapThreadNotCreated(error: unknown): boolean {
