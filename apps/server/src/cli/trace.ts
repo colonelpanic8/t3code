@@ -1,6 +1,5 @@
 import { PositiveInt } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
-import * as Config from "effect/Config";
 import * as Console from "effect/Console";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -10,10 +9,14 @@ import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import { Command, Flag } from "effect/cli";
 
-import * as ServerConfig from "../config.ts";
 import { streamTraceFileLines, toRotatedTracePaths } from "../diagnostics/TraceDiagnostics.ts";
-import { resolveBaseDir } from "../os-jank.ts";
-import { baseDirFlag, DurationFromString, traceFileConfig, traceMaxFilesConfig } from "./config.ts";
+import {
+  DurationFromString,
+  resolveServerLocations,
+  serverLocationFlags,
+  traceFileConfig,
+  traceMaxFilesConfig,
+} from "./config.ts";
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -206,7 +209,7 @@ function formatTraceSummary(
 }
 
 const traceSummaryCommand = Command.make("summary", {
-  baseDir: baseDirFlag,
+  ...serverLocationFlags,
   since: Flag.String("since").pipe(
     Flag.withSchema(DurationFromString),
     Flag.withDescription("Only count spans that ended in this window, for example 30m or 2h."),
@@ -222,13 +225,9 @@ const traceSummaryCommand = Command.make("summary", {
   Command.withHandler(
     Effect.fn("cli.trace.summary")(function* (flags) {
       const fs = yield* FileSystem.FileSystem;
-      const envHome = yield* Config.String("T3CODE_HOME").pipe(Config.option);
-      const baseDir = yield* resolveBaseDir(
-        Option.getOrUndefined(Option.orElse(flags.baseDir, () => envHome)),
-      );
       const traceFilePath =
         (yield* traceFileConfig) ??
-        (yield* ServerConfig.deriveServerPaths(baseDir, undefined)).serverTracePath;
+        (yield* resolveServerLocations(flags, { devUrl: undefined })).derivedPaths.serverTracePath;
       const window = Option.isSome(flags.since)
         ? { nowMs: yield* Clock.currentTimeMillis, duration: flags.since.value }
         : undefined;
