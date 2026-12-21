@@ -106,11 +106,13 @@ describe("usage connection state", () => {
     });
   });
 
-  it("keeps cached usage with an unavailable status through disconnection and recovery", () => {
+  it("keeps cached usage while reconnecting and resumes scanning on recovery", () => {
     const refetching = AsyncResult.waiting(AsyncResult.success(summary));
-    const disconnected = statusWith("reconnecting", refetching);
-    expect(disconnected).toMatchObject({ isPending: false, summary });
-    expect(disconnected.error).not.toBeNull();
+    expect(statusWith("reconnecting", refetching)).toMatchObject({
+      isPending: false,
+      error: null,
+      summary,
+    });
     expect(statusWith("connected", refetching)).toMatchObject({
       isPending: true,
       error: null,
