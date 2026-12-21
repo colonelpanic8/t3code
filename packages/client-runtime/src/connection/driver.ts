@@ -42,6 +42,8 @@ export type ConnectionDriverProgress =
       readonly stage: Exclude<ConnectionAttemptStage, "preparing">;
       readonly prepared: PreparedConnection;
       readonly session?: RpcSession.RpcSession;
+      // The socket opened; the stage stays synchronizing until the first snapshot.
+      readonly transportOpened?: true;
     };
 
 export interface RouteConnection {
@@ -112,9 +114,11 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
   connectRoute: (
     route: ConnectionRoute,
   ) => Effect.Effect<RouteConnection, ConnectionAttemptError, R | Scope.Scope>,
+  reportProgress: (progress: ConnectionDriverProgress) => Effect.Effect<void>,
   routeOrder: RouteOrder = "responsive",
   options?: ConnectionConnectOptions,
 ) {
+  yield* reportProgress({ stage: "preparing" });
   const allRoutes = usableRoutes(entry);
   const attemptScope = yield* Scope.Scope;
   let transient: ConnectionAttemptError | undefined;
@@ -127,6 +131,8 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
   // Each route gets its own scope so a half-open session closes before the next try.
   const attempt = Effect.fnUntraced(function* (route: ConnectionRoute) {
     attemptedRouteIds.push(connectionRouteId(route.target));
+    // An earlier route may have opened its socket; this route starts over.
+    yield* reportProgress({ stage: "preparing" });
     const routeScope = yield* Scope.fork(attemptScope);
     const result = yield* connectRoute(route).pipe(
       Scope.provide(routeScope),
@@ -437,12 +443,10 @@ export const make = Effect.gen(function* () {
       "connection.target.kind": target._tag,
       "connection.route.count": connectionRoutes(entry).length,
     });
-    yield* reportProgress({ stage: "preparing" });
     return yield* connectOverRoutes(
       entry,
       (route) => checkRoute(entry, route),
       Effect.fnUntraced(function* (route) {
-        yield* reportProgress({ stage: "preparing" });
         const prepared = yield* resolver.prepare(routeEntry(entry, route));
         const directBearerToken =
           prepared.socketHeaders !== undefined && prepared.httpAuthorization?._tag === "Bearer"
@@ -452,6 +456,13 @@ export const make = Effect.gen(function* () {
           yield* reportProgress({ stage: "opening", prepared });
           const opened = yield* sessions.connect(prepared);
           yield* reportProgress({ stage: "synchronizing", prepared, session: opened });
+          yield* opened.opened;
+          yield* reportProgress({
+            stage: "synchronizing",
+            prepared,
+            session: opened,
+            transportOpened: true,
+          });
           yield* opened.ready;
           return opened;
         }).pipe(
@@ -483,6 +494,7 @@ export const make = Effect.gen(function* () {
         }
         return { prepared, session } satisfies RouteConnection;
       }),
+      reportProgress,
       routeOrder,
       options,
     );
