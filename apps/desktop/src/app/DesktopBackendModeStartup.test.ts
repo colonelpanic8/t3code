@@ -40,7 +40,9 @@ describe("desktop backend mode startup", () => {
         Layer.effect(
           DesktopRunningLocalServers.DesktopRunningLocalServers,
           DesktopRunningLocalServers.make({
-            baseDir: "/test/.t3",
+            runtimeDir: "/test/.t3/userdata",
+            stateDir: "/test/.t3/userdata",
+            pairStorageArgs: ["--base-dir", "/test/.t3"],
             backendEntryPath: "/bundle/apps/server/dist/bin.mjs",
             backendCwd: "/home/user",
             executablePath: "/bundle/electron",
