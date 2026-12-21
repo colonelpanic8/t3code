@@ -24,7 +24,15 @@ const hostFlag = Flag.String("host").pipe(
 );
 export const baseDirFlag = Flag.String("base-dir").pipe(
   Flag.withDescription(
-    "Explicit T3 Code data directory; runtime state is stored under userdata (equivalent to T3CODE_HOME).",
+    "Use the legacy unified T3 Code directory layout; runtime state is stored under userdata (equivalent to T3CODE_HOME).",
+  ),
+  Flag.optional,
+);
+export const CliStorageLayout = Schema.Literals(["xdg", "legacy"]);
+export type CliStorageLayout = typeof CliStorageLayout.Type;
+export const storageLayoutFlag = Flag.Literals("storage-layout", CliStorageLayout.literals).pipe(
+  Flag.withDescription(
+    "Force the XDG/platform-native split layout or the legacy unified layout instead of selecting automatically.",
   ),
   Flag.optional,
 );
@@ -48,6 +56,7 @@ const serverCacheDirFlag = Flag.String("server-cache-dir").pipe(
 );
 export const serverLocationFlags = {
   baseDir: baseDirFlag,
+  storageLayout: storageLayoutFlag,
   serverConfigDir: serverConfigDirFlag,
   serverDataDir: serverDataDirFlag,
   serverCacheDir: serverCacheDirFlag,

@@ -17,13 +17,13 @@ import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import { HttpServer } from "effect/http";
+import * as Path from "effect/Path";
 import * as NetAddress from "effect/net/NetAddress";
 
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { hostShellWord } from "./cli/invocation.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
-import { resolveBaseDir } from "./os-jank.ts";
 
 export interface HeadlessServeAccessInfo {
   readonly connectionString: string;
@@ -358,9 +358,11 @@ export const headlessServeOutput = Effect.fn("headlessServeOutput")(function* (o
       ),
     );
   }
-  const { baseDir } = yield* ServerConfig.ServerConfig;
+  const { baseDir, layout } = yield* ServerConfig.ServerConfig;
+  const path = yield* Path.Path;
+  // Only a legacy home other than ~/.t3 has to be named; `t3 pair` finds the rest itself.
   const pairCommand =
-    baseDir === (yield* resolveBaseDir(undefined))
+    layout !== "legacy" || baseDir === path.join(yield* HostProcess.HomeDirectory, ".t3")
       ? "t3 pair"
       : `t3 pair --base-dir ${hostShellWord(yield* HostProcess.Platform, baseDir)}`;
   return [
