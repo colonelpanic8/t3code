@@ -14,6 +14,7 @@ import {
   clusterRoleWords,
   clusterStatus,
 } from "@t3tools/client-runtime/cluster";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import type { ClusterId, ClusterInfo, EnvironmentId } from "@t3tools/contracts";
 import { MonitorIcon, SmartphoneIcon } from "lucide-react";
 import { T, useGT, useMessages, Var } from "gt-react";
@@ -27,7 +28,6 @@ import { useLiveRefresh } from "../../hooks/useLiveRefresh";
 import { useClientSettings } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
 import { textDirection } from "../../textDirection";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import { Button } from "../ui/button";
 import {
@@ -65,7 +65,7 @@ const useFormatEpoch = () => {
 const useRelativeEpoch = () => {
   const m = useMessages();
   return (seconds: number) =>
-    formatRelativeTimeLabel(new Date(seconds * 1_000).toISOString(), Date.now(), m);
+    formatRelativeTimeLabel(new Date(seconds * 1_000).toISOString(), m, Date.now());
 };
 
 /** The trust clusters this device and the connected environments are in, one at a time. */
