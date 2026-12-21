@@ -6,7 +6,6 @@ import {
   type ClusterInviteTarget,
   clusterInviteInstructions,
   clusterInviteRequest,
-  clusterHasOtherMachines,
   clusterInviteShowsQr,
   clusterInviteUseText,
   clusterMemberWords,
@@ -23,18 +22,24 @@ import {
   type EnvironmentId,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
-import { CheckIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
-import { T, useGT, useMessages, Var, plural, part } from "gt-react";
-import { type ReactNode, useId, useState } from "react";
+import { CheckIcon } from "lucide-react";
+import { T, useGT, useMessages, Var } from "gt-react";
+import { type ReactElement, type ReactNode, useId, useState } from "react";
+
+import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import {
+  type AtomCommandResult,
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
 
 import { requestConfirmDialog } from "~/confirmDialog";
+import { deviceClusters } from "~/state/clusters";
 import { environmentClusters } from "~/state/environmentClusters";
 import { useEnvironmentQuery } from "~/state/query";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
-import { useLiveRefresh } from "../../hooks/useLiveRefresh";
 import { useClientSettings } from "../../hooks/useSettings";
-import { textDirection } from "../../textDirection";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import {
   AlertDialog,
@@ -64,14 +69,26 @@ import { QRCodeSvg } from "../ui/qr-code";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { stackedThreadToast, toastManager } from "../ui/toast";
-import { useCommandFailure } from "./ClustersSettings";
 import { formatAccessTimestamp } from "./ConnectionsSettings.logic";
-import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "./itemRows";
-import { SettingsRow, SettingsSection } from "./settingsLayout";
-import { useSearchableSetting } from "./settingsSearch";
+
+/** An environment a cluster action runs on. */
+export interface ClusterActionHost {
+  readonly environmentId: EnvironmentId;
+  readonly label: string;
+}
+
+/** What a failed cluster command says, or null when the user stopped it. */
+export function useCommandFailure() {
+  const m = useMessages();
+  return (result: AtomCommandResult<unknown, unknown>): string | null => {
+    if (result._tag === "Success" || isAtomCommandInterrupted(result)) return null;
+    const failure = squashAtomCommandFailure(result);
+    return errorDisplayMessage(failure, m) ?? String(failure);
+  };
+}
 
 // The server's refusal is advice the user acts on, so it is shown whole.
-const failureToast = (title: string, description: string | null) => {
+export const failureToast = (title: string, description: string | null) => {
   if (description === null) return;
   toastManager.add(
     stackedThreadToast({ type: "error", title, description, data: { fullDescription: true } }),
@@ -83,305 +100,8 @@ const useFormatTime = () => {
   return (time: DateTime.Utc) => formatAccessTimestamp(DateTime.formatIso(time), timestampFormat);
 };
 
-/** The trust clusters `environmentId` is a member of, and what it does in them. */
-export function EnvironmentClustersSettings({
-  environmentId,
-  environmentLabel,
-  isSearchTarget,
-}: {
-  readonly environmentId: EnvironmentId;
-  readonly environmentLabel: string;
-  readonly isSearchTarget: boolean;
-}) {
-  const gt = useGT();
-  const searchableSetting = useSearchableSetting();
-  const commandFailure = useCommandFailure();
-  const clusters = useEnvironmentQuery(
-    environmentClusters.list({ environmentId, input: {} }),
-    useMessages(),
-  );
-  // Members join and leave from other machines, which nothing pushes here, so showing the panel
-  // asks again.
-  useLiveRefresh(
-    () => {
-      if (!clusters.isPending) clusters.refresh();
-    },
-    { key: `environment-clusters:${environmentId}`, intervalMs: null, refreshOnShow: true },
-  );
-  const canManage = useAtomValue(environmentClusters.create.permissionAtom(environmentId));
-  const sync = useAtomCommand(environmentClusters.sync, { reportFailure: false });
-  const [syncing, setSyncing] = useState(false);
-  const syncNow = async () => {
-    setSyncing(true);
-    const result = await sync({ environmentId, input: {} });
-    setSyncing(false);
-    failureToast(
-      gt`Could not sync the clusters of ${{ environment: environmentLabel }}`,
-      commandFailure(result),
-    );
-  };
-  const hasClusters = (clusters.data?.clusters.length ?? 0) > 0;
-  return (
-    <SettingsSection
-      {...(isSearchTarget ? { id: searchableSetting("environment-clusters").id } : {})}
-      title={gt`Clusters · ${{ environment: environmentLabel }}`}
-      description={gt`${{ environment: environmentLabel }} is the member here, not this app. Members' agents can work on it, and its agents can work on the other machines.`}
-      headerAction={
-        canManage ? (
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {hasClusters ? (
-              <Button size="xs" variant="outline" disabled={syncing} onClick={() => void syncNow()}>
-                {syncing ? gt`Syncing…` : gt`Sync now`}
-              </Button>
-            ) : null}
-            <JoinEnvironmentClusterAction
-              environmentId={environmentId}
-              environmentLabel={environmentLabel}
-            />
-            <CreateClusterAction
-              environmentId={environmentId}
-              environmentLabel={environmentLabel}
-            />
-          </div>
-        ) : null
-      }
-    >
-      {clusters.error ? (
-        <SettingsRow title={gt`Could not load clusters`} description={clusters.error} />
-      ) : !clusters.data ? (
-        <SettingsRow title={gt`Loading clusters…`} role="status" />
-      ) : !hasClusters ? (
-        <SettingsRow
-          title={gt`No clusters`}
-          description={gt`Create a cluster to group this environment with your other machines and devices, or join one with an invitation.`}
-        />
-      ) : (
-        clusters.data.clusters.map((cluster) => (
-          <ClusterItem
-            key={cluster.cluster}
-            environmentId={environmentId}
-            environmentLabel={environmentLabel}
-            cluster={cluster}
-            canManage={canManage}
-          />
-        ))
-      )}
-      {clusters.data && !canManage ? (
-        <SettingsRow
-          title={gt`View only`}
-          description={gt`This connection can see this environment's clusters but may not change who has access to it.`}
-        />
-      ) : null}
-    </SettingsSection>
-  );
-}
-
-function ClusterItem({
-  environmentId,
-  environmentLabel,
-  cluster,
-  canManage,
-}: {
-  readonly environmentId: EnvironmentId;
-  readonly environmentLabel: string;
-  readonly cluster: ClusterInfo;
-  readonly canManage: boolean;
-}) {
-  const gt = useGT();
-  const formatTime = useFormatTime();
-  const commandFailure = useCommandFailure();
-  const panelId = useId();
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [removing, setRemoving] = useState<ClusterMemberInfo | null>(null);
-  const leave = useAtomCommand(environmentClusters.leave, { reportFailure: false });
-  const unshare = useAtomCommand(environmentClusters.unshare, { reportFailure: false });
-  const member = cluster.standing === "member";
-  const hasPeers = clusterHasOtherMachines(cluster);
-  // Admitting is the cluster's permission; changing access here is the connection's.
-  const canAdmit = canManage && member && cluster.canAdmit;
-  const names = { name: cluster.name, environment: environmentLabel };
-
-  const leaveCluster = async () => {
-    const confirmed = await (requestConfirmDialog(
-      member
-        ? gt`Take ${{ environment: names.environment }} out of ${{ name: names.name }}? Members lose their access to it and it loses its access to them. The members it invited stay.`
-        : gt`Remove ${{ name: names.name }} from ${{ environment: names.environment }}?`,
-      { variant: "destructive" },
-    ) ?? Promise.resolve(false));
-    if (!confirmed) return;
-    setBusy(true);
-    const result = await leave({ environmentId, input: { cluster: cluster.cluster } });
-    setBusy(false);
-    failureToast(gt`Could not leave ${{ name: names.name }}`, commandFailure(result));
-  };
-  const stopSharing = async (other: ClusterInfo["sharedWith"][number]) => {
-    const confirmed = await (requestConfirmDialog(
-      gt`Stop sharing ${{ name: names.name }} with ${{ other: other.name }}? Members of ${{ other: other.name }} lose their access to the machines in ${{ name: names.name }}.`,
-      { variant: "destructive" },
-    ) ?? Promise.resolve(false));
-    if (!confirmed) return;
-    setBusy(true);
-    const result = await unshare({
-      environmentId,
-      input: { cluster: cluster.cluster, with: other.cluster },
-    });
-    setBusy(false);
-    failureToast(gt`Could not stop sharing with ${{ other: other.name }}`, commandFailure(result));
-  };
-
-  return (
-    <div className={ITEM_ROW_CLASSNAME}>
-      <div className={ITEM_ROW_INNER_CLASSNAME}>
-        <button
-          type="button"
-          className="flex min-w-0 flex-1 cursor-pointer items-start gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span className="flex min-h-5 items-center">
-            <ChevronRightIcon
-              aria-hidden
-              className={
-                open
-                  ? "size-3.5 rotate-90 text-muted-foreground transition-transform"
-                  : "size-3.5 text-muted-foreground transition-transform"
-              }
-            />
-          </span>
-          <span className="min-w-0 flex-1 space-y-1">
-            <span
-              className="block text-sm font-medium text-foreground"
-              dir={textDirection(cluster.name)}
-            >
-              {cluster.name}
-            </span>
-            <span
-              className={
-                member ? "block text-xs text-muted-foreground" : "block text-xs text-destructive"
-              }
-            >
-              {member
-                ? gt`${plural(
-                    { count: cluster.members.length },
-                    {
-                      one: part`${{ count: cluster.members.length }} member`,
-                      other: part`${{ count: cluster.members.length }} members`,
-                    },
-                  )}`
-                : gt`This environment was removed from this cluster.`}
-              {!member || !hasPeers ? null : " · "}
-              {!member || !hasPeers
-                ? null
-                : cluster.lastSyncedAt === undefined
-                  ? gt`Not synced yet`
-                  : gt`Last synced ${{ time: formatTime(cluster.lastSyncedAt) }}`}
-            </span>
-          </span>
-        </button>
-        {canAdmit ? (
-          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
-            <InviteAction environmentId={environmentId} cluster={cluster} />
-          </div>
-        ) : null}
-      </div>
-      {open ? (
-        <div id={panelId} className="mt-3 space-y-4 ps-5">
-          <ClusterNotes cluster={cluster} canManage={canManage} />
-          <ClusterGroup title={gt({ context: "heading, the members of a cluster" })`Members`}>
-            <ul className="space-y-2.5">
-              {cluster.members.map((each) => (
-                <MemberItem
-                  key={each.key}
-                  member={each}
-                  {...(canAdmit && !each.self ? { onRemove: () => setRemoving(each) } : {})}
-                />
-              ))}
-            </ul>
-          </ClusterGroup>
-          {member ? (
-            <OpenInvitations environmentId={environmentId} cluster={cluster} canRevoke={canAdmit} />
-          ) : null}
-          {cluster.sharedWith.length > 0 || canAdmit ? (
-            <ClusterGroup
-              title={gt`Shared with`}
-              action={
-                canAdmit ? <ShareAction environmentId={environmentId} cluster={cluster} /> : null
-              }
-            >
-              {cluster.sharedWith.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  <T>
-                    Not shared. Sharing lets another cluster's members in to every machine in this
-                    one, and gives this cluster no access to theirs.
-                  </T>
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {cluster.sharedWith.map((other) => (
-                    <li key={other.cluster} className="flex items-center justify-between gap-3">
-                      <span
-                        className="min-w-0 text-sm text-foreground"
-                        dir={textDirection(other.name)}
-                      >
-                        {other.name}
-                      </span>
-                      {canAdmit ? (
-                        <Button
-                          size="xs"
-                          variant="destructive-outline"
-                          disabled={busy}
-                          onClick={() => void stopSharing(other)}
-                        >
-                          <T>Stop sharing</T>
-                        </Button>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </ClusterGroup>
-          ) : null}
-          {member ? (
-            <ClusterOffering
-              // Another client's change replaces the draft rather than being saved over.
-              key={`${cluster.offer}\n${(cluster.urls ?? []).join("\n")}`}
-              environmentId={environmentId}
-              cluster={cluster}
-              canManage={canManage}
-            />
-          ) : null}
-          {canManage ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                size="xs"
-                variant="destructive-outline"
-                disabled={busy || cluster.managed}
-                onClick={() => void leaveCluster()}
-              >
-                {member
-                  ? gt({ context: "verb, takes an environment out of a cluster" })`Leave cluster`
-                  : gt({
-                      context: "verb, clears a cluster the environment was removed from",
-                    })`Remove`}
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-      <RemoveMemberDialog
-        environmentId={environmentId}
-        cluster={cluster}
-        member={removing}
-        onClose={() => setRemoving(null)}
-      />
-    </div>
-  );
-}
-
 /** Why some of a cluster's actions are missing, one line each. */
-function ClusterNotes({
+export function ClusterNotes({
   cluster,
   canManage,
 }: {
@@ -426,7 +146,7 @@ function ClusterNotes({
   );
 }
 
-function ClusterGroup({
+export function ClusterGroup({
   title,
   action,
   children,
@@ -446,60 +166,15 @@ function ClusterGroup({
   );
 }
 
-function MemberItem({
-  member,
-  onRemove,
-}: {
-  readonly member: ClusterMemberInfo;
-  readonly onRemove?: () => void;
-}) {
-  const gt = useGT();
-  const m = useMessages();
-  return (
-    <li className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-sm text-foreground" dir={textDirection(member.label)}>
-            {member.label}
-          </span>
-          {member.self ? (
-            <Badge variant="info" size="sm">
-              <T>This environment</T>
-            </Badge>
-          ) : null}
-          {clusterMemberWords(member, m).map((word) => (
-            <Badge key={word} variant="outline" size="sm">
-              {word}
-            </Badge>
-          ))}
-        </div>
-        {member.urls.length > 0 ? (
-          <p className="truncate text-xs text-muted-foreground/80">{member.urls.join(", ")}</p>
-        ) : null}
-      </div>
-      {onRemove ? (
-        <Button
-          size="xs"
-          variant="destructive-outline"
-          aria-label={gt`Remove ${{ label: member.label }}`}
-          onClick={onRemove}
-        >
-          {gt({ context: "verb, removes a member from a cluster" })`Remove`}
-        </Button>
-      ) : null}
-    </li>
-  );
-}
-
-function RemoveMemberDialog({
+export function RemoveMemberDialog({
   environmentId,
   cluster,
   member,
   onClose,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly cluster: ClusterInfo;
-  readonly member: ClusterMemberInfo | null;
+  readonly cluster: Pick<ClusterInfo, "cluster" | "name">;
+  readonly member: Pick<ClusterMemberInfo, "key" | "label"> | null;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
@@ -565,7 +240,7 @@ function RemoveMemberDialog({
   );
 }
 
-function OpenInvitations({
+export function OpenInvitations({
   environmentId,
   cluster,
   canRevoke,
@@ -729,7 +404,7 @@ const useRoleChoices = (): ReadonlyArray<Choice<ClusterServerRole>> => {
 };
 
 /** What this environment offers the cluster's members, and the addresses it announces. */
-function ClusterOffering({
+export function ClusterOffering({
   environmentId,
   cluster,
   canManage,
@@ -908,12 +583,13 @@ function FormDialog({
   );
 }
 
-function CreateClusterAction({
-  environmentId,
-  environmentLabel,
+/** Creates a cluster on one of the environments this client may manage. */
+export function CreateClusterAction({
+  hosts,
+  trigger,
 }: {
-  readonly environmentId: EnvironmentId;
-  readonly environmentLabel: string;
+  readonly hosts: ReadonlyArray<ClusterActionHost>;
+  readonly trigger: ReactElement;
 }) {
   const gt = useGT();
   const commandFailure = useCommandFailure();
@@ -921,13 +597,19 @@ function CreateClusterAction({
   const create = useAtomCommand(environmentClusters.create, { reportFailure: false });
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const [picked, setPicked] = useState<EnvironmentId | null>(null);
   const [offer, setOffer] = useState<AuthMcpClientAccess>("full-access");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const host = hosts.find((each) => each.environmentId === picked) ?? hosts[0];
   const submit = async () => {
+    if (host === undefined) return;
     setBusy(true);
     setError(null);
-    const result = await create({ environmentId, input: { name: name.trim(), offer } });
+    const result = await create({
+      environmentId: host.environmentId,
+      input: { name: name.trim(), offer },
+    });
     setBusy(false);
     if (result._tag !== "Success") {
       setError(commandFailure(result));
@@ -945,26 +627,17 @@ function CreateClusterAction({
         if (!next) setError(null);
       }}
       busy={busy}
-      trigger={
-        <DialogTrigger
-          render={
-            <Button size="xs" variant="default">
-              <PlusIcon className="size-3" />
-              {gt`Create cluster`}
-            </Button>
-          }
-        />
-      }
-      title={gt`Create a cluster on ${{ environment: environmentLabel }}`}
+      trigger={<DialogTrigger render={trigger} />}
+      title={gt`Create a cluster`}
       description={
         <T>
-          <Var>{environmentLabel}</Var> becomes its first member and may invite the others. Each
-          machine and device joins with an invitation made here.
+          The machine you pick becomes its first member and may invite the others. Each machine and
+          device joins with an invitation.
         </T>
       }
       error={error}
       submitLabel={busy ? gt`Creating…` : gt({ context: "verb, creates a cluster" })`Create`}
-      canSubmit={name.trim() !== ""}
+      canSubmit={name.trim() !== "" && host !== undefined}
       onSubmit={() => void submit()}
     >
       <label className="block space-y-1.5">
@@ -981,8 +654,17 @@ function CreateClusterAction({
           nativeInput
         />
       </label>
+      {hosts.length > 1 && host !== undefined ? (
+        <ChoiceSelect
+          label={gt`First member`}
+          value={host.environmentId}
+          choices={hosts.map((each) => ({ value: each.environmentId, label: each.label }))}
+          disabled={busy}
+          onChange={setPicked}
+        />
+      ) : null}
       <ChoiceSelect
-        label={gt`What members' agents may do here`}
+        label={gt`What members' agents may do there`}
         value={offer}
         choices={accessChoices}
         disabled={busy}
@@ -1024,30 +706,47 @@ function InvitationField({
   );
 }
 
-function JoinEnvironmentClusterAction({
-  environmentId,
-  environmentLabel,
+const THIS_DEVICE = "this-device";
+
+/** Joins this device, or one of the environments this client may manage, to a cluster. */
+export function JoinClusterAction({
+  hosts,
+  trigger,
 }: {
-  readonly environmentId: EnvironmentId;
-  readonly environmentLabel: string;
+  readonly hosts: ReadonlyArray<ClusterActionHost>;
+  readonly trigger: ReactElement;
 }) {
   const gt = useGT();
   const commandFailure = useCommandFailure();
   const roleChoices = useRoleChoices();
+  const { deviceLabel } = useAtomValue(deviceClusters.stateValueAtom);
   // The failure cause holds the request, and with it the invitation; keep it out of the console.
-  const join = useAtomCommand(environmentClusters.join, {
+  const joinEnvironment = useAtomCommand(environmentClusters.join, {
+    reportFailure: false,
+    reportDefect: false,
+  });
+  const joinDevice = useAtomCommand(deviceClusters.join, {
     reportFailure: false,
     reportDefect: false,
   });
   const [open, setOpen] = useState(false);
   const [invite, setInvite] = useState("");
+  const [who, setWho] = useState<string>(THIS_DEVICE);
   const [role, setRole] = useState<ClusterServerRole>("both");
+  const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const host = hosts.find((each) => each.environmentId === who);
   const submit = async () => {
     setBusy(true);
     setError(null);
-    const result = await join({ environmentId, input: { invite: invite.trim(), role } });
+    const result =
+      host === undefined
+        ? await joinDevice({ invite: invite.trim(), ...(label.trim() === "" ? {} : { label }) })
+        : await joinEnvironment({
+            environmentId: host.environmentId,
+            input: { invite: invite.trim(), role },
+          });
     setBusy(false);
     if (result._tag !== "Success") {
       setError(commandFailure(result));
@@ -1055,6 +754,7 @@ function JoinEnvironmentClusterAction({
     }
     setInvite("");
     setRole("both");
+    setLabel("");
     setOpen(false);
   };
   return (
@@ -1065,21 +765,21 @@ function JoinEnvironmentClusterAction({
         if (!next) setError(null);
       }}
       busy={busy}
-      trigger={
-        <DialogTrigger
-          render={
-            <Button size="xs" variant="outline">
-              {gt`Join a cluster`}
-            </Button>
-          }
-        />
-      }
-      title={gt`Join ${{ environment: environmentLabel }} to a cluster`}
+      trigger={<DialogTrigger render={trigger} />}
+      title={gt`Join a cluster`}
       description={
-        <T>
-          This joins <Var>{environmentLabel}</Var>, not this app. To connect this app to a cluster's
-          machines, use Join a cluster under Clusters · This device.
-        </T>
+        host === undefined ? (
+          <T>
+            This app connects to every machine in the cluster, now and as machines join it. Each
+            machine lists this device in its Sharing & access, and removing this device from the
+            cluster signs it out of all of them.
+          </T>
+        ) : (
+          <T>
+            This joins <Var>{host.label}</Var>, not this app. Members' agents can work on it, and
+            its agents can work on the other machines.
+          </T>
+        )
       }
       error={error}
       submitLabel={busy ? gt`Joining…` : gt({ context: "verb, joins a cluster" })`Join`}
@@ -1091,24 +791,59 @@ function JoinEnvironmentClusterAction({
         onChange={setInvite}
         disabled={busy}
         hint={
-          <T>
-            Make one for a machine on a member of the cluster, with Invite there or{" "}
-            <code>t3 cluster invite</code>.
-          </T>
+          host === undefined ? (
+            <T>Make one with Invite a device on a member of the cluster.</T>
+          ) : (
+            <T>
+              Make one with Invite a machine on a member of the cluster, or with{" "}
+              <code>t3 cluster invite</code>.
+            </T>
+          )
         }
       />
-      <ChoiceSelect
-        label={gt`How it joins`}
-        value={role}
-        choices={roleChoices}
-        disabled={busy}
-        onChange={setRole}
-      />
+      {hosts.length > 0 ? (
+        <ChoiceSelect
+          label={gt`What joins`}
+          value={who}
+          choices={[
+            { value: THIS_DEVICE, label: gt`This device` },
+            ...hosts.map((each) => ({ value: each.environmentId, label: each.label })),
+          ]}
+          disabled={busy}
+          onChange={setWho}
+        />
+      ) : null}
+      {host === undefined ? (
+        <label className="block space-y-1.5">
+          <span className="block text-xs font-medium text-foreground">
+            <T>Name for this device</T>
+          </span>
+          <Input
+            value={label}
+            onChange={(event) => setLabel(event.target.value)}
+            placeholder={deviceLabel}
+            maxLength={120}
+            disabled={busy}
+            nativeInput
+          />
+          <span className="block text-xs text-muted-foreground">
+            <T>What the cluster's other members see this device as.</T>
+          </span>
+        </label>
+      ) : (
+        <ChoiceSelect
+          label={gt`How it joins`}
+          value={role}
+          choices={roleChoices}
+          disabled={busy}
+          onChange={setRole}
+        />
+      )}
     </FormDialog>
   );
 }
 
-function ShareAction({
+export function ShareAction({
   environmentId,
   cluster,
 }: {
@@ -1190,12 +925,17 @@ function ShareAction({
   );
 }
 
-function InviteAction({
+/** Makes an invitation for `target` on `environmentId`, which must be able to admit. */
+export function InviteAction({
   environmentId,
   cluster,
+  target,
+  trigger,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly cluster: ClusterInfo;
+  readonly cluster: Pick<ClusterInfo, "cluster" | "name">;
+  readonly target: ClusterInviteTarget;
+  readonly trigger: ReactElement;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -1207,23 +947,18 @@ function InviteAction({
     reportDefect: false,
   });
   const [open, setOpen] = useState(false);
-  const [target, setTarget] = useState<ClusterInviteTarget>("server");
   const [role, setRole] = useState<ClusterServerRole>("both");
   const [admit, setAdmit] = useState(false);
   const [reusable, setReusable] = useState(false);
-  const [ttlSeconds, setTtlSeconds] = useState(defaultClusterInviteTtlSeconds("server"));
+  const [ttlSeconds, setTtlSeconds] = useState(defaultClusterInviteTtlSeconds(target));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{
-    readonly target: ClusterInviteTarget;
-    readonly invite: ClusterInviteCreated;
-  } | null>(null);
+  const [created, setCreated] = useState<ClusterInviteCreated | null>(null);
   const reset = () => {
-    setTarget("server");
     setRole("both");
     setAdmit(false);
     setReusable(false);
-    setTtlSeconds(defaultClusterInviteTtlSeconds("server"));
+    setTtlSeconds(defaultClusterInviteTtlSeconds(target));
     setError(null);
     setCreated(null);
   };
@@ -1246,8 +981,15 @@ function InviteAction({
       setError(commandFailure(result));
       return;
     }
-    setCreated({ target, invite: result.value });
+    setCreated(result.value);
   };
+  const targetChoice = CLUSTER_INVITE_TARGET_CHOICES.find((choice) => choice.target === target);
+  const title =
+    target === "server"
+      ? gt`Invite a machine to ${{ name: cluster.name }}`
+      : target === "client"
+        ? gt`Invite a device to ${{ name: cluster.name }}`
+        : gt`Invite another cluster to ${{ name: cluster.name }}`;
   return (
     <Dialog
       open={open}
@@ -1257,49 +999,27 @@ function InviteAction({
         if (!next) reset();
       }}
     >
-      <DialogTrigger
-        render={
-          <Button size="xs" variant="outline">
-            <PlusIcon className="size-3" />
-            {gt({ context: "verb, invites a member to a cluster" })`Invite`}
-          </Button>
-        }
-      />
+      <DialogTrigger render={trigger} />
       {created !== null ? (
-        <CreatedInvitation
-          clusterName={cluster.name}
-          target={created.target}
-          invite={created.invite}
-        />
+        <CreatedInvitation clusterName={cluster.name} target={target} invite={created} />
       ) : (
         <FormDialogPopup
           busy={busy}
-          title={gt`Invite to ${{ name: cluster.name }}`}
+          title={title}
           description={
-            <T>
-              Nothing joins by being added here. The invited machine or device redeems the
-              invitation itself, while this environment's server is running.
-            </T>
+            <>
+              {targetChoice === undefined ? null : `${m(targetChoice.description)} `}
+              <T>
+                Nothing joins by being added here. It redeems the invitation itself, while this
+                environment's server is running.
+              </T>
+            </>
           }
           error={error}
           submitLabel={busy ? gt`Making…` : gt`Make invitation`}
           canSubmit
           onSubmit={() => void submit()}
         >
-          <ChoiceSelect
-            label={gt`Who it is for`}
-            value={target}
-            choices={CLUSTER_INVITE_TARGET_CHOICES.map((choice) => ({
-              value: choice.target,
-              label: m(choice.label),
-              description: m(choice.description),
-            }))}
-            disabled={busy}
-            onChange={(next) => {
-              setTarget(next);
-              setTtlSeconds(defaultClusterInviteTtlSeconds(next));
-            }}
-          />
           {target === "server" ? (
             <>
               <ChoiceSelect
@@ -1367,6 +1087,46 @@ function CheckRow({
   );
 }
 
+/** Text to copy, with its own copy button. */
+function CopyField({
+  label,
+  value,
+  rows,
+  copyLabel,
+}: {
+  readonly label: string;
+  readonly value: string;
+  readonly rows: number;
+  readonly copyLabel: string;
+}) {
+  const gt = useGT();
+  const { copyToClipboard, isCopied } = useCopyToClipboard<void>({
+    onError: (error) =>
+      failureToast(gt`Could not copy it`, error.message || gt`Select it and copy it.`),
+  });
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-foreground">{label}</span>
+        <Button size="xs" variant="ghost" onClick={() => copyToClipboard(value, undefined)}>
+          {isCopied ? <CheckIcon aria-hidden /> : null}
+          {isCopied ? gt`Copied` : copyLabel}
+        </Button>
+      </div>
+      <Textarea
+        data-broadcast-field
+        readOnly
+        aria-label={label}
+        value={value}
+        rows={rows}
+        spellCheck={false}
+        onFocus={(event) => event.currentTarget.select()}
+        onClick={(event) => event.currentTarget.select()}
+      />
+    </div>
+  );
+}
+
 /** The one time an invitation's code is shown: it is not kept, so it cannot be shown again. */
 function CreatedInvitation({
   clusterName,
@@ -1380,10 +1140,6 @@ function CreatedInvitation({
   const gt = useGT();
   const m = useMessages();
   const formatTime = useFormatTime();
-  const { copyToClipboard, isCopied } = useCopyToClipboard<void>({
-    onError: (error) =>
-      failureToast(gt`Could not copy the invitation`, error.message || gt`Select it and copy it.`),
-  });
   return (
     <DialogPopup className="max-w-md">
       <DialogHeader>
@@ -1394,16 +1150,6 @@ function CreatedInvitation({
       </DialogHeader>
       <DialogPanel>
         <div className="space-y-4">
-          <Textarea
-            data-broadcast-field
-            readOnly
-            aria-label={gt`Invitation`}
-            value={invite.token}
-            rows={4}
-            spellCheck={false}
-            onFocus={(event) => event.currentTarget.select()}
-            onClick={(event) => event.currentTarget.select()}
-          />
           {clusterInviteShowsQr(target, invite.token) ? (
             <div className="flex flex-col items-center gap-2">
               <div className="w-fit rounded-xl bg-white p-3">
@@ -1416,18 +1162,28 @@ function CreatedInvitation({
                 />
               </div>
               <p className="text-center text-xs text-muted-foreground">
-                <T>Scan it with the device's camera to copy the invitation there.</T>
+                <T>On the device, choose Join a cluster and scan this.</T>
               </p>
             </div>
           ) : null}
+          {target === "server" ? (
+            <CopyField
+              label={gt`Run this on the other machine`}
+              value={`t3 cluster join ${invite.token}`}
+              rows={4}
+              copyLabel={gt`Copy command`}
+            />
+          ) : null}
+          <CopyField
+            label={gt`Invitation`}
+            value={invite.token}
+            rows={target === "server" ? 3 : 4}
+            copyLabel={gt`Copy invitation`}
+          />
           <p className="text-xs text-muted-foreground">{clusterInviteInstructions(target, m)}</p>
         </div>
       </DialogPanel>
       <DialogFooter variant="bare">
-        <Button variant="outline" onClick={() => copyToClipboard(invite.token, undefined)}>
-          {isCopied ? <CheckIcon aria-hidden /> : null}
-          {isCopied ? gt`Copied` : gt`Copy invitation`}
-        </Button>
         <DialogClose render={<Button type="button" />}>
           <T>Done</T>
         </DialogClose>

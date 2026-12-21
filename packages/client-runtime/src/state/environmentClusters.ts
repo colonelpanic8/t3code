@@ -1,6 +1,6 @@
-import { type ClusterId, type EnvironmentId, WS_METHODS } from "@t3tools/contracts";
+import { type ClusterId, EnvironmentId, type ClusterInfo, WS_METHODS } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
-import type { Atom, AtomRegistry } from "effect/reactivity";
+import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import { requestGuarded } from "../rpc/client.ts";
@@ -36,14 +36,41 @@ export function createEnvironmentClusterAtoms<R, E>(
       registry: AtomRegistry.AtomRegistry,
     ) => refreshList(registry, environmentId),
   };
+  const create = createEnvironmentRpcCommand(runtime, {
+    label: "environment-data:clusters:create",
+    tag: WS_METHODS.clustersCreate,
+    ...refreshOnSuccess,
+  });
+  /**
+   * Every listed environment's clusters as it last answered, and whether this client may change
+   * them there. Keyed by the environment ids joined with newlines.
+   */
+  const sources = Atom.family((environmentIds: string) =>
+    Atom.make((get) =>
+      environmentIds
+        .split("\n")
+        .filter((id) => id !== "")
+        .map((id) => {
+          const environmentId = EnvironmentId.make(id);
+          const result = get(list({ environmentId, input: {} }));
+          return {
+            environmentId,
+            clusters: AsyncResult.getOrElse(
+              result,
+              (): { readonly clusters: ReadonlyArray<ClusterInfo> } | null => null,
+            )?.clusters,
+            failed: result._tag === "Failure",
+            canManage: get(create.permissionAtom(environmentId)),
+          };
+        }),
+    ),
+  );
   return {
     list,
     invites,
-    create: createEnvironmentRpcCommand(runtime, {
-      label: "environment-data:clusters:create",
-      tag: WS_METHODS.clustersCreate,
-      ...refreshOnSuccess,
-    }),
+    sources,
+    refreshList,
+    create,
     join: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:clusters:join",
       tag: WS_METHODS.clustersJoin,
