@@ -13,7 +13,9 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { environmentCatalog } from "../connection/catalog";
 import {
+  allEnvironmentProjectSnapshotsReadyAtom,
   allEnvironmentShellsBootstrappedAtom,
+  allReachableShellsLiveAtom,
   createAllEnvironmentProjectSnapshotsReadyAtom,
   environmentShell,
 } from "./shell";
@@ -74,6 +76,7 @@ function makeHarness(requiresPrimaryEnvironment = true) {
   );
   const ready = createAllEnvironmentProjectSnapshotsReadyAtom({
     catalogValueAtom: catalog,
+    unfilteredCatalogValueAtom: catalog,
     shellStateValueAtom: shells,
     requiresPrimaryEnvironment,
   });
@@ -142,6 +145,7 @@ describe("all environment shells bootstrapped", () => {
     const registry = AtomRegistry.make({
       initialValues: [
         [environmentCatalog.catalogAtom, AsyncResult.success(catalog)],
+        [environmentCatalog.groups.definitionsAtom, AsyncResult.success({})],
         ...[...catalog.entries.keys()].flatMap((environmentId) => [
           [
             environmentCatalog.stateAtom(environmentId),
@@ -175,6 +179,28 @@ describe("all environment shells bootstrapped", () => {
         LOCAL,
       ]),
     ).toBe(true);
+  });
+
+  it("counts a hidden primary as discovered while waiting only on visible shells", () => {
+    const registry = AtomRegistry.make({
+      initialValues: [
+        [environmentCatalog.catalogAtom, AsyncResult.success(catalogState([LOCAL, REMOTE]))],
+        [
+          environmentCatalog.groups.definitionsAtom,
+          AsyncResult.success({
+            local: { label: "Local", environmentIds: [LOCAL], defaultVisible: false },
+          }),
+        ],
+        [environmentShell.stateValueAtom(REMOTE), shellState("live")],
+      ],
+    });
+    try {
+      expect(registry.get(allEnvironmentShellsBootstrappedAtom)).toBe(true);
+      expect(registry.get(allEnvironmentProjectSnapshotsReadyAtom)).toBe(true);
+      expect(registry.get(allReachableShellsLiveAtom)).toBe(true);
+    } finally {
+      registry.dispose();
+    }
   });
 
   it("settles with no environments when no primary is expected", () => {
