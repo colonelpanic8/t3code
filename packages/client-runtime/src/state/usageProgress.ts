@@ -86,12 +86,16 @@ export function usageLoadingState(
   refreshing = false,
 ) {
   const providers = new Set<UsageProviderKind>();
-  let everyProvider = false;
+  let waitingForUnscopedUsage = false;
+  let hasReportedUsage = false;
   for (const environment of environments) {
     const progress = usageEnvironmentProgress(environment, refreshing);
-    if (progress.phase === "loading" || progress.phase === "stale") everyProvider = true;
+    if (progress.phase === "loading" || progress.phase === "stale") waitingForUnscopedUsage = true;
+    if (environment.summary !== null) hasReportedUsage = true;
     if (progress.phase === "partway")
       for (const provider of progress.providers) providers.add(provider);
   }
+  // A slow environment cannot identify which providers it will add to the totals.
+  const everyProvider = waitingForUnscopedUsage && !hasReportedUsage;
   return { partial: everyProvider || providers.size > 0, everyProvider, providers };
 }
