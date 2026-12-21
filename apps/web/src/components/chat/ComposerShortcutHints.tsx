@@ -13,8 +13,10 @@ import {
   composerControlHintLabel,
   shouldShowComposerControlHintsForModifiers,
 } from "../../keybindings";
-import { type ShortcutModifierState, useShortcutModifierState } from "../../shortcutModifierState";
+import { useShortcutModifierState } from "../../shortcutModifierState";
 import { useJumpModifierHeld } from "../Sidebar.logic";
+
+type ShortcutModifierState = ReturnType<typeof useShortcutModifierState>;
 
 /**
  * Where composer control triggers live: the composer shell, then the thread
