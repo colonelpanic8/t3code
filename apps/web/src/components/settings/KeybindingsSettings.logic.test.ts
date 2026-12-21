@@ -37,6 +37,9 @@ describe("KeybindingsSettings.logic", () => {
         (row) => row.command,
       ),
     ).toEqual(["chat.new"]);
+    expect(
+      filterKeybindingRows(rows, "⌃⇧O", undefined, "Linux x86_64").map((row) => row.command),
+    ).toEqual(["chat.new"]);
   });
 
   it("finds disabled and never-bound shortcuts by their Unassigned label", () => {
