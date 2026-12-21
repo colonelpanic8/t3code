@@ -33,11 +33,13 @@ export const usageByWindowAtom = Atom.family((windowKey: string) =>
 
     const statuses: EnvironmentUsageStatus[] = [];
     for (const [environmentId, presentation] of presentations) {
-      const isConnected = presentation.connection.phase === "connected";
+      const { phase } = presentation.connection;
+      const isConnected = phase === "connected";
+      const isConnecting = phase === "connecting";
       const sessionResult = get(environmentSession.sessionStateAtom(environmentId));
       const access = resolveUsageAccess(
         {
-          connectionPhase: presentation.connection.phase,
+          connectionPhase: phase,
           session: AsyncResult.getOrElse(sessionResult, () => null),
           hasSessionError: sessionResult._tag === "Failure",
         },
@@ -49,6 +51,7 @@ export const usageByWindowAtom = Atom.family((windowKey: string) =>
           label: presentation.entry.target.label,
           pinned: presentation.entry.pinned === true,
           isConnected,
+          isConnecting,
           ...access,
           accessRequests: [],
           summary: null,
@@ -80,13 +83,18 @@ export const usageByWindowAtom = Atom.family((windowKey: string) =>
                 config: get(serverEnvironment.configValueAtom(environmentId)),
               }),
         isConnected,
-        error: !isConnected
-          ? presentation.connection.phase === "available"
-            ? msg("This environment is not connected.")
-            : connectionStatusTitle(presentation.connection)
-          : result._tag === "Failure"
-            ? msg("This environment could not report usage.")
-            : null,
+        isConnecting,
+        // Mid-connection, its last reported usage is not a failure.
+        error:
+          !isConnected && summary === null
+            ? phase === "available"
+              ? msg("This environment is not connected.")
+              : connectionStatusTitle(presentation.connection)
+            : result._tag === "Failure"
+              ? msg("This environment could not report usage.")
+              : !isConnected && !isConnecting && phase !== "reconnecting"
+                ? msg("This environment is not connected. Totals include its last reported usage.")
+                : null,
         summary,
       });
     }

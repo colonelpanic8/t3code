@@ -20,7 +20,6 @@ import {
   type ServerSelfUpdateResult,
   resolveProviderInstanceEnabled,
   shouldRecommendDatabaseCompaction,
-  USAGE_CONTRACT_VERSION,
   UsageSummary,
   type UsageSummaryInput,
   type WorkflowRunsAboutInput,
@@ -58,7 +57,6 @@ import * as EnvironmentRegistry from "../connection/registry.ts";
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import { safeErrorLogAttributes } from "../errors/safeLog.ts";
 import * as Persistence from "../platform/persistence.ts";
-import { persistQuery, type QueryPersistence } from "./queryPersistence.ts";
 import { sameData } from "./sameData.ts";
 import {
   allWorkflowRunNodes,
@@ -79,6 +77,7 @@ import {
   type EnvironmentRpcInput,
 } from "../rpc/client.ts";
 import type { RpcSession } from "../rpc/session.ts";
+import { persistUsageSummary } from "./usagePersistence.ts";
 import { mSource, msg, select, type Msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 import { bumpMcpGatewayRevision, mcpGatewayRevision } from "./mcpGatewayRevision.ts";
@@ -956,31 +955,6 @@ const USAGE_STALE_TIME_MS = 2 * 60_000;
 const USAGE_IDLE_TTL_MS = 30 * 60_000;
 const USAGE_MAX_STALE_MS = 60_000;
 
-const baseUsageSummaryPersistence = persistQuery(UsageSummary);
-const isHourlyUsagePersistenceKey = (key: string) => key.includes('"resolution":"hour"');
-const usageSummaryPersistence: QueryPersistence<UsageSummary> = {
-  load: (environmentId, key) =>
-    isHourlyUsagePersistenceKey(key)
-      ? Effect.succeedNone
-      : baseUsageSummaryPersistence
-          .load(environmentId, key)
-          .pipe(
-            Effect.map(
-              Option.filter(
-                (summary) =>
-                  summary.contractVersion === USAGE_CONTRACT_VERSION &&
-                  summary.notModified !== true,
-              ),
-            ),
-          ),
-  save: (environmentId, key, value) =>
-    isHourlyUsagePersistenceKey(key) ||
-    value.notModified === true ||
-    value.sources.some((source) => source.refreshing === true)
-      ? Effect.void
-      : baseUsageSummaryPersistence.save(environmentId, key, value),
-};
-
 const agentMcpServersOffWriting = new Map<EnvironmentId, ReadonlyArray<string>>();
 
 /**
@@ -1739,7 +1713,7 @@ export function createServerEnvironmentAtoms<R, E>(
     // allow the server to reuse a recent superset scan; explicit Refresh forces a fresh scan.
     usageSummary: createEnvironmentQueryAtomFamily(runtime, {
       label: "environment-data:server:usage-summary",
-      persistence: usageSummaryPersistence,
+      persistence: persistUsageSummary(),
       staleTimeMs: USAGE_STALE_TIME_MS,
       idleTtlMs: USAGE_IDLE_TTL_MS,
       refreshTrigger: ({ environmentId }: { readonly environmentId: EnvironmentId }) =>
