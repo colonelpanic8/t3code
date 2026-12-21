@@ -38,6 +38,7 @@ export type SettingsPath =
   | "/settings/source-control"
   | "/settings/worktrees"
   | "/settings/connections"
+  | "/settings/clusters"
   | "/settings/access"
   | "/settings/secrets"
   | "/settings/maintenance"
@@ -75,7 +76,6 @@ export interface SettingsSearchItem {
   readonly wslAvailableOnly?: boolean;
   readonly managedTunnelOnly?: boolean;
   readonly peerLinksOnly?: boolean;
-  readonly clusterHostOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
   readonly deleteOldToolCallsOnly?: boolean;
   readonly agentFeedbackOnly?: boolean;
@@ -94,8 +94,6 @@ export interface SettingsSearchAvailability {
   readonly hasThreadAutoSettlement: boolean;
   readonly managedTunnelActive?: boolean;
   readonly hasPeerLinkHost?: boolean;
-  /** A connected environment whose trust clusters this client may read. */
-  readonly hasClusterHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
   readonly hasDeleteOldToolCallsEnvironment?: boolean;
   readonly hasAgentFeedbackEnvironment?: boolean;
@@ -123,6 +121,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/source-control": msg("Source control & issues"),
   "/settings/worktrees": msg("Worktrees"),
   "/settings/connections": msg("Environments"),
+  "/settings/clusters": msg("Clusters"),
   "/settings/access": msg("Sharing & access"),
   "/settings/secrets": msg("Secrets"),
   "/settings/maintenance": msg("Maintenance"),
@@ -177,7 +176,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   },
   {
     heading: msg("Connections"),
-    paths: ["/settings/connections", "/settings/access", "/settings/secrets"],
+    paths: ["/settings/connections", "/settings/clusters", "/settings/access", "/settings/secrets"],
   },
   {
     heading: msg("More"),
@@ -1720,17 +1719,10 @@ const SETTINGS_SEARCH_ITEMS = [
   {
     id: "clusters",
     title: msg("Clusters"),
-    to: "/settings/connections",
-    searchTerms: [msg("trust cluster join invitation invite code machines devices members leave")],
-  },
-  {
-    id: "environment-clusters",
-    clusterHostOnly: true,
-    title: msg("Environment clusters"),
-    to: "/settings/connections",
+    to: "/settings/clusters",
     searchTerms: [
       msg(
-        "trust cluster create invite invitation members remove share machines devices qr code offer addresses sync",
+        "trust cluster join create invitation invite code qr machines devices members remove leave share offer addresses sync who reaches whom fleet links",
       ),
     ],
   },
@@ -1802,6 +1794,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/source-control": "environment-defaults",
   "/settings/worktrees": "project-defaults",
   "/settings/connections": "connections",
+  "/settings/clusters": "connections",
   "/settings/access": "connections",
   "/settings/secrets": null,
   "/settings/scheduled-tasks": null,
@@ -1944,7 +1937,6 @@ export function filterAvailableSettingsSearchItems(
       (!item.requiresThreadAutoSettlement || availability.hasThreadAutoSettlement) &&
       (!item.managedTunnelOnly || availability.managedTunnelActive === true) &&
       (!item.peerLinksOnly || availability.hasPeerLinkHost === true) &&
-      (!item.clusterHostOnly || availability.hasClusterHost === true) &&
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
       (!item.deleteOldToolCallsOnly || availability.hasDeleteOldToolCallsEnvironment === true) &&
