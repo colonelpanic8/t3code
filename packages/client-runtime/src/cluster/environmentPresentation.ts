@@ -1,5 +1,4 @@
 import type {
-  ClusterInfo,
   ClusterInviteCreateInput,
   ClusterInviteInfo,
   ClusterMemberInfo,
@@ -26,10 +25,6 @@ export function clusterMemberWords(
     ...(member.admit ? [resolve(msg("May invite and remove members"))] : []),
   ];
 }
-
-/** Whether a cluster has another machine for this environment to exchange news with. */
-export const clusterHasOtherMachines = (cluster: Pick<ClusterInfo, "members">): boolean =>
-  cluster.members.some((member) => member.kind === "server" && !member.self);
 
 /** How a machine stands in a cluster, for the invite and join forms. */
 export const CLUSTER_SERVER_ROLE_CHOICES: ReadonlyArray<{
@@ -129,9 +124,7 @@ export function clusterInviteInstructions(target: ClusterInviteTarget, resolve: 
       );
     case "client":
       return resolve(
-        msg(
-          "On the device, open Settings → Environments → Clusters → Join a cluster and paste it.",
-        ),
+        msg("On the device, open Settings, then Clusters, choose Join a cluster and paste it."),
       );
     case "cluster":
       return resolve(
