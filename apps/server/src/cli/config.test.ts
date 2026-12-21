@@ -12,6 +12,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
@@ -74,6 +75,11 @@ const minimalDesktopFlags = (baseDir: string) => ({
   sharedSettingsFile: Option.none(),
   lan: Option.none<boolean>(),
 });
+
+const revealManagedAccessToken = (config: {
+  readonly managedAccessToken: Redacted.Redacted<string> | undefined;
+}) =>
+  config.managedAccessToken === undefined ? undefined : Redacted.value(config.managedAccessToken);
 
 const encodeDesktopBootstrap = Schema.encodeEffect(Schema.fromJsonString(DesktopBackendBootstrap));
 const encodeUnknownJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
@@ -447,6 +453,87 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
       expect(staticWeb.devAuthToken).toBeUndefined();
     }),
   );
+  it.effect("reads the managed access token from its file on each resolution", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const baseDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "t3-cli-managed-token-",
+      });
+      const tokenPath = path.join(baseDir, "managed-access-token");
+      const resolve = resolveServerConfig(minimalDesktopFlags(baseDir), Option.none()).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            ConfigProvider.layer(
+              ConfigProvider.fromEnv({
+                env: {
+                  T3CODE_MANAGED_ACCESS_TOKEN: " ",
+                  T3CODE_MANAGED_ACCESS_TOKEN_FILE: tokenPath,
+                },
+              }),
+            ),
+            NetService.layer,
+          ),
+        ),
+      );
+      yield* fs.writeFileString(tokenPath, "  first-fleet-secret\n");
+      expect(revealManagedAccessToken(yield* resolve)).toBe("first-fleet-secret");
+      yield* fs.writeFileString(tokenPath, "rotated-fleet-secret\n");
+      expect(revealManagedAccessToken(yield* resolve)).toBe("rotated-fleet-secret");
+    }),
+  );
+  it.effect("rejects an ambiguous, empty, or unreadable managed access token source", () =>
+    Effect.gen(function* () {
+      const secret = "sentinel-fleet-secret";
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const baseDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "t3-cli-managed-token-bad-",
+      });
+      const tokenPath = path.join(baseDir, "managed-access-token");
+      const emptyPath = path.join(baseDir, "empty-token");
+      yield* fs.writeFileString(tokenPath, secret);
+      yield* fs.writeFileString(emptyPath, " \n");
+      for (const [env, expected] of [
+        [
+          {
+            T3CODE_MANAGED_ACCESS_TOKEN: secret,
+            T3CODE_MANAGED_ACCESS_TOKEN_FILE: tokenPath,
+          },
+          "Set only one of T3CODE_MANAGED_ACCESS_TOKEN and T3CODE_MANAGED_ACCESS_TOKEN_FILE, not both.",
+        ],
+        [
+          {
+            T3CODE_MANAGED_ACCESS_TOKEN_FILE: emptyPath,
+          },
+          `T3CODE_MANAGED_ACCESS_TOKEN_FILE is empty: ${emptyPath}`,
+        ],
+        [
+          {
+            T3CODE_MANAGED_ACCESS_TOKEN_FILE: path.join(baseDir, "missing"),
+          },
+          `T3CODE_MANAGED_ACCESS_TOKEN_FILE could not be read (NotFound): ${path.join(baseDir, "missing")}`,
+        ],
+      ] as const) {
+        const error = yield* resolveServerConfig(minimalDesktopFlags(baseDir), Option.none()).pipe(
+          Effect.provide(
+            Layer.mergeAll(
+              ConfigProvider.layer(
+                ConfigProvider.fromEnv({
+                  env,
+                }),
+              ),
+              NetService.layer,
+            ),
+          ),
+          Effect.flip,
+        );
+        expect(error.message).toBe(expected);
+        expect(String(error)).not.toContain(secret);
+        expect(yield* encodeUnknownJson(error)).not.toContain(secret);
+      }
+    }),
+  );
 
   it.effect("reads settings from the config dir and opens the database in the data dir", () =>
     Effect.gen(function* () {
@@ -617,6 +704,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         noBrowser: true,
         startupPresentation: "browser",
         desktopBootstrapToken: "desktop-token",
+        managedAccessToken: undefined,
+        environmentIdOverride: undefined,
         autoBootstrapProjectFromCwd: true,
         logWebSocketEvents: true,
         tailscaleServeEnabled: false,
@@ -723,6 +812,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         noBrowser: true,
         startupPresentation: "headless",
         desktopBootstrapToken: undefined,
+        managedAccessToken: undefined,
+        environmentIdOverride: undefined,
         autoBootstrapProjectFromCwd: false,
         logWebSocketEvents: false,
         tailscaleServeEnabled: false,
