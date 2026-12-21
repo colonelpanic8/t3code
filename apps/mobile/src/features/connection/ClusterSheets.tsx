@@ -427,6 +427,18 @@ export function JoinSheet(props: {
   };
   return (
     <SheetBody title={gt`Join a cluster`} busy={busy} onClose={props.onClose}>
+      <InvitationScanner disabled={busy} onScanned={setInvite} onError={setError} />
+      <InvitationField value={invite} disabled={busy} onChange={setInvite} />
+      <SheetText>
+        {host === undefined ? (
+          <T>Make one with Invite a device on a member of the cluster.</T>
+        ) : (
+          <T>
+            Make one with Invite a machine on a member of the cluster, or with{" "}
+            <Var>t3 cluster invite</Var>.
+          </T>
+        )}
+      </SheetText>
       {props.hosts.length > 0 ? (
         <SettingsSection title={gt`What joins`}>
           {[{ environmentId: THIS_DEVICE, label: gt`This device` }, ...props.hosts].map(
@@ -454,18 +466,6 @@ export function JoinSheet(props: {
           <T>
             This joins <Var>{host.label}</Var>, not this app. Members' agents can work on it, and
             its agents can work on the other machines.
-          </T>
-        )}
-      </SheetText>
-      <InvitationScanner disabled={busy} onScanned={setInvite} onError={setError} />
-      <InvitationField value={invite} disabled={busy} onChange={setInvite} />
-      <SheetText>
-        {host === undefined ? (
-          <T>Make one with Invite a device on a member of the cluster.</T>
-        ) : (
-          <T>
-            Make one with Invite a machine on a member of the cluster, or with{" "}
-            <Var>t3 cluster invite</Var>.
           </T>
         )}
       </SheetText>
