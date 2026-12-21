@@ -49,6 +49,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as HttpClient from "effect/http/HttpClient";
 
 import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
+import { isHostCredentialRefusal } from "../connection/errors.ts";
 import * as ConnectionOnboarding from "../connection/onboarding.ts";
 import * as EnvironmentRegistry from "../connection/registry.ts";
 import { fetchRemoteEnvironmentDescriptor } from "../environment/descriptor.ts";
@@ -685,6 +686,28 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
     }
   });
 
+  /**
+   * Whether a member refused the session it gave this device, so membership has to get a new one.
+   * A revoked session was ended on purpose, so replacing it waits until the user asks.
+   */
+  const sessionLapsed = (
+    environmentId: EnvironmentId,
+    entry: ConnectionCatalogEntry,
+    options: { readonly reconnect: boolean },
+  ) =>
+    entry.enabled
+      ? registry.state(environmentId).pipe(
+          Effect.map(
+            ({ phase, lastFailure }) =>
+              phase === "blocked" &&
+              lastFailure?.reason === "authentication" &&
+              isHostCredentialRefusal(lastFailure) &&
+              (options.reconnect || lastFailure.failureCause !== "session_revoked"),
+          ),
+          Effect.orElseSucceed(() => false),
+        )
+      : Effect.succeed(false);
+
   const syncCluster = Effect.fn("clientRuntime.cluster.syncCluster")(function* (
     cluster: ClusterId,
     options: { readonly reconnect: boolean },
@@ -729,13 +752,15 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
       const chain = chainOf(view, self);
       for (const target of targetsOf(after, view)) {
         const environmentId = target.environmentId;
-        // An environment the cluster saved and the user removed stays removed until asked for.
-        if (
-          saved.has(environmentId) ||
-          (after.added.includes(environmentId) && !options.reconnect)
-        ) {
-          continue;
-        }
+        const entry = saved.get(environmentId);
+        const owned = after.added.includes(environmentId);
+        // Connections made by hand are left alone, and an environment the cluster saved and the
+        // user removed stays removed until asked for.
+        const wanted =
+          entry === undefined
+            ? !owned || options.reconnect
+            : owned && (yield* sessionLapsed(environmentId, entry, options));
+        if (!wanted) continue;
         yield* connectTo(signer, cluster, self, target, chain, reached).pipe(
           Effect.match({
             onSuccess: () => void found.members.delete(environmentId),
