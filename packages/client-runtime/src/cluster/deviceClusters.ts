@@ -11,7 +11,9 @@ import {
   type ClusterRefusalReason,
   ClusterRequestRefused,
   type ClusterRevocation,
+  type ClusterReach,
   type ClusterSignedRecord,
+  type ClusterStatusReport,
   type ClusterSyncRequest,
   type EnvironmentId,
   type ExecutionEnvironmentDescriptor,
@@ -26,6 +28,7 @@ import {
   clusterRecordIdOf,
   decodeClusterInvite,
   evaluateCluster,
+  fitClusterStatusReport,
   readClusterExchangeGrant,
   readClusterRecord,
   readStoredClusterRecord,
@@ -45,6 +48,7 @@ import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as HttpClient from "effect/http/HttpClient";
 
+import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
 import * as ConnectionOnboarding from "../connection/onboarding.ts";
 import * as EnvironmentRegistry from "../connection/registry.ts";
 import { fetchRemoteEnvironmentDescriptor } from "../environment/descriptor.ts";
@@ -133,6 +137,7 @@ export interface ClusterMemberSummary {
   readonly label: string;
   readonly serve: boolean;
   readonly reach: boolean;
+  readonly admit: boolean;
   readonly self: boolean;
   readonly environmentId: EnvironmentId | undefined;
   /** Set for a member that serves. */
@@ -148,8 +153,11 @@ export interface ClusterSummary {
   readonly standing: "member" | "ended";
   readonly members: ReadonlyArray<ClusterMemberSummary>;
   readonly lastSyncedAt: number | undefined;
+  readonly joinedAt: number;
   /** Why the last sync could not start at all. */
   readonly problem: DeviceClusterError | undefined;
+  /** What this device tells the cluster it holds, as of now. */
+  readonly report: ClusterStatusReport;
 }
 
 export interface DeviceClustersState {
@@ -289,9 +297,45 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
     };
   };
 
-  const summarize = (
+  /**
+   * The environments this device has saved, members' first: one a cluster saved counts as the
+   * cluster's, any other as made by hand. This app's own local environment is not a connection.
+   */
+  const reportOf = (
+    stored: StoredClusterMemberships,
     membership: StoredClusterMembership,
-    saved: ReadonlySet<EnvironmentId>,
+    view: ClusterView,
+    entries: ReadonlyMap<EnvironmentId, ConnectionCatalogEntry>,
+    nowMillis: number,
+  ): ClusterStatusReport => {
+    const members = new Set(view.members.flatMap((member) => member.environmentId ?? []));
+    const fromClusters = new Set(stored.flatMap((each) => each.added));
+    const failing = problems.get(membership.cluster)?.members;
+    const reaches = [...entries].flatMap(([environmentId, entry]): Array<ClusterReach> => {
+      if (!entry.enabled || entry.target._tag === "PrimaryConnectionTarget") return [];
+      const label = entry.target.label.slice(0, MAX_LABEL_LENGTH).trim();
+      return [
+        {
+          environmentId,
+          ...(members.has(environmentId) || label === "" ? {} : { label }),
+          via: fromClusters.has(environmentId) ? "cluster" : "manual",
+          ...(failing?.has(environmentId) ? { failing: true as const } : {}),
+        },
+      ];
+    });
+    reaches.sort(
+      (left, right) =>
+        Number(members.has(right.environmentId)) - Number(members.has(left.environmentId)) ||
+        (left.environmentId < right.environmentId ? -1 : 1),
+    );
+    return fitClusterStatusReport({ at: Math.floor(nowMillis / 1_000), reaches });
+  };
+
+  const summarize = (
+    stored: StoredClusterMemberships,
+    membership: StoredClusterMembership,
+    entries: ReadonlyMap<EnvironmentId, ConnectionCatalogEntry>,
+    nowMillis: number,
   ): ClusterSummary => {
     const view = viewOf(membership);
     const seen = problems.get(membership.cluster);
@@ -303,12 +347,13 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
         label: member.label,
         serve: member.serve,
         reach: member.reach,
+        admit: member.admit,
         self: member.key === membership.member,
         environmentId,
         connection:
           !member.serve || environmentId === undefined
             ? undefined
-            : saved.has(environmentId)
+            : entries.has(environmentId)
               ? "connected"
               : membership.added.includes(environmentId)
                 ? "removed"
@@ -326,22 +371,23 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
           (left.label < right.label ? -1 : left.label > right.label ? 1 : 0),
       ),
       lastSyncedAt: membership.lastSyncedAt,
+      joinedAt: membership.joinedAt,
       problem: seen?.cluster,
+      report: reportOf(stored, membership, view, entries, nowMillis),
     };
   };
 
   const publish = (memberships: StoredClusterMemberships) =>
-    SubscriptionRef.get(registry.entries).pipe(
-      Effect.flatMap((entries) => {
-        const saved = new Set(entries.keys());
-        return SubscriptionRef.set(state, {
+    Effect.all([SubscriptionRef.get(registry.entries), Clock.currentTimeMillis]).pipe(
+      Effect.flatMap(([entries, now]) =>
+        SubscriptionRef.set(state, {
           ready: true,
           deviceLabel,
           clusters: memberships
-            .map((membership) => summarize(membership, saved))
+            .map((membership) => summarize(memberships, membership, entries, now))
             .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0)),
-        });
-      }),
+        }),
+      ),
     );
 
   const storageError = (cause: unknown) =>
@@ -540,12 +586,15 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
       readAll,
       (stored) => stored.find((membership) => membership.cluster === cluster)?.records ?? [],
     );
-    const exchange = Effect.fnUntraced(function* (offered: ReadonlyArray<ClusterSignedRecord>) {
+    const exchange = Effect.fnUntraced(function* (
+      offered: ReadonlyArray<ClusterSignedRecord>,
+      status?: ClusterStatusReport,
+    ) {
       const { request } = yield* signedRequest<ClusterSyncRequest>(
         signer,
         cluster,
         target.environmentId,
-        { t: "sync" },
+        status === undefined ? { t: "sync" } : { t: "sync", status },
       );
       const have = (yield* held).map(clusterRecordIdOf);
       const answer = yield* ask(name, at, (api) =>
@@ -554,7 +603,10 @@ const make = Effect.fn("clientRuntime.cluster.make")(function* (options: DeviceC
       yield* merge(cluster, answer.records);
       return answer.want;
     });
-    const wanted = new Set(yield* exchange(chain));
+    const report = (yield* SubscriptionRef.get(state)).clusters.find(
+      (summary) => summary.cluster === cluster,
+    )?.report;
+    const wanted = new Set(yield* exchange(chain, report));
     if (wanted.size === 0) return;
     yield* exchange((yield* held).filter((record) => wanted.has(clusterRecordIdOf(record))));
   });

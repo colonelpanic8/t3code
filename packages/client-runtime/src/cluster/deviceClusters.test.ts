@@ -60,6 +60,8 @@ const makeCluster = () => {
   const cluster = clusterIdOf(root.publicJwk);
   const records = new Map<ClusterRecordId, ClusterSignedRecord>();
   const requests: Array<string> = [];
+  /** The status reports this device sent with its syncs, by the server that took them. */
+  const reports = new Map<EnvironmentId, unknown>();
   const keep = (record: ClusterSignedRecord) => {
     records.set(clusterRecordIdOf(record), record);
     return clusterRecordIdOf(record);
@@ -142,6 +144,7 @@ const makeCluster = () => {
       readonly jti: string;
       readonly secret?: string;
       readonly label?: string;
+      readonly status?: unknown;
     };
     if (request.aud !== server.environmentId) return refused("invalid_request");
     for (const record of body.records ?? []) {
@@ -172,6 +175,7 @@ const makeCluster = () => {
     const current = view();
     const member = current.members.some((each) => each.key === signed.signer);
     if (url.pathname === "/api/cluster/sync") {
+      if (request.status !== undefined) reports.set(server.environmentId, request.status);
       if (!member) {
         const ended = new Set(
           [...current.admissions]
@@ -216,6 +220,7 @@ const makeCluster = () => {
     root,
     records,
     requests,
+    reports,
     keep,
     view,
     addServer,
@@ -374,6 +379,15 @@ describe("DeviceClusters", () => {
         ["Bravo", false, "connected"],
         ["Phone", true, undefined],
       ]);
+
+      // It tells the members what it holds: the cluster made one link, the other was by hand.
+      const holds = [
+        { environmentId: alpha.environmentId, via: "cluster" },
+        { environmentId: bravo.environmentId, via: "manual" },
+      ];
+      expect(joined?.report.reaches).toEqual(holds);
+      yield* device.clusters.sync(world.cluster);
+      expect(world.reports.get(alpha.environmentId)).toMatchObject({ reaches: holds });
 
       yield* device.clusters.leave(world.cluster);
 

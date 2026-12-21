@@ -17,6 +17,8 @@ import {
   type ClusterRoute,
   type ClusterShare,
   type ClusterSignedRecord,
+  CLUSTER_STATUS_MAX_REACHES,
+  type ClusterStatusReport,
   type EnvironmentId,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
@@ -574,3 +576,18 @@ export const decodeClusterInvite = (text: string): Option.Option<ClusterInvite> 
 /** The cluster id a public key creates. */
 export const clusterIdOf = (jwk: ClusterPublicJwk): ClusterId =>
   ClusterId.make(computeDpopJwkThumbprint(jwk));
+
+/** Room for a status report in a sync request, well under a signed record's limit. */
+const CLUSTER_STATUS_MAX_JSON_LENGTH = 9_000;
+
+/** Keeps a status report within what a sync request carries, dropping its last reaches first. */
+export const fitClusterStatusReport = (report: ClusterStatusReport): ClusterStatusReport => {
+  let reaches = report.reaches.slice(0, CLUSTER_STATUS_MAX_REACHES);
+  while (
+    reaches.length > 0 &&
+    JSON.stringify({ ...report, reaches }).length > CLUSTER_STATUS_MAX_JSON_LENGTH
+  ) {
+    reaches = reaches.slice(0, -1);
+  }
+  return { ...report, reaches };
+};
