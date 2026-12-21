@@ -19,6 +19,7 @@ export interface EnvironmentUsageStatus {
   /** Agents still waiting for a usage access answer that this session may save. */
   readonly accessRequests: readonly UsageAccessRequest[];
   readonly isConnected: boolean;
+  readonly isConnecting: boolean;
   readonly error: string | null;
   readonly summary: UsageSummary | null;
 }
