@@ -78,6 +78,10 @@ const layerFixedPeerLink = (
         }),
       recordOutcome: () => Effect.void,
       recordExpiry: () => Effect.void,
+      adopt: () => Effect.die("unused"),
+      tokenNames: Effect.succeed(new Map()),
+      reach: () => Effect.die("unused"),
+      http: Effect.die("unused"),
       ...overrides,
     }),
   );

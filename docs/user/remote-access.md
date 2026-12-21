@@ -329,6 +329,53 @@ If the other machine has one of these subagent branches checked out at a differe
 
 Over a link with less than full access, the thread arrives limited the way that link's delegated work is: it runs at most in the link's mode, and its agent cannot change your other threads there or use that machine's links. Moving it from an app that is also connected to the other machine lifts this. Otherwise open the thread there and choose **Make it a normal thread**.
 
+## Trust clusters
+
+A trust cluster lets machines and devices find each other after one invitation per member. Each server links the other servers its membership allows it to reach. A phone or browser that joins gets the available servers as saved environments. Members exchange signed membership records and connect directly over the addresses the servers announce.
+
+Nothing enters a cluster by being added somewhere else. Each member joins by redeeming an invitation itself.
+
+```sh
+t3 cluster create personal            # on the first machine
+t3 cluster invite personal            # prints an invitation, good for one machine for an hour
+t3 cluster join -                     # on the second machine, paste just the token, then send EOF
+t3 cluster invite personal --client   # for a phone or browser: Settings → Environments → Clusters → Join a cluster
+```
+
+Keep the inviting server running until the invitation is redeemed. Treat the invitation like a password. Use stdin or `@<file>` to keep it out of shell history. Servers check for local changes every 30 seconds and ask peers for updates every five minutes. Use **Sync now** or `t3 cluster sync` to request an update sooner.
+
+In **Settings → Environments**, choose which member to manage.
+
+- **Clusters · This device** is the app itself, as a client. Join here with an invitation made for a device to get every machine in the cluster as a saved environment.
+- **Clusters · [environment]** is that machine, managed through your connection to it: create a cluster, invite a machine, a device or another cluster, join with an invitation, remove members, share, and set what it offers. An invitation for a device also shows as a QR code. On mobile this is on the environment's own page. Changing anything needs access to manage that environment; a membership that comes from its clusters file is changed in the file.
+
+- **What a member is.** A server hosts an environment; a client is a device running the app. A server can be let in to others (`reach`), let others in (`serve`), or both. A client only reaches. `t3 cluster join --provide-only` joins a machine that others can use but that gets access to none of them; `--reach-only` is the reverse. `t3 cluster invite --admit` lets the new member invite and remove members too.
+- **How much access.** A server's agents get full access on the others unless the invitation says less (`--access`) or the machine being reached offers less (`t3 cluster set <cluster> --offer approval-required`). The narrowest limit applies, including any managed policy. These limits apply to machine links only. Device invitations grant standard client access, including terminal access. Invite only devices you trust with that level of control.
+- **Several clusters.** A machine or device can be in any number. Clusters do not learn of each other through a shared member.
+- **Share one cluster with another.** To let your cluster use someone else's machines without them reaching yours, run `t3 cluster invite <yours> --for-cluster` and have them run `t3 cluster share <theirs> -`. Every server in their cluster joins yours providing only, including ones added later. Each new membership starts with the serving machine’s current link limit and configured addresses. You can then change them for each cluster separately. Sharing stops after one hop. Use `t3 cluster unshare` to stop sharing and revoke the reusable invitation on the issuer to prevent future redemptions. Every member of the sharing cluster can read that invitation.
+- **Removing a member.** `t3 cluster remove <cluster> <member>` ends its access on every member as each hears of it; a machine that is off hears when it next starts. Add `--distrust` for a machine that was lost or broken into: everyone it admitted goes with it. A member can remove only members admitted no closer to the cluster's creator than itself. `t3 cluster leave` removes the machine you run it on and keeps the members it admitted.
+- **What it creates.** Ordinary links and paired sessions. They appear in **Settings → Environments** and **Settings → Sharing & access** like any other, and revoking one there works until the cluster finds the link failing and makes it again. To end a member's access for good, remove it from the cluster. A link you made by hand is never replaced or removed by a cluster.
+- **Addresses.** Each server announces the addresses it is reachable at, preferring its Tailscale HTTPS name. On a direct Tailscale IPv4 listener, discovery uses the matching MagicDNS name and port. A bare shared IPv4 address alone cannot identify a tailnet. Pass `--url` to `create`, `join` or `set` to announce a specific HTTPS or Tailscale address.
+
+**Moving from existing pairings.** Keep existing connections while you enroll two servers. Try a device invitation in a fresh app profile and check both discovery and removal there. Existing saved environments and manual or managed links can mask which grant you are testing. Retire old grants one at a time, remove any managed entry at its source, and sync again. Removing a cluster member leaves independent pairings intact.
+
+To keep a machine's memberships in a file, list them in `userdata/clusters.json` (or the file `T3CODE_CLUSTERS_FILE` names). The server joins what the file names and leaves what it stops naming:
+
+```json
+{
+  "clusters": [
+    { "inviteFile": "/run/secrets/t3-cluster-personal", "offer": "full-access" },
+    {
+      "inviteFile": "/run/secrets/t3-cluster-family",
+      "provideOnly": true,
+      "offer": "approval-required"
+    }
+  ]
+}
+```
+
+Use a reusable invitation for this (`t3 cluster invite <cluster> --reusable --ttl 365d`) and keep it secret: anyone who reads it can join until it expires or you end it with `t3 cluster revoke-invite`. A machine removed from a cluster does not rejoin from its file.
+
 ## Manage or revoke access
 
 Manage pairing links and active client sessions in **Settings → Sharing & access** or via `t3 auth --help`.
