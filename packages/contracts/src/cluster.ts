@@ -154,9 +154,41 @@ export const ClusterJoinRequest = Schema.Struct({
 });
 export type ClusterJoinRequest = typeof ClusterJoinRequest.Type;
 
+/**
+ * How a member reaches another environment: through a cluster's membership, a link from the fleet
+ * file, or a link or pairing made by hand.
+ */
+export const ClusterReachVia = Schema.Literals(["cluster", "fleet", "manual"]);
+export type ClusterReachVia = typeof ClusterReachVia.Type;
+
+export const ClusterReach = Schema.Struct({
+  environmentId: EnvironmentId,
+  /** What the reporter calls it, for an environment that is not a member. */
+  label: Schema.optionalKey(ClusterLabel),
+  via: ClusterReachVia,
+  usedAt: Schema.optionalKey(EpochSeconds),
+  expiresAt: Schema.optionalKey(EpochSeconds),
+  /** The last attempt to use it failed. */
+  failing: Schema.optionalKey(Schema.Literal(true)),
+});
+export type ClusterReach = typeof ClusterReach.Type;
+
+export const CLUSTER_STATUS_MAX_REACHES = 48;
+
+/**
+ * What a member says it holds, sent with its syncs. Informational only: nothing is given or
+ * refused on it, and a member that sends none is shown as unknown.
+ */
+export const ClusterStatusReport = Schema.Struct({
+  at: EpochSeconds,
+  reaches: Schema.Array(ClusterReach).check(Schema.isMaxLength(CLUSTER_STATUS_MAX_REACHES)),
+});
+export type ClusterStatusReport = typeof ClusterStatusReport.Type;
+
 export const ClusterSyncRequest = Schema.Struct({
   t: Schema.Literal("sync"),
   ...signedRequest,
+  status: Schema.optionalKey(ClusterStatusReport),
 });
 export type ClusterSyncRequest = typeof ClusterSyncRequest.Type;
 
@@ -296,6 +328,15 @@ export const ClusterMemberInfo = Schema.Struct({
 });
 export type ClusterMemberInfo = typeof ClusterMemberInfo.Type;
 
+/** A member's latest status report as the environment asked holds it. */
+export const ClusterMemberReport = Schema.Struct({
+  member: ClusterMemberKey,
+  /** When the environment asked last heard from the member. */
+  heardAt: EpochSeconds,
+  ...ClusterStatusReport.fields,
+});
+export type ClusterMemberReport = typeof ClusterMemberReport.Type;
+
 /** One of an environment's trust clusters, for the client that manages it. */
 export const ClusterInfo = Schema.Struct({
   cluster: ClusterId,
@@ -318,6 +359,8 @@ export const ClusterInfo = Schema.Struct({
   members: Schema.Array(ClusterMemberInfo),
   joinedAt: Schema.DateTimeUtc,
   lastSyncedAt: Schema.optionalKey(Schema.DateTimeUtc),
+  /** The members' latest reports, this environment's own included. Absent from older servers. */
+  reports: Schema.optionalKey(Schema.Array(ClusterMemberReport)),
 });
 export type ClusterInfo = typeof ClusterInfo.Type;
 

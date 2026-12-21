@@ -573,6 +573,71 @@ it.live("a link made by hand is not the cluster's to replace or remove", () =>
   ),
 );
 
+it.live("members report how they reach each other; one from before reports has none", () =>
+  run(
+    Effect.gen(function* () {
+      const [a, b, c] = yield* Effect.all([
+        serve("a", "Alpha"),
+        serve("b", "Bravo"),
+        serve("c", "Charlie"),
+      ]);
+      const pairing = yield* c.auth.issuePairingCredential({
+        access: "read-only",
+        purpose: "peer-link",
+      });
+      yield* a.links.link({ url: c.url, pairingCode: pairing.credential, access: "read-only" });
+      const { cluster } = yield* a.clusters.create({ name: "personal" });
+      yield* b.clusters.join({ invite: yield* serverInvite(a, cluster) });
+      yield* settle(a, b);
+
+      const clientInvite = () =>
+        a.clusters
+          .invite({
+            cluster,
+            kind: "client",
+            serve: false,
+            reach: true,
+            admit: false,
+            access: "full-access",
+          })
+          .pipe(Effect.map((invite) => Option.getOrThrow(decodeClusterInvite(invite.token))));
+      const [phone, older] = yield* Effect.all([
+        makeClientDevice("Phone"),
+        makeClientDevice("Older phone"),
+      ]);
+      yield* phone.join(a, yield* clientInvite());
+      yield* older.join(a, yield* clientInvite());
+      const at = Math.floor((yield* Clock.currentTimeMillis) / 1_000);
+      yield* phone.sync(a, cluster, {
+        at,
+        reaches: [{ environmentId: a.descriptor.environmentId as EnvironmentId, via: "cluster" }],
+      });
+      yield* older.sync(a, cluster);
+
+      const [aKey, bKey] = yield* Effect.all([a.clusters.memberKey, b.clusters.memberKey]);
+      const reports = yield* a.clusters.reports(cluster);
+      const byMember = new Map(reports.map((report) => [report.member, report]));
+      expect(reports[0]?.member).toBe(aKey);
+      expect(byMember.get(aKey)?.reaches).toMatchObject([
+        { environmentId: b.descriptor.environmentId, via: "cluster" },
+        { environmentId: c.descriptor.environmentId, via: "manual", label: "Charlie" },
+      ]);
+      expect(byMember.get(bKey)?.reaches).toMatchObject([
+        { environmentId: a.descriptor.environmentId, via: "cluster" },
+      ]);
+      expect(byMember.get(phone.key)?.reaches).toEqual([
+        { environmentId: a.descriptor.environmentId, via: "cluster" },
+      ]);
+      expect(byMember.has(older.key)).toBe(false);
+
+      // A report is only what a member says: the hand-made link stays as it was made.
+      expect((yield* a.links.list).find((link) => link.label === "Charlie")?.access).toBe(
+        "read-only",
+      );
+    }),
+  ),
+);
+
 it.live("a clusters file joins what it names and leaves what it stops naming", () =>
   run(
     Effect.gen(function* () {

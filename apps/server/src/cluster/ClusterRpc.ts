@@ -7,6 +7,7 @@ import {
   type ClusterId,
   type ClusterInfo,
   type ClusterInviteCreateInput,
+  type ClusterMemberReport,
   type ClusterRemoveMemberInput,
   type ClusterShareInput,
   type ClusterUnshareInput,
@@ -24,7 +25,10 @@ const SETTLE_WITHIN = Duration.seconds(15);
 const toManageError = (error: Clusters.ClusterError) =>
   new ClusterManageError({ reason: error.reason, message: error.message });
 
-const toInfo = (summary: Clusters.ClusterSummary): ClusterInfo => ({
+const toInfo = (
+  summary: Clusters.ClusterSummary,
+  reports?: ReadonlyArray<ClusterMemberReport>,
+): ClusterInfo => ({
   cluster: summary.cluster,
   name: summary.name,
   standing: summary.self === undefined ? "ended" : "member",
@@ -49,6 +53,7 @@ const toInfo = (summary: Clusters.ClusterSummary): ClusterInfo => ({
   })),
   joinedAt: summary.joinedAt,
   ...(summary.lastSyncedAt === undefined ? {} : { lastSyncedAt: summary.lastSyncedAt }),
+  ...(reports === undefined ? {} : { reports }),
 });
 
 /** What a client connected to this environment may do with its trust clusters. */
@@ -56,7 +61,16 @@ export const makeHandlers = (
   clusters: Clusters.Clusters["Service"],
   access: ClusterAccess.ClusterAccess["Service"],
 ) => {
-  const list = clusters.list.pipe(Effect.map((all) => ({ clusters: all.map(toInfo) })));
+  // Reports only inform, so one that cannot be read leaves the cluster listed without them.
+  const withReports = (summary: Clusters.ClusterSummary) =>
+    clusters.reports(summary.cluster).pipe(
+      Effect.option,
+      Effect.map((reports) => toInfo(summary, reports._tag === "Some" ? reports.value : undefined)),
+    );
+  const list = clusters.list.pipe(
+    Effect.flatMap(Effect.forEach(withReports)),
+    Effect.map((all) => ({ clusters: all })),
+  );
 
   // What a change calls for is done now, so the client that made it sees the result.
   const settle = access.enforce.pipe(
@@ -116,7 +130,7 @@ export const makeHandlers = (
       clusters.create(input).pipe(
         Effect.tap(() => settle),
         Effect.andThen((created) => clusters.get(created.cluster)),
-        Effect.map(toInfo),
+        Effect.flatMap(withReports),
         Effect.mapError(toManageError),
       ),
     [WS_METHODS.clustersJoin]: (input: ClusterEnvironmentJoinInput) =>
@@ -130,7 +144,7 @@ export const makeHandlers = (
         .pipe(
           Effect.tap(() => settle),
           Effect.andThen((joined) => clusters.get(joined.cluster)),
-          Effect.map(toInfo),
+          Effect.flatMap(withReports),
           Effect.mapError(toManageError),
         ),
     [WS_METHODS.clustersLeave]: ({ cluster }: { readonly cluster: ClusterId }) =>
@@ -173,7 +187,7 @@ export const makeHandlers = (
         ),
         Effect.andThen(settle),
         Effect.andThen(clusters.get(input.cluster)),
-        Effect.map(toInfo),
+        Effect.flatMap(withReports),
         Effect.mapError(toManageError),
       ),
     [WS_METHODS.clustersSync]: () =>

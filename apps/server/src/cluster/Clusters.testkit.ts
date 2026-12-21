@@ -3,6 +3,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   type ClusterId,
+  type ClusterStatusReport,
   EnvironmentHttpApi,
   type EnvironmentId,
   type ExecutionEnvironmentDescriptor,
@@ -188,9 +189,17 @@ export const makeClientDevice = (label: string) =>
         records = [joined.admission, ...joined.records];
         return joined;
       }),
-      sync: Effect.fnUntraced(function* (member: ServedMember, cluster: ClusterId) {
+      /** Sends `status` as a report; leave it out to sync as a member from before reports. */
+      sync: Effect.fnUntraced(function* (
+        member: ServedMember,
+        cluster: ClusterId,
+        status?: ClusterStatusReport,
+      ) {
         const api = yield* apiFor(member);
-        const signed = yield* request(cluster, member.descriptor.environmentId, { t: "sync" });
+        const signed = yield* request(cluster, member.descriptor.environmentId, {
+          t: "sync",
+          ...(status === undefined ? {} : { status }),
+        });
         const answer = yield* api.cluster.sync({
           payload: { request: signed.request, have: records.map(clusterRecordIdOf), records },
         });
