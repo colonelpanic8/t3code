@@ -50,7 +50,7 @@ import { useSearchableSetting } from "./settingsSearch";
 
 export function ClustersSettingsPanel() {
   return (
-    <SettingsPageContainer>
+    <SettingsPageContainer width="wide">
       <ClustersPage />
     </SettingsPageContainer>
   );
@@ -114,7 +114,7 @@ function ClustersPage() {
     !device.ready || states.some((state) => state.clusters === undefined && !state.failed);
 
   return (
-    <SettingsSearchTarget {...searchableSetting("clusters")} className="max-w-3xl">
+    <SettingsSearchTarget {...searchableSetting("clusters")} className="max-w-4xl">
       <h1 className="text-2xl font-semibold tracking-tight text-foreground">
         <T>Clusters</T>
       </h1>
@@ -367,9 +367,17 @@ function ReachSection({ overview }: { readonly overview: ClusterOverview }) {
     return column < 0 ? null : { row, column };
   };
   const [selected, setSelected] = useState<{ row: number; column: number } | null>(null);
+  const firstKind = (kind: ClusterReachKind) => {
+    const row = grid.cells.findIndex((cells) => cells.some((cell) => cell.kind === kind));
+    return row < 0
+      ? null
+      : { row, column: grid.cells[row]!.findIndex((cell) => cell.kind === kind) };
+  };
   const shown =
     selected ??
     (deviceRow >= 0 ? firstOf(deviceRow) : null) ??
+    firstKind("cluster") ??
+    firstKind("fleet") ??
     (grid.rows.length > 0 ? firstOf(0) : null);
   const kinds = new Set(grid.cells.flat().map((cell) => cell.kind));
   const legend = (["cluster", "fleet", "manual", "waiting", "unknown"] as const).filter(
@@ -405,100 +413,106 @@ function ReachSection({ overview }: { readonly overview: ClusterOverview }) {
           <T>No member serves yet, so there is nothing to reach.</T>
         </p>
       ) : (
-        <div className="mt-4 grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_15.5rem]">
-          <div className="overflow-x-auto">
-            <table className="-m-1.5 border-separate border-spacing-1.5">
-              <thead>
-                <tr>
-                  <th />
-                  {grid.columns.map((column) => (
-                    <th
-                      key={column.key}
-                      scope="col"
-                      className="max-w-16 truncate pb-0.5 text-center text-xs font-medium text-muted-foreground"
-                      dir={textDirection(column.label)}
-                    >
-                      {column.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {grid.rows.map((row, rowIndex) => (
-                  <tr key={row.key}>
-                    <th
-                      scope="row"
-                      className="pe-2 text-start text-xs font-medium whitespace-nowrap"
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <b
-                          className="text-sm font-medium text-foreground"
-                          dir={textDirection(row.label)}
+        <div className="@container mt-4">
+          <div className="grid items-start gap-5 @min-[50rem]:grid-cols-[minmax(0,1fr)_15.5rem]">
+            <div className="overflow-x-auto">
+              <table className="-m-1.5 border-separate border-spacing-1.5">
+                <thead>
+                  <tr>
+                    <th />
+                    {grid.columns.map((column) => (
+                      <th
+                        key={column.key}
+                        scope="col"
+                        className="pb-0.5 align-bottom text-xs font-medium text-muted-foreground"
+                      >
+                        <span
+                          className="mx-auto line-clamp-3 w-16 text-center leading-tight wrap-break-word"
+                          dir={textDirection(column.label)}
                         >
-                          {row.label}
-                        </b>
-                        {row.isDevice ? (
-                          <span className="rounded-full bg-primary px-1.5 text-2xs font-semibold text-primary-foreground">
-                            <T>this device</T>
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="block text-muted-foreground">
-                        {row.kind === "server"
-                          ? gt({ context: "a cluster member that hosts an environment" })`Machine`
-                          : gt({ context: "a cluster member that runs the app" })`Device`}
-                      </span>
-                    </th>
-                    {grid.columns.map((column, columnIndex) => {
-                      const cell = grid.cells[rowIndex]![columnIndex]!;
-                      if (cell.kind === "self") {
+                          {column.label}
+                        </span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {grid.rows.map((row, rowIndex) => (
+                    <tr key={row.key}>
+                      <th
+                        scope="row"
+                        className="pe-2 text-start text-xs font-medium whitespace-nowrap"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <b
+                            className="text-sm font-medium text-foreground"
+                            dir={textDirection(row.label)}
+                          >
+                            {row.label}
+                          </b>
+                          {row.isDevice ? (
+                            <span className="rounded-full bg-primary px-1.5 text-2xs font-semibold text-primary-foreground">
+                              <T>this device</T>
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="block text-muted-foreground">
+                          {row.kind === "server"
+                            ? gt({ context: "a cluster member that hosts an environment" })`Machine`
+                            : gt({ context: "a cluster member that runs the app" })`Device`}
+                        </span>
+                      </th>
+                      {grid.columns.map((column, columnIndex) => {
+                        const cell = grid.cells[rowIndex]![columnIndex]!;
+                        if (cell.kind === "self") {
+                          return (
+                            <td key={column.key}>
+                              <div
+                                className="mx-auto grid size-10 place-items-center rounded-lg border border-dashed border-border opacity-50 sm:size-13"
+                                aria-label={gt`${{ member: column.label }} itself`}
+                              >
+                                <Mark kind="self" />
+                              </div>
+                            </td>
+                          );
+                        }
+                        const pressed = shown?.row === rowIndex && shown.column === columnIndex;
+                        const show = () => setSelected({ row: rowIndex, column: columnIndex });
                         return (
                           <td key={column.key}>
-                            <div
-                              className="grid size-10 place-items-center rounded-lg border border-dashed border-border opacity-50 sm:size-13"
-                              aria-label={gt`${{ member: column.label }} itself`}
+                            <button
+                              type="button"
+                              aria-pressed={pressed}
+                              aria-label={gt`${{ from: memberName(row, gt`This device`) }} reaches ${{ to: column.label }}: ${{ kind: clusterReachKindText(cell.kind, m).label }}`}
+                              className={cn(
+                                "mx-auto grid size-10 cursor-pointer place-items-center rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:size-13",
+                                pressed
+                                  ? "border-foreground"
+                                  : "border-border hover:border-foreground",
+                                row.isDevice && !pressed ? "border-primary/50" : null,
+                              )}
+                              onClick={show}
+                              onFocus={show}
+                              onMouseEnter={show}
                             >
-                              <Mark kind="self" />
-                            </div>
+                              <Mark kind={cell.kind} />
+                            </button>
                           </td>
                         );
-                      }
-                      const pressed = shown?.row === rowIndex && shown.column === columnIndex;
-                      const show = () => setSelected({ row: rowIndex, column: columnIndex });
-                      return (
-                        <td key={column.key}>
-                          <button
-                            type="button"
-                            aria-pressed={pressed}
-                            aria-label={gt`${{ from: memberName(row, gt`This device`) }} reaches ${{ to: column.label }}: ${{ kind: clusterReachKindText(cell.kind, m).label }}`}
-                            className={cn(
-                              "grid size-10 cursor-pointer place-items-center rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:size-13",
-                              pressed
-                                ? "border-foreground"
-                                : "border-border hover:border-foreground",
-                              row.isDevice && !pressed ? "border-primary/50" : null,
-                            )}
-                            onClick={show}
-                            onFocus={show}
-                            onMouseEnter={show}
-                          >
-                            <Mark kind={cell.kind} />
-                          </button>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {shown === null ? null : (
+              <ReachDetail
+                row={grid.rows[shown.row]!}
+                column={grid.columns[shown.column]!}
+                cell={grid.cells[shown.row]![shown.column]!}
+              />
+            )}
           </div>
-          {shown === null ? null : (
-            <ReachDetail
-              row={grid.rows[shown.row]!}
-              column={grid.columns[shown.column]!}
-              cell={grid.cells[shown.row]![shown.column]!}
-            />
-          )}
         </div>
       )}
       <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-xs">
@@ -538,7 +552,10 @@ function ReachDetail({
   const text = clusterReachKindText(cell.kind, m);
   const reach = cell.reach;
   return (
-    <aside className="rounded-lg border border-border p-4 text-sm md:min-h-66" aria-live="polite">
+    <aside
+      className="rounded-lg border border-border p-4 text-sm @min-[50rem]:min-h-66"
+      aria-live="polite"
+    >
       <p className="text-base leading-snug font-semibold text-foreground">
         <T>
           <Var>{memberName(row, gt`This device`)}</Var>{" "}
@@ -740,7 +757,7 @@ function MemberRow({
           ) : onRemove === undefined ? null : (
             <Button
               size="xs"
-              variant="destructive-outline"
+              variant="ghost"
               aria-label={gt`Remove ${{ label: member.label }}`}
               onClick={onRemove}
             >
