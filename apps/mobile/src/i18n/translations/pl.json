@@ -8537,7 +8537,6 @@
   "41388d427ccc665b": "Dołącz do klastra",
   "c829a5cb9effd26d": "Zaproszenie",
   "6b128495f7c30571": "Wklej kod zaproszenia",
-  "f78d4a9376f25e30": "Utwórz je na komputerze należącym do klastra poleceniem „t3 cluster invite --client”.",
   "b308944494b2b7ad": "Nazwa tego urządzenia",
   "19e671fc7130669e": "Pod tą nazwą widzą to urządzenie pozostali członkowie klastra.",
   "8736da5b2f54877a": "Dołącz",
@@ -8619,5 +8618,10 @@
   "8044175c815cdb3e": "Utwórz zaproszenie",
   "97615fbb1a92ad8a": "Nie udało się skopiować zaproszenia",
   "3f95228fa9e9087e": "Zaznacz je i skopiuj.",
-  "cda9b294bb567234": "Nie udało się udostępnić zaproszenia"
+  "cda9b294bb567234": "Nie udało się udostępnić zaproszenia",
+  "300f74a2e9fb7c19": "Ten kod QR nie jest zaproszeniem do klastra.",
+  "04c35ed5ecb2445b": "Zatrzymaj skanowanie",
+  "53294bdcc48f146a": "Utwórz je na komputerze należącym do klastra poleceniem „t3 cluster invite --client” albo w sekcji Klastry na stronie tego środowiska i zeskanuj jego kod QR.",
+  "01d38f20e5b0a6bd": "To zaproszenie do klastra",
+  "e9888831d7190516": "Dołącz w Ustawienia → Środowiska → Klastry · To urządzenie. Aplikacja połączy się wtedy z każdym komputerem w klastrze."
 }

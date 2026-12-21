@@ -7680,7 +7680,6 @@
   "41388d427ccc665b": "Gå med i ett kluster",
   "c829a5cb9effd26d": "Inbjudan",
   "6b128495f7c30571": "Klistra in inbjudningskoden",
-  "f78d4a9376f25e30": "Skapa en på en dator som är med i klustret med ”t3 cluster invite --client”.",
   "b308944494b2b7ad": "Namn på den här enheten",
   "19e671fc7130669e": "Det här är vad klustrets andra medlemmar ser enheten som.",
   "8736da5b2f54877a": "Gå med",
@@ -7762,5 +7761,10 @@
   "8044175c815cdb3e": "Skapa inbjudan",
   "97615fbb1a92ad8a": "Det gick inte att kopiera inbjudan",
   "3f95228fa9e9087e": "Markera den och kopiera den.",
-  "cda9b294bb567234": "Det gick inte att dela inbjudan"
+  "cda9b294bb567234": "Det gick inte att dela inbjudan",
+  "300f74a2e9fb7c19": "Den QR-koden är ingen klusterinbjudan.",
+  "04c35ed5ecb2445b": "Sluta skanna",
+  "53294bdcc48f146a": "Skapa en på en dator som är med i klustret med ”t3 cluster invite --client”, eller under Kluster på miljöns sida, och skanna dess QR-kod.",
+  "01d38f20e5b0a6bd": "Det här är en klusterinbjudan",
+  "e9888831d7190516": "Gå med under Inställningar → Miljöer → Kluster · Den här enheten, så ansluter appen till alla datorer i klustret."
 }

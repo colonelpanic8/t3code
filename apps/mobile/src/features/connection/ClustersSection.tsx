@@ -3,6 +3,7 @@ import {
   type ClusterMemberSummary,
   type ClusterStatus,
   type ClusterSummary,
+  clusterInviteFromQr,
   clusterMemberStatus,
   clusterStatus,
 } from "@t3tools/client-runtime/cluster";
@@ -12,9 +13,11 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { CameraView, useCameraPermissions } from "expo-camera";
+import * as Haptics from "expo-haptics";
 import { useGT, useMessages } from "gt-react-native";
-import { useState } from "react";
-import { View } from "react-native";
+import { useRef, useState } from "react";
+import { Linking, StyleSheet, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
@@ -187,6 +190,44 @@ function JoinCluster() {
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [, requestCameraPermission] = useCameraPermissions();
+  // The camera reports one code many times a second; only the first of a run counts.
+  const lastScan = useRef<string | null>(null);
+
+  const startScan = async () => {
+    const permission = await requestCameraPermission();
+    if (permission.granted) {
+      lastScan.current = null;
+      setError(null);
+      setScanning(true);
+      return;
+    }
+    if (permission.canAskAgain) return;
+    Dialog.alert(
+      gt`Camera access needed`,
+      gt`Camera access was denied for this app. Open Settings to enable it.`,
+      [
+        { text: gt`Cancel`, style: "cancel" },
+        { text: gt`Open Settings`, onPress: () => void Linking.openSettings() },
+      ],
+    );
+  };
+
+  const handleScan = ({ data }: { readonly data: string }) => {
+    if (data === lastScan.current) return;
+    lastScan.current = data;
+    const scanned = clusterInviteFromQr(data);
+    if (scanned === undefined) {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setError(gt`That QR code is not a cluster invitation.`);
+      return;
+    }
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setInvite(scanned);
+    setError(null);
+    setScanning(false);
+  };
 
   const submit = async () => {
     setBusy(true);
@@ -199,6 +240,7 @@ function JoinCluster() {
     }
     setInvite("");
     setLabel("");
+    setScanning(false);
     setOpen(false);
   };
 
@@ -216,6 +258,23 @@ function JoinCluster() {
   }
   return (
     <View className="gap-3 p-4">
+      {scanning ? (
+        <View className="h-64 overflow-hidden rounded-2xl bg-black">
+          <CameraView
+            active
+            barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+            onBarcodeScanned={handleScan}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+      ) : null}
+      <Button
+        label={scanning ? gt`Stop scanning` : gt`Scan QR code`}
+        icon="qrcode.viewfinder"
+        size="compact"
+        disabled={busy}
+        onPress={() => (scanning ? setScanning(false) : void startScan())}
+      />
       <ConnectionFormField
         label={gt`Invitation`}
         autoCapitalize="none"
@@ -226,7 +285,7 @@ function JoinCluster() {
         onChangeText={setInvite}
       />
       <Text className="text-xs text-foreground-muted">
-        {gt`Make one on a machine that is in the cluster with "t3 cluster invite --client".`}
+        {gt`Make one on a machine that is in the cluster with "t3 cluster invite --client", or under Clusters on that environment's page, and scan its QR code.`}
       </Text>
       <ConnectionFormField
         label={gt`Name for this device`}
@@ -259,6 +318,7 @@ function JoinCluster() {
           disabled={busy}
           onPress={() => {
             setOpen(false);
+            setScanning(false);
             setError(null);
           }}
         />
