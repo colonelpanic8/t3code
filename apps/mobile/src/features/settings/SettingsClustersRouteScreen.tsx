@@ -16,6 +16,7 @@ import {
   clusterRoleWords,
   clusterStatus,
 } from "@t3tools/client-runtime/cluster";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import type { ClusterId, ClusterInfo, EnvironmentId } from "@t3tools/contracts";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import { type ReactNode, useCallback, useState } from "react";
@@ -28,7 +29,6 @@ import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { cn } from "../../lib/cn";
-import { relativeTime } from "../../lib/time";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { deviceClusters } from "../../state/clusters";
 import { environmentClusters, useClusterHosts } from "../../state/environmentClusters";
@@ -73,7 +73,7 @@ type Host = ClusterOverview["hosts"][number];
 
 const fromEpoch = (seconds: number) => formatEpochMillis(seconds * 1_000);
 const relativeEpoch = (seconds: number, m: ReturnType<typeof useMessages>) =>
-  relativeTime(new Date(seconds * 1_000).toISOString(), Date.now(), m);
+  formatRelativeTimeLabel(new Date(seconds * 1_000).toISOString(), m, Date.now());
 
 /** The trust clusters this device and the connected environments are in, one at a time. */
 export function SettingsClustersRouteScreen() {
