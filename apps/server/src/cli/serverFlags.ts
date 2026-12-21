@@ -52,6 +52,17 @@ export const serverLocationFlags = {
   serverDataDir: serverDataDirFlag,
   serverCacheDir: serverCacheDirFlag,
 } as const;
+const serverConfigFileFlag = Flag.String("server-config-file").pipe(
+  Flag.withDescription(
+    "JSON file of server options below flags and env vars (equivalent to T3CODE_SERVER_CONFIG_FILE). Defaults to server.json in the server config dir.",
+  ),
+  Flag.optional,
+);
+/** For commands that read the server config file as well as the server's files. */
+export const serverConfigFileFlags = {
+  ...serverLocationFlags,
+  serverConfigFile: serverConfigFileFlag,
+} as const;
 export const devUrlFlag = Flag.String("dev-url").pipe(
   Flag.withSchema(Schema.URLFromString),
   Flag.withDescription("Dev web URL to proxy/redirect to (equivalent to VITE_DEV_SERVER_URL)."),
@@ -101,7 +112,7 @@ export const sharedServerCommandFlags = {
   mode: modeFlag,
   port: portFlag,
   host: hostFlag,
-  ...serverLocationFlags,
+  ...serverConfigFileFlags,
   cwd: Argument.String("cwd").pipe(
     Argument.withDescription(
       "Working directory for provider sessions (defaults to the current directory).",
