@@ -38,7 +38,7 @@ export const makePersistedServerRuntimeState = (input: {
   readonly config: Pick<
     ServerConfig.ServerConfig["Service"],
     "host" | "privateNetworkOnly" | "devUrl"
-  >;
+  > & { readonly environmentIdOverride?: string | undefined };
   readonly port: number;
   readonly serviceManaged?: boolean;
   readonly managedPolicy?: PersistedServerRuntimeState["managedPolicy"];
@@ -46,6 +46,9 @@ export const makePersistedServerRuntimeState = (input: {
   Effect.map(DateTime.now, (now) => ({
     version: 1,
     pid: process.pid,
+    ...(input.config.environmentIdOverride
+      ? { environmentIdOverride: input.config.environmentIdOverride }
+      : {}),
     ...(input.config.host ? { host: input.config.host } : {}),
     ...(input.config.privateNetworkOnly ? { privateNetworkOnly: true } : {}),
     port: input.port,
