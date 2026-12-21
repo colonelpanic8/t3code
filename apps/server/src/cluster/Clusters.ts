@@ -6,10 +6,13 @@ import {
   type ClusterJoinResult,
   type ClusterMemberKey,
   type ClusterMemberKind,
+  type ClusterMemberReport,
+  type ClusterReach,
   type ClusterRecordId,
   type ClusterRecordPayload,
   ClusterRequestRefused,
   type ClusterSignedRecord,
+  ClusterStatusReport,
   type ClusterSyncInput,
   type ClusterSyncResult,
   EnvironmentHttpApi,
@@ -28,6 +31,7 @@ import {
   decodeClusterInvite,
   encodeClusterInvite,
   evaluateCluster,
+  fitClusterStatusReport,
   generateClusterPrivateKey,
   readClusterExchangeGrant,
   readClusterRecord,
@@ -68,6 +72,8 @@ const NONCE_MAX_AGE_SECONDS = 900;
 /** A cluster's link is made again this long before its token expires. */
 const RENEW_BEFORE = Duration.days(3);
 const DEFAULT_INVITE_TTL = Duration.hours(1);
+/** The prefix the fleet file's links keep their tokens under. */
+const FLEET_LINK_SECRET_PREFIX = "managed-peer-link-";
 
 export class ClusterError extends Schema.TaggedError<ClusterError>()("ClusterError", {
   reason: Schema.Literals([
@@ -96,6 +102,9 @@ const decodeSeeds = Schema.decodeEffect(SeedsJson);
 const encodeSeeds = Schema.encodeEffect(SeedsJson);
 const decodeUrls = Schema.decodeOption(UrlsJson);
 const encodeUrls = Schema.encodeEffect(UrlsJson);
+const ReportJson = Schema.fromJsonString(ClusterStatusReport);
+const decodeReport = Schema.decodeOption(ReportJson);
+const encodeReport = Schema.encodeEffect(ReportJson);
 const isAccess = Schema.is(AuthMcpClientAccess);
 const isRefused = Schema.is(ClusterRequestRefused);
 
@@ -236,6 +245,13 @@ export class Clusters extends Context.Service<
       readonly member: string;
       readonly distrust: boolean;
     }) => Effect.Effect<ClusterMember, ClusterError>;
+    /**
+     * The members' latest status reports, this environment's own first. They are what each member
+     * says it holds, shown to people and never acted on.
+     */
+    readonly reports: (
+      cluster: ClusterId,
+    ) => Effect.Effect<ReadonlyArray<ClusterMemberReport>, ClusterError>;
     readonly configure: (input: {
       readonly cluster: ClusterId;
       readonly offer?: AuthMcpClientAccess | undefined;
@@ -849,6 +865,90 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const keepReport = Effect.fn("Clusters.keepReport")(function* (
+    cluster: ClusterId,
+    member: ClusterMemberKey,
+    report: ClusterStatusReport,
+  ) {
+    const json = yield* encodeReport(report).pipe(Effect.catch(failStorage));
+    yield* sql`
+      INSERT INTO cluster_member_reports (cluster_id, member_key, heard_at, report_json)
+      VALUES (${cluster}, ${member}, ${yield* nowSeconds}, ${json})
+      ON CONFLICT (cluster_id, member_key) DO UPDATE SET
+        heard_at = excluded.heard_at, report_json = excluded.report_json
+    `.pipe(Effect.catch(failStorage));
+  });
+
+  /** What this environment holds: its links, members' first, and how each was made. */
+  const ownReport = Effect.fn("Clusters.ownReport")(function* (view: ClusterView) {
+    const tokenNames = yield* links.tokenNames.pipe(
+      Effect.mapError((error) => new ClusterError({ reason: "storage", message: error.message })),
+    );
+    const owned = new Map(
+      (yield* readOwnedLinks).map((link) => [link.environment_id, link.secret_name]),
+    );
+    const members = new Set(view.members.flatMap((member) => member.environmentId ?? []));
+    const now = yield* DateTime.now;
+    const reaches: Array<ClusterReach> = [];
+    for (const [environmentId, secretName] of tokenNames) {
+      const stored = yield* links
+        .get(environmentId)
+        .pipe(Effect.option, Effect.map(Option.flatten));
+      if (Option.isNone(stored) || !DateTime.isGreaterThan(stored.value.expiresAt, now)) continue;
+      const link = stored.value;
+      const usedAt = link.lastReachedAt ?? link.linkedAt;
+      reaches.push({
+        environmentId,
+        ...(members.has(environmentId)
+          ? {}
+          : { label: link.label.slice(0, 120).trim() || environmentId.slice(0, 120) }),
+        via:
+          owned.get(environmentId) === secretName
+            ? "cluster"
+            : secretName.startsWith(FLEET_LINK_SECRET_PREFIX)
+              ? "fleet"
+              : "manual",
+        usedAt: Math.floor(usedAt.epochMilliseconds / 1_000),
+        expiresAt: Math.floor(link.expiresAt.epochMilliseconds / 1_000),
+        ...(link.lastError === null ? {} : { failing: true as const }),
+      });
+    }
+    reaches.sort(
+      (left, right) =>
+        Number(members.has(right.environmentId)) - Number(members.has(left.environmentId)) ||
+        (left.environmentId < right.environmentId ? -1 : 1),
+    );
+    return fitClusterStatusReport({ at: Math.floor(now.epochMilliseconds / 1_000), reaches });
+  });
+
+  const reports: Clusters["Service"]["reports"] = Effect.fn("Clusters.reports")(
+    function* (cluster) {
+      const view = yield* viewOf(cluster);
+      const key = yield* memberKey;
+      const standing = new Set<string>(view.members.map((member) => member.key));
+      const rows = yield* sql<{
+        readonly member_key: string;
+        readonly heard_at: number;
+        readonly report_json: string;
+      }>`
+        SELECT member_key, heard_at, report_json FROM cluster_member_reports
+        WHERE cluster_id = ${cluster}
+      `.pipe(Effect.catch(failStorage));
+      const heard = rows.flatMap((row) =>
+        row.member_key === key || !standing.has(row.member_key)
+          ? []
+          : Option.toArray(decodeReport(row.report_json)).map((report): ClusterMemberReport => ({
+              member: row.member_key as ClusterMemberKey,
+              heardAt: row.heard_at,
+              ...report,
+            })),
+      );
+      if (!standing.has(key)) return heard;
+      const own = yield* ownReport(view);
+      return [{ member: key, heardAt: own.at, ...own }, ...heard];
+    },
+  );
+
   const answerSync: Clusters["Service"]["answerSync"] = Effect.fn("Clusters.answerSync")(
     function* (input) {
       const { request, removals } = yield* admitRequest(input.request, input.records);
@@ -857,6 +957,9 @@ const make = Effect.gen(function* () {
       }
       // A removed member is told of its removal and nothing else, so it stops asking.
       if (removals.length > 0) return { records: removals, want: [] };
+      if (request.payload.status !== undefined) {
+        yield* keepReport(request.payload.cluster, request.signer, request.payload.status);
+      }
       const records = yield* readRecords(request.payload.cluster);
       const held = new Set(records.map((record) => record.id));
       const theirs = new Set(input.have);
@@ -1033,12 +1136,19 @@ const make = Effect.gen(function* () {
     environmentId: EnvironmentId,
     target: { readonly urls: ReadonlyArray<string>; readonly label: string },
     chain: ReadonlyArray<ClusterSignedRecord>,
+    status: ClusterStatusReport | undefined,
   ) {
     const { primary } = yield* reachMember(target.urls, environmentId, target.label);
     const api = yield* clientFor(primary);
-    const exchange = Effect.fnUntraced(function* (offered: ReadonlyArray<ClusterSignedRecord>) {
+    const exchange = Effect.fnUntraced(function* (
+      offered: ReadonlyArray<ClusterSignedRecord>,
+      report?: ClusterStatusReport,
+    ) {
       const held = yield* readRecords(cluster);
-      const { request } = yield* signedRequest(cluster, environmentId, { t: "sync" });
+      const { request } = yield* signedRequest(cluster, environmentId, {
+        t: "sync",
+        ...(report === undefined ? {} : { status: report }),
+      });
       const answer = yield* fromPeer(
         api.cluster.sync({
           payload: { request, have: held.map((record) => record.id), records: offered },
@@ -1049,7 +1159,7 @@ const make = Effect.gen(function* () {
       yield* merge(cluster, answer.records);
       return answer.want;
     });
-    const wanted = new Set(yield* exchange(chain));
+    const wanted = new Set(yield* exchange(chain, status));
     if (wanted.size === 0) return;
     const held = yield* readRecords(cluster);
     yield* exchange(held.filter((record) => wanted.has(record.id)).map((record) => record.record));
@@ -1170,10 +1280,20 @@ const make = Effect.gen(function* () {
     if (self !== undefined && admission !== undefined) {
       const chain = clusterChainOf(view, admission);
       const targets = yield* syncTargets(row, view);
+      // A report that cannot be made still lets the records through.
+      const status =
+        targets.size === 0
+          ? undefined
+          : yield* ownReport(view).pipe(
+              Effect.tapError((error) =>
+                Effect.logWarning("Could not make this environment's cluster report", error),
+              ),
+              Effect.orElseSucceed(() => undefined),
+            );
       yield* Effect.forEach(
         targets,
         ([environmentId, target]) =>
-          syncWith(cluster, environmentId, target, chain).pipe(
+          syncWith(cluster, environmentId, target, chain, status).pipe(
             Effect.match({
               onSuccess: () => void synced.push(environmentId),
               onFailure: (error) => void failed.push({ environmentId, message: error.message }),
@@ -1326,6 +1446,7 @@ const make = Effect.gen(function* () {
       .withTransaction(
         Effect.gen(function* () {
           yield* sql`DELETE FROM cluster_peer_links WHERE cluster_id = ${cluster}`;
+          yield* sql`DELETE FROM cluster_member_reports WHERE cluster_id = ${cluster}`;
           yield* sql`DELETE FROM cluster_invites WHERE cluster_id = ${cluster}`;
           yield* sql`DELETE FROM cluster_records WHERE cluster_id = ${cluster}`;
           yield* sql`DELETE FROM cluster_memberships WHERE cluster_id = ${cluster}`;
@@ -1589,6 +1710,7 @@ const make = Effect.gen(function* () {
     join,
     leave,
     remove,
+    reports,
     configure,
     answerJoin,
     answerSync,

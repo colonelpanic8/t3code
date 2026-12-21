@@ -76,6 +76,17 @@ export const ensure = Effect.gen(function* () {
     )
   `;
 
+  // Each member's latest status report, as it last sent one. Informational only.
+  yield* sql`
+    CREATE TABLE IF NOT EXISTS cluster_member_reports (
+      cluster_id TEXT NOT NULL,
+      member_key TEXT NOT NULL,
+      heard_at INTEGER NOT NULL,
+      report_json TEXT NOT NULL,
+      PRIMARY KEY (cluster_id, member_key)
+    )
+  `;
+
   // Links a cluster keeps. A link whose token is no longer the one named here was made again
   // by hand and is left alone.
   yield* sql`
