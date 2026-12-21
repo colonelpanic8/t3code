@@ -13,7 +13,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 
 import { SettingsScreen } from "./components/SettingsScreen";
 import { CloudEnvironmentRows } from "../connection/CloudEnvironmentRows";
-import { ClustersSection } from "../connection/ClustersSection";
+import { ClustersPointer } from "../connection/ClustersPointer";
 import { LocalEnvironmentList } from "../connection/LocalEnvironmentList";
 import { PullRequestRoutingSettings } from "../connection/PullRequestRoutingSettings";
 import { splitEnvironmentSections } from "../connection/environmentSections";
@@ -205,7 +205,7 @@ export function SettingsEnvironmentsRouteScreen() {
               }
             : {})}
         />
-        <ClustersSection />
+        <ClustersPointer />
         <PullRequestRoutingSettings />
       </ScrollView>
     </SettingsScreen>

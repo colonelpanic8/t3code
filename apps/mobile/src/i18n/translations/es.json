@@ -7305,7 +7305,7 @@
     ["command"],
     ", o pégala en Unirse a un clúster en los ajustes de clústeres de ese entorno."
   ],
-  "eeb7a5c32f26f1d7": "En el dispositivo, abre Ajustes → Entornos → Clústeres → Unirse a un clúster y pégala.",
+  "b703bf275056f426": "En el dispositivo, abre Ajustes, luego Clústeres, elige Unirse a un clúster y pégala.",
   "a81ae2b90cc7467c": [
     "En el otro clúster, en una máquina que pueda invitar miembros, ejecuta ",
     ["command"],
@@ -7313,15 +7313,85 @@
   ],
   "e5bb4d03b593f887": ["Reutilizable. Caduca: ", ["time"], "."],
   "54ba2cdd52011bfe": ["Usos restantes: ", ["count"], ". Caduca: ", ["time"], "."],
+  "c273bd491e89029a": "Desde el clúster",
+  "10132119b4b29757": "Creada a partir de la membresía. Se renueva al usarse y se vuelve a emitir si caduca.",
+  "aff6eac88e5e9a82": "Se renueva al usarse. Se vuelve a emitir a partir de la membresía si caduca.",
+  "ae937f7f9b1aeb1d": "Desde tu archivo de flota",
+  "3c588ee09a411680": "Configurada por tus dotfiles. El clúster no la toca y queda a la espera.",
+  "fc656610cb2ab1d9": "La mantiene tu archivo de flota. El clúster toma el relevo si la entrada de la flota desaparece.",
+  "1a6b5306375c59ff": "Vinculado a mano",
+  "84eabefafca9dc71": "Creada con un código de emparejamiento. El clúster no la toca y queda a la espera.",
+  "0cb43820481a77f3": "Creada con un código de emparejamiento. El clúster toma el relevo si se quita.",
+  "0c51429da26b1ac8": "En espera",
+  "23e4c5237d230ba0": "Un miembro que aún no ha respondido. Se conecta cuando lo haga.",
+  "2ebc9a48f587544b": "Aún no conectado. Se conecta cuando el miembro responda.",
+  "1345c2bb29f60073": "Desconocido",
+  "8ef30cc71286b9e2": "Un miembro que no dice qué tiene, como uno con una versión anterior.",
+  "17d7e553aa3b0fa4": "Este miembro no dice qué tiene. Puede que use una versión de T3 Code anterior a los informes de conexión.",
+  "328f441d5b6e2e20": "Sirve",
+  "060e117cfbc24dde": "Se conecta",
+  "4c06ab144cb851a0": "Puede admitir",
+  "7de5e681d2cb7dc4": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " máquina"],
+        "other": [["count"], " máquinas"]
+      }
+    ]
+  ],
+  "2b9bd921242b5600": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dispositivo"],
+        "other": [["count"], " dispositivos"]
+      }
+    ]
+  ],
+  "6c8905906bd04e58": [["machines"], ", ", ["devices"]],
+  "c52e9c5781113070": "Guardado solo en este dispositivo.",
+  "29e9882e261cc1d4": ["Un vínculo de flota desde ", ["name"], "."],
+  "5b5a9d2586ae3f2c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Vínculos de flota desde ", ["count"], " miembro."],
+        "other": ["Vínculos de flota desde ", ["count"], " miembros."]
+      }
+    ]
+  ],
+  "4deaa2a93f9fe6e7": ["Vinculado a mano desde ", ["name"], "."],
+  "6ac059f488e16f18": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Vinculado a mano desde ", ["count"], " miembro."],
+        "other": ["Vinculado a mano desde ", ["count"], " miembros."]
+      }
+    ]
+  ],
+  "15cb24ccf76b8c10": ["Vinculado desde ", ["name"], " a través de otro clúster."],
+  "d6078c77397a30d2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Vinculado desde ", ["count"], " miembro a través de otro clúster."],
+        "other": ["Vinculado desde ", ["count"], " miembros a través de otro clúster."]
+      }
+    ]
+  ],
+  "f95bed52d70c7e99": "También guardado en este dispositivo.",
+  "f29634aaf4eb21b0": "No responde.",
   "e092a244bb16bcb4": "Este dispositivo ya no está en este clúster. Quítalo para quitar también las máquinas que añadió.",
   "353ce539e53900a9": "Ninguna máquina de este clúster se comparte todavía.",
   "c2ee66a1533c8559": "Este dispositivo está conectado a todas las máquinas de este clúster.",
   "6eb2508f8902cb14": "Este dispositivo no está conectado a todas las máquinas de este clúster.",
-  "0e9b304f3d0150f7": "Conectado",
-  "be43546a97dbdf89": "Quitada de esta app. Sincroniza ahora para volver a añadirla.",
-  "3590f38baae16865": "Aún no se ha conectado.",
-  "25943b7619fa867b": "Una máquina que no se comparte con este clúster.",
-  "c23c903fcee9330d": "Otro dispositivo de este clúster.",
   "9c707077ee352c90": [
     "Este servidor no admite este cliente. Actualiza la app o usa una versión compatible para conectarte a ",
     ["host"],
@@ -10633,6 +10703,7 @@
   "5a9071da109c45cb": "Ese archivo de tema no es un JSON válido.",
   "891e0ec4c7b45484": "Tema de VS Code",
   "a7bcc4ed3e4e3383": "Ese tema de VS Code no tiene el color \"editor.background\", así que no hay nada a partir de lo que crear una paleta.",
+  "4a008f4f68773609": "Clústeres",
   "816a5b426cba009e": "Archivados",
   "16da8b4d8924a6a2": "Chat",
   "e16a5f04ad34bea6": "Editar tarea programada",
@@ -11382,29 +11453,43 @@
   "607d719bf7cd6933": ["Activar ", ["environment"]],
   "a35685d9ad9de747": "Cargando entornos en la nube vinculados.",
   "91ca3ba7b2f9d6b6": "No hay más entornos en la nube vinculados.",
-  "b50387192dad87d8": "Clústeres · Este dispositivo",
-  "c3e61b4b3c95d881": "Un clúster es un grupo de tus máquinas y dispositivos que confían entre sí. Únete a uno con una invitación y esta app se conectará a todas sus máquinas, sin un código de emparejamiento para cada una.",
-  "f2af03f6b22e63e6": "Aquí el miembro es esta app. Para gestionar los clústeres en los que está un entorno, abre ese entorno arriba.",
   "a5afd97ce3fe4e53": ["No se pudo sincronizar ", ["name"]],
+  "873e0e91aed83291": "Quién se conecta a quién",
+  "965262a291c916d5": "Cada fila es un miembro que se conecta. Cada columna es un miembro que sirve. Un dispositivo se conecta, pero nunca sirve.",
+  "ef50dc07ea546a46": "Cómo se conecta este dispositivo a cada miembro que sirve.",
+  "b475a165af96ac57": "Mostrar solo este dispositivo",
+  "1ddae220c7d4ebc8": "Mostrar toda la cuadrícula",
   "bba3252b2b943b5d": ["No se pudo quitar ", ["name"]],
   "0aa7017785395706": ["No se pudo salir de ", ["name"]],
+  "5f8907a52b4d48d4": "Sincronizar este dispositivo",
   "3d82e47755a19e14": ["¿Quitar ", ["name"], "?"],
   "9ef68b4b7ab4e626": ["¿Salir de ", ["name"], "?"],
   "2e70bbcaf7897e04": "Las máquinas que añadió también se quitan de esta app.",
   "112755f77b567242": "Este dispositivo cerrará sesión en sus máquinas, y las que añadió se quitan de esta app.",
   "36d8d0f60b98c9fb": "Quitar",
+  "36cf8771ebaf7446": "Salir con este dispositivo",
   "c9ea4a4f6bbdb3e4": "Salir",
-  "4fb1d5faf10c6c81": ["Miembros de ", ["name"]],
   "ea9332c4741b2afe": "Sincronizar ahora",
+  "15fbca0771ecd059": [["member"], " en sí"],
+  "c89ab19dd593c053": [["from"], " se conecta a ", ["to"], ": ", ["kind"]],
+  "4ce680bd1295618a": "Último intento",
+  "57d8044d716d2202": "Último uso",
+  "684fe49edc506791": "Dura hasta",
+  "cd604e88b666ef64": "Los agentes pueden",
+  "196c170c91d56805": "Informado",
+  "22f257d19888e1d5": "Ahora",
   "300f74a2e9fb7c19": "Ese código QR no es una invitación de clúster.",
   "41388d427ccc665b": "Unirse a un clúster",
+  "df2670389c93d117": "Qué se une",
   "04c35ed5ecb2445b": "Dejar de escanear",
   "c829a5cb9effd26d": "Invitación",
   "6b128495f7c30571": "Pega el código de invitación",
-  "53294bdcc48f146a": "Crea una en una máquina del clúster con «t3 cluster invite --client», o en Clústeres en la página de ese entorno, y escanea su código QR.",
   "b308944494b2b7ad": "Nombre de este dispositivo",
-  "19e671fc7130669e": "Así ven este dispositivo los demás miembros del clúster.",
   "8736da5b2f54877a": "Unirse",
+  "4ff0e8598afd123d": "Crear un clúster",
+  "579578962f3d6d61": "Nombre",
+  "af3ac35df6736ddd": "Primer miembro",
+  "11e5bf7086dba269": "Qué pueden hacer allí los agentes de los miembros",
   "30da3cd3e5597bc9": "Qué probar",
   "561f8e3097bf9636": ["Contraer los detalles de ", ["environment"]],
   "e3bd74271920fc48": ["Expandir los detalles de ", ["environment"]],
@@ -12267,6 +12352,15 @@
   "e29224da859cdcd9": "Los registros de la caché sin conexión aparecerán aquí cuando se usen los entornos.",
   "0f8f21eb6c71c604": "Borrar las cachés nunca quita las conexiones de entornos, las credenciales, los datos de la cuenta ni las preferencias de apariencia.",
   "66c6b478f21bc67a": "El almacenamiento del cliente no está disponible temporalmente. Inténtalo de nuevo tras reiniciar la app.",
+  "4e8cbdc4cbd53e5e": "Clústeres en los que está este dispositivo",
+  "7cbb077c92b90863": "Miembros",
+  "8dbf4635eed40a22": "Iniciado en",
+  "97f6fe4657524200": [["machine"], ", ", ["date"]],
+  "9ca64c1ac048e403": "Este dispositivo se unió",
+  "24432f0bed7b83c9": "Los agentes en los miembros pueden",
+  "ecb0236b72cf8ed1": "Varía según el miembro",
+  "650d76db4ed47fed": "Invitar una máquina",
+  "aeff3d5e9ce6bef3": "Invitar un dispositivo",
   "d1ea933de69c01dd": "¿Actualizar el entorno?",
   "c83f1bb3e7755ff6": [
     "Instala ",
@@ -12567,6 +12661,13 @@
   "71f9ecae9e2b676f": "coautores",
   "b97458947ebf9019": "clonar en carpetas por host",
   "a9030c9eba6d00fd": "vincular máquina",
+  "e9014c0ff0c995c8": "clúster de confianza",
+  "1ce6dd2a689dcee6": "invitar",
+  "676ddc586e7706c0": "unirse",
+  "2ee2f33132334675": "miembros",
+  "9748ba80daadfed1": "código qr",
+  "b441c8f501cb7e0a": "máquinas",
+  "6e4e11b57aae1847": "dispositivos",
   "1760c55a7a195c2c": "caché de clones",
   "356b52cd742988fa": "compactación en segundo plano",
   "e35396ecf826c594": "No se pudo importar el contenido compartido",
@@ -13038,9 +13139,41 @@
   "3e1fb0fa426dd629": "Cópialo en su lugar.",
   "c73872ed83172f0f": ["Cópiala ahora. Se muestra una sola vez. Caduca: ", ["time"], "."],
   "0831e315430fc43f": "Invitación al clúster. Escanéala para copiarla en el dispositivo",
+  "adc0fafdfd37032e": "Ejecuta esto en la otra máquina",
   "44962dfd6c543885": "Copiar invitación",
   "44a48acf5e8c9a00": "Cargando clústeres…",
-  "07f6f9983b777b8b": "Crea un clúster para agrupar este entorno con tus otras máquinas y dispositivos, o únete a uno con una invitación.",
+  "f0b21ac43de9d3c9": "Este dispositivo aún no está en ningún clúster. Únete a uno con una invitación o crea uno en una máquina que gestiones.",
+  "844f6b905d937d51": "Este dispositivo y los entornos que gestionas ya no están en este clúster. Quítalo de cada uno en Miembros.",
+  "3441a1f469e84264": "Para invitar o quitar miembros, conecta esta app a un miembro que pueda admitir y que gestiones.",
+  "b1240cbd645b03e5": "Todavía ningún miembro sirve, así que no hay nada a lo que conectarse.",
+  "09db84d4d02d4cb1": "Toca una celda para ver cómo se conecta un miembro a otro.",
+  "68ebea13f4e36b9e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " se conecta a ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "47f28b5c0fe6941a": [
+    "Creadas en ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "2cf7e72f75b9c483": "No compartido. Compartir deja entrar a los miembros de otro clúster en todas las máquinas de este, y no da a este clúster acceso a las suyas.",
+  "1b3de963520b9b42": [
+    {
+      "t": "Text",
+      "i": 1,
+      "c": "Aquí no hay que renovar nada a mano."
+    },
+    " Una conexión dura 30 días desde su último uso y se prolonga sola mientras se usa. Si una caduca, el miembro pide una nueva usando su membresía. Salir o ser quitado pone fin a las conexiones de un miembro a medida que los demás se enteran."
+  ],
   "34419dbfa6d56e1c": "El entorno anuncia las direcciones que encuentra su servidor, con preferencia por su nombre HTTPS de Tailscale.",
   "9223100e1923cc8a": "Este entorno creó el clúster.",
   "9589d8c8cef2237d": "Este entorno está aquí porque un clúster en el que está se comparte con este. Deja entrar a los miembros de este clúster y no alcanza a ninguno de ellos.",
@@ -13048,14 +13181,27 @@
   "63e7c217676a1e28": "Este entorno no puede invitar ni quitar miembros, ni compartir este clúster. Puede hacerlo un miembro que sí pueda.",
   "1fbd8b62b8b33707": "Cargando invitaciones…",
   "90654fc948a177ac": "Ninguna. El código de una invitación se muestra una sola vez, al crearla.",
-  "39bc643d4f388ebe": [
-    "Esto une ",
+  "0c12b99bb392daa5": "Esta app se conecta a todas las máquinas del clúster, ahora y a medida que se unan más. Cada máquina muestra este dispositivo en Compartir y acceso, y quitar este dispositivo del clúster cierra su sesión en todas ellas.",
+  "006d7eee89dd3a71": [
+    "Así se une ",
     {
       "i": 1,
       "v": "v"
     },
-    ", no esta app. Para conectar esta app a las máquinas de un clúster, usa Unirse a un clúster en Clústeres · Este dispositivo."
+    ", no esta app. Los agentes de los miembros pueden trabajar en él, y sus agentes pueden trabajar en las otras máquinas."
   ],
+  "2fc17f2aa288208b": "Crea una con Invitar un dispositivo en un miembro del clúster.",
+  "98d2b116c5b91cad": [
+    "Crea una con Invitar una máquina en un miembro del clúster, o con",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "c02e9bd29637b612": "Así ven este dispositivo los demás miembros del clúster.",
+  "8745140a27fa1065": "La máquina que elijas se convierte en su primer miembro y puede invitar a los demás. Cada máquina y dispositivo se une con una invitación.",
   "b8479a2b7266eb41": [
     "Todas las máquinas de ",
     {
@@ -13064,9 +13210,11 @@
     },
     ", incluidas las que se añadan después, dejan entrar a los miembros del otro clúster. Este clúster no obtiene acceso a sus máquinas. Todos los miembros de aquí pueden leer la invitación."
   ],
+  "f17624016044bab2": "Pega una invitación que el otro clúster haya creado con Invitar a otro clúster.",
   "837ac1180d93d02a": "Solo se anuncian estas direcciones, en lugar de las que encuentra el servidor.",
   "0f319add1110c9de": "Nada se une por añadirlo aquí. La máquina o el dispositivo invitado canjea la invitación por sí mismo, mientras el servidor de este entorno está en ejecución.",
-  "ae8f61040b1d6cdd": "Escanéalo con la cámara del dispositivo para copiar allí la invitación.",
+  "27ba6366d56bab75": "En el dispositivo, elige Unirse a un clúster y escanea esto.",
+  "f34da287b348d5e2": "Los clústeres, que conectan entre sí tus máquinas y dispositivos, tienen su propia página.",
   "c0a91279ab9b7a3e": "Envíalo a una persona. Solo se puede usar una vez y caduca en 24 horas.",
   "356ec2ce33231586": "El invitado ve el hilo tal como lo ves tú, incluidas la salida de los comandos y el razonamiento del agente. Cada mensaje que envía queda en espera hasta que lo revises.",
   "11bb30071c8d00e4": "El enlace solo se puede usar una vez y caduca en 24 horas.",
@@ -13927,19 +14075,7 @@
   "d386d27d93fd803a": ["Fijar ", ["environment"]],
   "3f48a92617b7e6ce": "Fijados",
   "f505b62311ba6476": "Otros entornos",
-  "26333bed6ce99fbd": "No se pudo crear el clúster",
-  "5e5f9485312fb325": ["No se pudieron sincronizar los clústeres de ", ["environment"]],
-  "461b5b046e2290a5": ["Clústeres · ", ["environment"]],
-  "79e7e6e699a22915": "Crear clúster",
-  "25f27aae66274eff": ["Crear un clúster en ", ["environment"]],
-  "cd74edecf8c7c74b": "Pasa a ser el primer miembro y puede invitar a los demás. Ponle un nombre al clúster.",
   "17a288eb6b23af93": "Crear",
-  "0c7d0cf6afa1ed63": [
-    "Aquí el miembro es ",
-    ["environment"],
-    ", no esta app. Los agentes de los miembros pueden trabajar en él, y sus agentes pueden trabajar en las demás máquinas."
-  ],
-  "e27406655c829205": "Esta conexión puede ver los clústeres de este entorno, pero no puede cambiar quién tiene acceso a él.",
   "429e49484be8ee77": ["¿Sacar ", ["environment"], " de ", ["name"], "?"],
   "fb89eaa5ea230183": ["¿Quitar ", ["name"], " de ", ["environment"], "?"],
   "1433c6da086c8f2f": "Los miembros pierden su acceso a él y él pierde su acceso a ellos. Los miembros que invitó se quedan.",
@@ -13954,33 +14090,43 @@
     "."
   ],
   "fb00eea4cbb8c889": ["No se pudo dejar de compartir con ", ["other"]],
+  "073db944a7c277ab": "Invitaciones y uso compartido",
   "c9fb0f938044ac99": ["No se pudo quitar ", ["label"]],
   "14911d00a1902a97": ["¿Quitar ", ["label"], " de ", ["name"], "?"],
   "da53a4763435a750": "Cada miembro termina su acceso en cuanto se entera. Si la máquina o el dispositivo se perdió o fue vulnerado, quita también a todos los que invitó.",
   "d94cf421c6ab3834": "Quitar",
   "4d100e160771ef01": "Quitar también a todos los que invitó",
-  "b72896770de6d734": "Este entorno fue quitado de este clúster.",
-  "e9476900a798567a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " miembro"],
-        "other": [["count"], " miembros"]
-      }
-    ]
-  ],
-  "c1ea97de9fefd04a": "Aún no sincronizado",
-  "df77f42e14e64da4": ["Última sincronización: ", ["time"]],
   "0867477efe4ebedf": "Miembros",
-  "308774d469036b0e": [["label"], " (este entorno)"],
+  "497b77c8ae73b980": [
+    "Qué hace cada miembro en ",
+    ["name"],
+    ". Solo los miembros que pueden admitir pueden invitar o quitar a otros."
+  ],
+  "04edccbf935d49a2": ["Este dispositivo, se unió el ", ["date"]],
+  "be32e91bad624f3f": ["Creó el clúster, ", ["date"]],
+  "a50f158be597da3b": "No ha informado",
+  "abf3d8d75f49ebd1": ["Última noticia hace ", ["time"]],
   "17c9ab9aeaeaba26": ["Quitar ", ["label"]],
   "9fa89cfd1d37fa43": "Compartido con",
+  "4180e316fedcf83d": "Invitar a otro clúster",
   "41182845eca79828": "Lo que ofrece este entorno",
   "b9b3022cfdf53d13": ["Qué pueden hacer aquí los agentes de los miembros: ", ["access"]],
   "47ad4e55909565f4": ["Direcciones en las que los miembros lo alcanzan: ", ["addresses"]],
-  "9ea28e52fb6c81b8": "Invitar",
   "3e6265a2d89b496c": "Compartir con otro clúster",
+  "ce5715c24e09e1fd": "Invitar",
+  "1b859b21ce069f5e": "Un miembro que puede admitir crea una invitación: un código, o un código QR para un teléfono. Sirve para un miembro, durante una hora.",
+  "a77be52b194d8f13": "Unirse",
+  "09e919e1c05bc102": "El nuevo miembro la canjea y recibe un registro de membresía firmado.",
+  "3122f0b2781267a3": "Se corre la voz",
+  "d1c2116c7a741a58": "Los miembros se consultan entre sí cada pocos minutos, así que todos se enteran del recién llegado.",
+  "d553bfd3c406d5c1": "Llegan las conexiones",
+  "443549d9523432c2": "Cada miembro se conecta a cada miembro que sirve, sin un código de emparejamiento para cada uno.",
+  "508f33d62c5b1379": "Cómo funciona la membresía",
+  "aa0996251083ab36": ["Vinculados, pero no en ", ["name"]],
+  "57db7d4f932da021": "Estos siguen funcionando a la antigua. Invítalos para incorporarlos al clúster.",
+  "0feac7676a68a11c": "Invitar",
+  "7791cc466ebedab6": ["Invitar a ", ["label"]],
+  "ee56f141cf3633e0": "Un clúster es un grupo de tus máquinas y dispositivos que confían entre sí. La membresía no caduca. Cada conexión dentro de un clúster se crea a partir de él y se renueva sola.",
   "8782528031ae85b5": "Cambiar lo que ofrece",
   "ec5a6893c674e753": "No se pudo finalizar la invitación",
   "998c752ee9bf558d": "Invitaciones abiertas",
@@ -13988,9 +14134,7 @@
   "e1d91547b9061321": "¿Finalizar esta invitación?",
   "3cead87b6875aba5": "Nadie más podrá unirse con ella. Los miembros que ya dejó entrar se quedan.",
   "b9e419a8b64749c8": "Cómo se une",
-  "6260493ad6660a30": ["Unir ", ["environment"], " a un clúster"],
   "4e548eda1fb544df": ["Compartir ", ["name"], " con otro clúster"],
-  "fdec17b3e1d2451a": "Pega una invitación que el otro clúster haya creado para un clúster, con Invitar → Otro clúster allí.",
   "7bb11f16ad2da889": "Compartir",
   "b8671bd3ec5023a4": "Qué pueden hacer aquí los agentes de los miembros",
   "252fa78822c90424": "Direcciones en las que los miembros lo alcanzan",
@@ -13998,8 +14142,9 @@
   "bd5b1253851af4eb": "Guardar direcciones",
   "c5eeb70175e6c20a": "Restablecer a automático",
   "98db2b3589856518": ["Invitación a ", ["name"]],
-  "0e9098bd2b71a592": ["Invitar a ", ["name"]],
-  "29c5c085d3138727": "Para quién es",
+  "0fe320c012f19bf1": ["Invitar una máquina a ", ["name"]],
+  "b257d371c4b7e8df": ["Invitar un dispositivo a ", ["name"]],
+  "71093b76d56e9a56": ["Invitar a otro clúster a ", ["name"]],
   "814af8c38140144f": "También puede compartir el clúster con otro.",
   "d0d9a057336a689e": "Reutilizable",
   "1001ddbf7b7165fe": "Cualquier número de miembros puede unirse con ella hasta que caduque, como necesita un archivo de clústeres. Cualquiera que la lea puede unirse.",
