@@ -21,6 +21,7 @@ import {
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
@@ -28,7 +29,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as TestClock from "effect/testing/TestClock";
 
 import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
-import { BearerConnectionTarget } from "../connection/model.ts";
+import { BearerConnectionTarget, ConnectionBlockedError } from "../connection/model.ts";
 import * as ConnectionOnboarding from "../connection/onboarding.ts";
 import * as EnvironmentRegistry from "../connection/registry.ts";
 import * as ClientCapabilities from "../platform/capabilities.ts";
@@ -246,6 +247,14 @@ const savedEntry = (environmentId: EnvironmentId): ConnectionCatalogEntry => ({
   enabled: true,
 });
 
+const refusedFor = (failureCause: "session_expired" | "session_revoked") =>
+  new ConnectionBlockedError({
+    reason: "authentication",
+    detail: failureCause,
+    hop: "server",
+    failureCause,
+  });
+
 /** A device with its own proof key, whose saved environments and pairings are observable. */
 const makeDevice = Effect.fn("test.makeDevice")(function* (
   fetchFn: typeof fetch,
@@ -256,6 +265,8 @@ const makeDevice = Effect.fn("test.makeDevice")(function* (
     new Map(alreadySaved.map((environmentId) => [environmentId, savedEntry(environmentId)])),
   );
   const pairings: Array<ConnectionOnboarding.PairingConnectionInput> = [];
+  /** Why each environment's host refuses this device, until it pairs again. */
+  const refusals = new Map<EnvironmentId, ConnectionBlockedError>();
   let stored: string | null = null;
   let reads = 0;
   const layer = DeviceClusters.layer.pipe(
@@ -278,6 +289,11 @@ const makeDevice = Effect.fn("test.makeDevice")(function* (
           EnvironmentRegistry.EnvironmentRegistry,
           EnvironmentRegistry.EnvironmentRegistry.of({
             entries,
+            state: (environmentId: EnvironmentId) =>
+              Effect.sync(() => {
+                const lastFailure = refusals.get(environmentId) ?? null;
+                return { phase: lastFailure === null ? "connected" : "blocked", lastFailure };
+              }),
             remove: (environmentId: EnvironmentId) =>
               SubscriptionRef.update(entries, (saved) => {
                 const next = new Map(saved);
@@ -293,6 +309,7 @@ const makeDevice = Effect.fn("test.makeDevice")(function* (
               Effect.gen(function* () {
                 pairings.push(input);
                 const environmentId = input.expectedEnvironmentId!;
+                refusals.delete(environmentId);
                 yield* SubscriptionRef.update(entries, (saved) =>
                   new Map(saved).set(environmentId, savedEntry(environmentId)),
                 );
@@ -309,6 +326,7 @@ const makeDevice = Effect.fn("test.makeDevice")(function* (
     clusters,
     storageReads: () => reads,
     pairings,
+    refusals,
     saved: SubscriptionRef.get(entries).pipe(Effect.map((saved) => [...saved.keys()])),
     summary: (cluster: ClusterId) =>
       SubscriptionRef.get(clusters.state).pipe(
@@ -435,6 +453,54 @@ describe("DeviceClusters", () => {
       );
       expect(member).toMatchObject({ connection: "pending" });
       expect(member?.problem?.reason).toBe("untrusted_answer");
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("replaces a lapsed session the cluster made, but not one made by hand", () =>
+    Effect.gen(function* () {
+      const world = makeCluster();
+      const alpha = world.addServer("Alpha");
+      const bravo = world.addServer("Bravo");
+      const device = yield* makeDevice(world.fetchFn, [bravo.environmentId]);
+      yield* device.clusters.join({ invite: world.inviteFrom(alpha) });
+      device.pairings.length = 0;
+
+      device.refusals.set(alpha.environmentId, refusedFor("session_expired"));
+      device.refusals.set(bravo.environmentId, refusedFor("session_expired"));
+      yield* device.clusters.sync(world.cluster);
+      yield* device.clusters.sync(world.cluster);
+
+      expect(device.pairings.map((pairing) => pairing.expectedEnvironmentId)).toEqual([
+        alpha.environmentId,
+      ]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("leaves a revoked session ended until the user syncs", () =>
+    Effect.gen(function* () {
+      const world = makeCluster();
+      const alpha = world.addServer("Alpha");
+      const device = yield* makeDevice(world.fetchFn);
+      yield* device.clusters.join({ invite: world.inviteFrom(alpha) });
+      world.requests.length = 0;
+      device.refusals.set(alpha.environmentId, refusedFor("session_revoked"));
+
+      const polled = yield* SubscriptionRef.changes(device.clusters.state).pipe(
+        Stream.map(({ clusters }) => clusters[0]?.lastSyncedAt ?? 0),
+        Stream.filter((syncedAt) => syncedAt >= 3_000),
+        Stream.runHead,
+        Effect.forkScoped,
+      );
+      yield* TestClock.adjust("3 seconds");
+      yield* Fiber.join(polled);
+      yield* device.clusters.sync(world.cluster);
+
+      // Only the second pass, the user's, asks for a session.
+      expect(world.requests.flatMap((request) => request.split("/api/cluster/")[1] ?? [])).toEqual([
+        "sync",
+        "sync",
+        "exchange",
+      ]);
     }).pipe(Effect.scoped),
   );
 
