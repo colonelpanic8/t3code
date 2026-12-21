@@ -5,7 +5,9 @@ import type {
   ClusterMemberInfo,
   ClusterServerRole,
 } from "@t3tools/contracts";
+import { decodeClusterInvite } from "@t3tools/shared/cluster";
 import { mSource, msg } from "gt-i18n";
+import * as Option from "effect/Option";
 import type { M } from "gt-i18n";
 
 import type { Marked } from "../errors/translatable.ts";
@@ -162,3 +164,9 @@ const CLUSTER_INVITE_QR_MAX_LENGTH = 1_500;
 /** Whether an invitation is worth showing as a QR code: a device scans it, and it must fit. */
 export const clusterInviteShowsQr = (target: ClusterInviteTarget, token: string): boolean =>
   target === "client" && token.length <= CLUSTER_INVITE_QR_MAX_LENGTH;
+
+/** The invitation a scanned QR code holds, or undefined when it holds something else. */
+export const clusterInviteFromQr = (data: string): string | undefined => {
+  const invite = data.trim();
+  return Option.isSome(decodeClusterInvite(invite)) ? invite : undefined;
+};

@@ -8262,7 +8262,6 @@
   "41388d427ccc665b": "Einem Cluster beitreten",
   "c829a5cb9effd26d": "Einladung",
   "6b128495f7c30571": "Einladungscode einfügen",
-  "f78d4a9376f25e30": "Erstelle eine auf einem Rechner im Cluster mit „t3 cluster invite --client“.",
   "b308944494b2b7ad": "Name für dieses Gerät",
   "19e671fc7130669e": "So sehen die anderen Mitglieder des Clusters dieses Gerät.",
   "8736da5b2f54877a": "Beitreten",
@@ -8344,5 +8343,10 @@
   "8044175c815cdb3e": "Einladung erstellen",
   "97615fbb1a92ad8a": "Die Einladung konnte nicht kopiert werden",
   "3f95228fa9e9087e": "Markiere sie und kopiere sie.",
-  "cda9b294bb567234": "Die Einladung konnte nicht geteilt werden"
+  "cda9b294bb567234": "Die Einladung konnte nicht geteilt werden",
+  "300f74a2e9fb7c19": "Dieser QR-Code ist keine Cluster-Einladung.",
+  "04c35ed5ecb2445b": "Scannen beenden",
+  "53294bdcc48f146a": "Erstelle eine auf einem Rechner im Cluster mit „t3 cluster invite --client“ oder unter „Cluster“ auf der Seite dieser Umgebung und scanne ihren QR-Code.",
+  "01d38f20e5b0a6bd": "Das ist eine Cluster-Einladung",
+  "e9888831d7190516": "Tritt unter Einstellungen → Umgebungen → Cluster · Dieses Gerät bei. Dann verbindet sich diese App mit jedem Rechner im Cluster."
 }

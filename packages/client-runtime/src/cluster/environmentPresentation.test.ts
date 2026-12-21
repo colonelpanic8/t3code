@@ -1,7 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import { ClusterId } from "@t3tools/contracts";
+import { ClusterId, EnvironmentId } from "@t3tools/contracts";
+import { encodeClusterInvite } from "@t3tools/shared/cluster";
 
-import { clusterInviteRequest } from "./environmentPresentation.ts";
+import { clusterInviteFromQr, clusterInviteRequest } from "./environmentPresentation.ts";
 
 describe("clusterInviteRequest", () => {
   const cluster = ClusterId.make("cluster-personal");
@@ -34,5 +35,22 @@ describe("clusterInviteRequest", () => {
       for: "cluster",
       ttlSeconds: 3600,
     });
+  });
+});
+
+describe("clusterInviteFromQr", () => {
+  it("takes an invitation from a scan and nothing else", () => {
+    const invite = encodeClusterInvite({
+      cluster: ClusterId.make("cluster-personal"),
+      name: "personal",
+      inviter: EnvironmentId.make("ryzen-shine"),
+      urls: ["https://ryzen-shine.example.ts.net"],
+      secret: "s".repeat(43),
+    });
+    expect(clusterInviteFromQr(` ${invite}\n`)).toBe(invite);
+    expect(clusterInviteFromQr("t3cluster1.not-an-invitation")).toBeUndefined();
+    expect(
+      clusterInviteFromQr("https://ryzen-shine.example.ts.net/pair#token=abc"),
+    ).toBeUndefined();
   });
 });

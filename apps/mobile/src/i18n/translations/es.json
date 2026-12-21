@@ -8102,7 +8102,6 @@
   "41388d427ccc665b": "Unirse a un clúster",
   "c829a5cb9effd26d": "Invitación",
   "6b128495f7c30571": "Pega el código de invitación",
-  "f78d4a9376f25e30": "Crea una en una máquina del clúster con «t3 cluster invite --client».",
   "b308944494b2b7ad": "Nombre de este dispositivo",
   "19e671fc7130669e": "Así ven este dispositivo los demás miembros del clúster.",
   "8736da5b2f54877a": "Unirse",
@@ -8184,5 +8183,10 @@
   "8044175c815cdb3e": "Crear invitación",
   "97615fbb1a92ad8a": "No se pudo copiar la invitación",
   "3f95228fa9e9087e": "Selecciónala y cópiala.",
-  "cda9b294bb567234": "No se pudo compartir la invitación"
+  "cda9b294bb567234": "No se pudo compartir la invitación",
+  "300f74a2e9fb7c19": "Ese código QR no es una invitación de clúster.",
+  "04c35ed5ecb2445b": "Dejar de escanear",
+  "53294bdcc48f146a": "Crea una en una máquina del clúster con «t3 cluster invite --client», o en Clústeres en la página de ese entorno, y escanea su código QR.",
+  "01d38f20e5b0a6bd": "Esto es una invitación de clúster",
+  "e9888831d7190516": "Únete en Ajustes → Entornos → Clústeres · Este dispositivo; así esta app se conecta a todas las máquinas del clúster."
 }

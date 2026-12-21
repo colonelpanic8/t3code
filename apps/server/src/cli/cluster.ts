@@ -20,6 +20,7 @@ import * as GlobalFlag from "effect/cli/GlobalFlag";
 import * as Clusters from "../cluster/Clusters.ts";
 import { expandHomePath } from "../os-jank.ts";
 import { readLiveServerRuntimeState } from "../serverRuntimeState.ts";
+import { renderTerminalQrCode } from "../startupAccess.ts";
 import {
   authLocationFlags,
   type CliAuthLocationFlags,
@@ -344,6 +345,8 @@ const clusterInviteCommand = Command.make("invite", {
             : flags.client
               ? "In the app: Settings → Environments → Clusters → Join a cluster."
               : "On the other machine: t3 cluster join - (paste the invitation on stdin)";
+          // A device scans it; stderr keeps stdout to the invitation alone.
+          if (flags.client) yield* Console.error(`\n${renderTerminalQrCode(invited.token)}\n`);
           yield* Console.log(
             `${invited.token}\n\n${how}\n${flags.reusable || flags.forCluster ? "Reusable" : "Good for one member"} until ${DateTime.formatIso(invited.expiresAt)}. Take it back with \`t3 cluster revoke-invite ${invited.inviteId}\`.\n`,
           );

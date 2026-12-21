@@ -8066,7 +8066,6 @@
   "41388d427ccc665b": "Entrar em um cluster",
   "c829a5cb9effd26d": "Convite",
   "6b128495f7c30571": "Cole o código do convite",
-  "f78d4a9376f25e30": "Crie um em uma máquina do cluster com “t3 cluster invite --client”.",
   "b308944494b2b7ad": "Nome deste dispositivo",
   "19e671fc7130669e": "É como os outros membros do cluster veem este dispositivo.",
   "8736da5b2f54877a": "Entrar",
@@ -8148,5 +8147,10 @@
   "8044175c815cdb3e": "Criar convite",
   "97615fbb1a92ad8a": "Não foi possível copiar o convite",
   "3f95228fa9e9087e": "Selecione-o e copie.",
-  "cda9b294bb567234": "Não foi possível compartilhar o convite"
+  "cda9b294bb567234": "Não foi possível compartilhar o convite",
+  "300f74a2e9fb7c19": "Esse QR code não é um convite de cluster.",
+  "04c35ed5ecb2445b": "Parar de escanear",
+  "53294bdcc48f146a": "Crie um em uma máquina do cluster com “t3 cluster invite --client”, ou em Clusters na página desse ambiente, e escaneie o QR code.",
+  "01d38f20e5b0a6bd": "Este é um convite de cluster",
+  "e9888831d7190516": "Entre em Configurações → Ambientes → Clusters · Este dispositivo. Assim este app se conecta a todas as máquinas do cluster."
 }
