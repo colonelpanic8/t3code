@@ -26,6 +26,8 @@ const NO_ENVIRONMENT_LABELS: ReadonlyMap<EnvironmentId, string> = new Map();
 export type UsageChartMetric = "tokens" | "cost";
 
 const SPLIT_NAMES: { readonly [Dimension in UsageChartDimension]: string } = {
+  host: msg("host"),
+  account: msg("account"),
   environment: msg("environment"),
   provider: msg("provider"),
   model: msg("model"),
