@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
 import {
   AuthProvidersManageScope,
   AuthDiagnosticsReadScope,
@@ -25,7 +26,7 @@ import { environmentPresentations } from "./presentation";
 import { serverEnvironment } from "./server";
 import { environmentSession, readEnvironmentScope, sessionHasScope } from "./session";
 
-const usageByWindowAtom = Atom.family((windowKey: string) =>
+export const usageByWindowAtom = Atom.family((windowKey: string) =>
   Atom.make((get): readonly EnvironmentUsageStatus[] => {
     const input = JSON.parse(windowKey) as UsageSummaryInput;
     const presentations = get(environmentPresentations.presentationsAtom);
@@ -68,7 +69,7 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
         environmentId,
         label: presentation.entry.target.label,
         pinned: presentation.entry.pinned === true,
-        isPending: result.waiting,
+        isPending: isConnected && result.waiting,
         canReadDiagnostics: true,
         accessRequests:
           (summary?.accessRequests?.length ?? 0) === 0
@@ -79,7 +80,13 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
                 config: get(serverEnvironment.configValueAtom(environmentId)),
               }),
         isConnected,
-        error: result._tag === "Failure" ? msg("This environment could not report usage.") : null,
+        error: !isConnected
+          ? presentation.connection.phase === "available"
+            ? msg("This environment is not connected.")
+            : connectionStatusTitle(presentation.connection)
+          : result._tag === "Failure"
+            ? msg("This environment could not report usage.")
+            : null,
         summary,
       });
     }
