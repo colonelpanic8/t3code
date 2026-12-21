@@ -121,6 +121,34 @@ describe("mobile connection storage", () => {
     });
   });
 
+  it("lets a settings feed override preferences until tracking stops", async () => {
+    mocks.setPreferencesJson(
+      JSON.stringify({
+        followUpBehavior: "queue",
+        settingsFeed: {
+          url: "https://example.com/settings.age",
+          managed: { followUpBehavior: "steer", microphones: [{ kind: "default" }] },
+          fetchedAt: 5,
+        },
+      }),
+      10,
+    );
+
+    await expect(loadPreferences()).resolves.toMatchObject({ followUpBehavior: "steer" });
+    await expect(loadPreferences()).resolves.not.toHaveProperty("microphones");
+
+    await savePreferencesPatch({ followUpBehavior: "queue", baseFontSize: 18 });
+    await expect(loadPreferences()).resolves.toMatchObject({
+      followUpBehavior: "steer",
+      baseFontSize: 18,
+    });
+
+    await savePreferencesPatch({ settingsFeed: undefined });
+    const restored = await loadPreferences();
+    expect(restored).toMatchObject({ followUpBehavior: "queue", baseFontSize: 18 });
+    expect(restored).not.toHaveProperty("settingsFeed");
+  });
+
   it("falls back to secure storage when SQLite cannot save preferences", async () => {
     mocks.setDatabaseFailures(true, true);
     await expect(savePreferencesPatch({ baseFontSize: 19 })).resolves.toEqual({ baseFontSize: 19 });

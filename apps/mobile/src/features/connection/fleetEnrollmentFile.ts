@@ -160,7 +160,7 @@ async function readAndDeleteCacheCopy(file: CacheFile, maxBytes: number): Promis
   }
 }
 
-async function readStream(
+export async function readStream(
   body: ReadableStream<Uint8Array> | null,
   maxBytes: number,
 ): Promise<Uint8Array> {
