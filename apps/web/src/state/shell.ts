@@ -69,7 +69,13 @@ export const liveShellEnvironmentIdsAtom = Atom.make((get) => {
 
 export const allEnvironmentShellsBootstrappedAtom = Atom.make((get) => {
   const catalog = get(environmentCatalog.catalogValueAtom);
-  if (!catalog.isReady || !catalogHasExpectedPrimary(catalog, expectsPrimaryEnvironment())) {
+  if (
+    !catalog.isReady ||
+    !catalogHasExpectedPrimary(
+      get(environmentCatalog.unfilteredCatalogValueAtom),
+      expectsPrimaryEnvironment(),
+    )
+  ) {
     return false;
   }
   for (const environmentId of enabledEnvironmentIds(catalog)) {
@@ -117,12 +123,18 @@ function catalogHasExpectedPrimary(
 
 export function createAllEnvironmentProjectSnapshotsReadyAtom(input: {
   readonly catalogValueAtom: Atom.Atom<EnvironmentCatalogState>;
+  readonly unfilteredCatalogValueAtom: Atom.Atom<EnvironmentCatalogState>;
   readonly shellStateValueAtom: (environmentId: EnvironmentId) => Atom.Atom<EnvironmentShellState>;
   readonly requiresPrimaryEnvironment: boolean;
 }) {
   return Atom.make((get) => {
     const catalog = get(input.catalogValueAtom);
-    if (!catalogIsComplete(catalog, input.requiresPrimaryEnvironment)) return false;
+    if (
+      !catalog.isReady ||
+      !catalogIsComplete(get(input.unfilteredCatalogValueAtom), input.requiresPrimaryEnvironment)
+    ) {
+      return false;
+    }
     for (const environmentId of enabledEnvironmentIds(catalog)) {
       const shell = get(input.shellStateValueAtom(environmentId));
       if (shell.status !== "live" || Option.isNone(shell.snapshot)) return false;
@@ -134,6 +146,7 @@ export function createAllEnvironmentProjectSnapshotsReadyAtom(input: {
 export const allEnvironmentProjectSnapshotsReadyAtom =
   createAllEnvironmentProjectSnapshotsReadyAtom({
     catalogValueAtom: environmentCatalog.catalogValueAtom,
+    unfilteredCatalogValueAtom: environmentCatalog.unfilteredCatalogValueAtom,
     shellStateValueAtom: environmentShell.stateValueAtom,
     requiresPrimaryEnvironment: expectsPrimaryEnvironment(),
   });
@@ -145,7 +158,15 @@ export function expectsPrimaryEnvironment(): boolean {
 
 export const allReachableShellsLiveAtom = Atom.make((get) => {
   const catalog = get(environmentCatalog.catalogValueAtom);
-  if (!catalogIsComplete(catalog, expectsPrimaryEnvironment())) return false;
+  if (
+    !catalog.isReady ||
+    !catalogIsComplete(
+      get(environmentCatalog.unfilteredCatalogValueAtom),
+      expectsPrimaryEnvironment(),
+    )
+  ) {
+    return false;
+  }
   for (const environmentId of enabledEnvironmentIds(catalog)) {
     const shell = get(environmentShell.stateValueAtom(environmentId));
     if (shell.status === "live" && Option.isSome(shell.snapshot)) continue;
