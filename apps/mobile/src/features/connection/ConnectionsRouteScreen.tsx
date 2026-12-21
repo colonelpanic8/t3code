@@ -14,6 +14,7 @@ import { LocalEnvironmentList } from "./LocalEnvironmentList";
 import { PullRequestRoutingSettings } from "./PullRequestRoutingSettings";
 import { LinkedEnvironmentsSection } from "./LinkedEnvironmentsSection";
 import { LinkSeveralEnvironmentsAction } from "./LinkSeveralEnvironments";
+import { EnvironmentGroupsSettings } from "./EnvironmentGroupsSettings";
 
 export function ConnectionsRouteScreen() {
   const gt = useGT();
@@ -70,6 +71,7 @@ export function ConnectionsRouteScreen() {
           paddingTop: 16,
         }}
       >
+        <EnvironmentGroupsSettings />
         <View collapsable={false} className="gap-5">
           {pinnedEnvironments.length > 0 ? (
             <View collapsable={false} className="gap-3">
