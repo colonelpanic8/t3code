@@ -1,4 +1,7 @@
 import {
+  ClusterInfo,
+  ClusterInviteCreated,
+  ClusterInviteInfo,
   PeerLink,
   PeerLinkSummary,
   ProjectReadFileError,
@@ -6,6 +9,10 @@ import {
   WS_METHODS,
   type AuthEnvironmentScope,
   type AuthSessionState,
+  type ClusterId,
+  type ClusterInfo as ClusterInfoType,
+  type ClusterInviteCreated as ClusterInviteCreatedType,
+  type ClusterInviteInfo as ClusterInviteInfoType,
   type EnvironmentAuthorizationError,
   type EnvironmentId,
   type PeerLinkSummary as PeerLinkSummaryType,
@@ -32,6 +39,7 @@ import {
   type EnvironmentUnaryRpcTag,
 } from "../../src/rpc/client.ts";
 import { createCommandPermissions } from "../../src/state/commandPermissions.ts";
+import { createEnvironmentClusterAtoms } from "../../src/state/environmentClusters.ts";
 import type { EnvironmentProject } from "../../src/state/models.ts";
 import { createPeerLinkEnvironmentAtoms } from "../../src/state/peerLinks.ts";
 import { createProjectEnvironmentAtoms } from "../../src/state/projectCommands.ts";
@@ -52,6 +60,14 @@ const encodePeerLink = Schema.encodeSync(PeerLink);
 const encodePeerLinksList = Schema.encodeSync(
   Schema.Struct({ links: Schema.Array(PeerLinkSummary) }),
 );
+const encodeClusterInfo = Schema.encodeSync(ClusterInfo);
+const encodeClustersList = Schema.encodeSync(
+  Schema.Struct({ clusters: Schema.Array(ClusterInfo) }),
+);
+const encodeClusterInvites = Schema.encodeSync(
+  Schema.Struct({ invites: Schema.Array(ClusterInviteInfo) }),
+);
+const encodeClusterInviteCreated = Schema.encodeSync(ClusterInviteCreated);
 const encodeReadFileResult = Schema.encodeSync(ProjectReadFileResult);
 const encodeReadFileError = Schema.encodeSync(ProjectReadFileError);
 
@@ -71,6 +87,29 @@ type PeerLinksHost = {
   readonly linkPayloads: Array<unknown>;
   readonly unlinkPayloads: Array<unknown>;
 };
+type ClustersHost = {
+  clusters: ReadonlyArray<ClusterInfoType>;
+  invites: ReadonlyArray<ClusterInviteInfoType>;
+  readonly payloads: Array<{ readonly method: string; readonly payload: unknown }>;
+};
+type ClusterCommandRequest =
+  | {
+      readonly action: "create";
+      readonly input: EnvironmentRpcInput<typeof WS_METHODS.clustersCreate>;
+    }
+  | {
+      readonly action: "invite";
+      readonly input: EnvironmentRpcInput<typeof WS_METHODS.clustersInvite>;
+    }
+  | {
+      readonly action: "revokeInvite";
+      readonly input: { readonly inviteId: string; readonly cluster: ClusterId };
+    };
+const CLUSTER_COMMAND_METHODS = {
+  create: WS_METHODS.clustersCreate,
+  invite: WS_METHODS.clustersInvite,
+  revokeInvite: WS_METHODS.clustersRevokeInvite,
+} as const;
 type ProjectFilesHost = {
   readonly contents: Map<string, string>;
   readonly reads: Map<string, number>;
@@ -87,6 +126,7 @@ const makeRuntimeBundle = Effect.fn("CommandsStory.makeRuntimeBundle")(function*
     atomRuntime,
     sessions: createEnvironmentSessionAtoms(atomRuntime),
     peerLinks: createPeerLinkEnvironmentAtoms(atomRuntime),
+    clusters: createEnvironmentClusterAtoms(atomRuntime),
     projects: createProjectEnvironmentAtoms(atomRuntime, { projectAtom }),
   };
 });
@@ -102,6 +142,7 @@ const commandsStore = createStoryStore(() => ({
   sessionGates: new Map<EnvironmentId, SessionGate>(),
   pendingAuth: new Map<EnvironmentId, Fiber.Fiber<void, EnvironmentAuthorizationError>>(),
   peerLinksHosts: new Map<EnvironmentId, PeerLinksHost>(),
+  clustersHosts: new Map<EnvironmentId, ClustersHost>(),
   projectFilesHosts: new Map<EnvironmentId, ProjectFilesHost>(),
   pendingScratch: undefined as
     | Fiber.Fiber<Exit.Exit<EnvironmentProject, unknown>, never>
@@ -464,6 +505,109 @@ export const Commands = {
         if (options?.expectLinks !== undefined) {
           yield* expectPeerLinksList(state, ctx, hostRef, options.expectLinks);
         }
+      }),
+    ),
+
+  /**
+   * An environment with no clusters yet. Creating one makes `created`; inviting to it opens
+   * `openInvite` and answers `invited`; revoking closes it again.
+   */
+  serveClusters: (
+    hostRef: HostRef,
+    fixtures: {
+      readonly created: ClusterInfoType;
+      readonly invited: ClusterInviteCreatedType;
+      readonly openInvite: ClusterInviteInfoType;
+    },
+  ): StoryStep =>
+    step(`serve clusters RPCs on ${hostRef.environmentId}`, (state, ctx) => {
+      const host = state.host(hostRef);
+      const hostState: ClustersHost = { clusters: [], invites: [], payloads: [] };
+      ctx.clustersHosts.set(hostRef.environmentId, hostState);
+      const serve = (method: string, answer: () => unknown) =>
+        host.setRpcHandler(method, ({ socket, request }) =>
+          Effect.sync(() => {
+            hostState.payloads.push({ method, payload: request.payload });
+            socket.sendExitSuccess(request.id, answer());
+          }),
+        );
+      serve(WS_METHODS.clustersList, () => encodeClustersList({ clusters: hostState.clusters }));
+      serve(WS_METHODS.clustersInvites, () => encodeClusterInvites({ invites: hostState.invites }));
+      serve(WS_METHODS.clustersCreate, () => {
+        hostState.clusters = [fixtures.created];
+        return encodeClusterInfo(fixtures.created);
+      });
+      serve(WS_METHODS.clustersInvite, () => {
+        hostState.invites = [fixtures.openInvite];
+        return encodeClusterInviteCreated(fixtures.invited);
+      });
+      serve(WS_METHODS.clustersRevokeInvite, () => {
+        hostState.invites = [];
+        return { revoked: true };
+      });
+    }),
+
+  expectClusters: (hostRef: HostRef, expected: ReadonlyArray<ClusterInfoType>): StoryStep =>
+    check(`clusters list on ${hostRef.environmentId}`, (state, ctx) =>
+      Effect.gen(function* () {
+        const atom = ctx.runtime.clusters.list({ environmentId: hostRef.environmentId, input: {} });
+        mountOnce(state, ctx, `clusters:${hostRef.environmentId}`, atom);
+        expect(yield* awaitAtomSuccess(state.atomRegistry, atom)).toEqual({ clusters: expected });
+      }),
+    ),
+
+  expectClusterInvites: (
+    hostRef: HostRef,
+    cluster: ClusterId,
+    expected: ReadonlyArray<ClusterInviteInfoType>,
+  ): StoryStep =>
+    check(`open invitations to ${cluster} on ${hostRef.environmentId}`, (state, ctx) =>
+      Effect.gen(function* () {
+        const atom = ctx.runtime.clusters.invites({
+          environmentId: hostRef.environmentId,
+          input: { cluster },
+        });
+        mountOnce(state, ctx, `cluster-invites:${hostRef.environmentId}:${cluster}`, atom);
+        expect(yield* awaitAtomSuccess(state.atomRegistry, atom)).toEqual({ invites: expected });
+      }),
+    ),
+
+  /** Runs one cluster command. `sent` is what must reach the host when it differs from the input. */
+  clusterCommand: (
+    hostRef: HostRef,
+    request: ClusterCommandRequest,
+    options?: { readonly denied?: AuthEnvironmentScope; readonly sent?: unknown },
+  ): StoryStep =>
+    step(`clusters.${request.action} on ${hostRef.environmentId}`, (state, ctx) =>
+      Effect.gen(function* () {
+        const hostState = requireEntry(ctx.clustersHosts, hostRef.environmentId, "No clusters");
+        const environmentId = hostRef.environmentId;
+        const { create, invite, revokeInvite } = ctx.runtime.clusters;
+        const method = CLUSTER_COMMAND_METHODS[request.action];
+        const sent = () =>
+          hostState.payloads.filter((each) => each.method === method).map((each) => each.payload);
+        const before = sent().length;
+        const target = state.atomRegistry;
+        const exit = yield* Effect.exit(
+          request.action === "create"
+            ? Effect.asVoid(create.run(target, { environmentId, input: request.input }))
+            : request.action === "invite"
+              ? Effect.asVoid(invite.run(target, { environmentId, input: request.input }))
+              : Effect.asVoid(revokeInvite.run(target, { environmentId, input: request.input })),
+        );
+        if (options?.denied !== undefined) {
+          expect(exit._tag).toBe("Failure");
+          if (exit._tag === "Failure") {
+            expect(Cause.squash(exit.cause)).toMatchObject({
+              _tag: "EnvironmentAuthorizationError",
+              requiredPermission: options.denied,
+            });
+          }
+          expect(sent()).toHaveLength(before);
+          return;
+        }
+        expect(exit._tag).toBe("Success");
+        expect(sent().slice(before)).toEqual([options?.sent ?? request.input]);
       }),
     ),
 
