@@ -421,8 +421,10 @@ export function NewTaskDraftScreen(props: {
     }
     // Wait for usePreventRemove to disable before replacing, or the transfer guard swallows the fallback.
     const frame = requestAnimationFrame(() => {
+      const environmentId = props.initialProjectRef?.environmentId;
       navigation.dispatch(
         StackActions.replace("NewTaskProject", {
+          environmentId,
           incomingShareId: props.incomingShareId,
           draftId: pickerDraftId,
         }),
@@ -438,6 +440,7 @@ export function NewTaskDraftScreen(props: {
     pickerDraftId,
     props.incomingShareId,
     hasProject,
+    props.initialProjectRef?.environmentId,
   ]);
 
   const lastInitialProjectRefRef = useRef(props.initialProjectRef);
