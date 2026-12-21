@@ -7,11 +7,16 @@ import {
   AuthProvidersManageScope,
   AuthSettingsWriteScope,
   AuthSourceControlWriteScope,
+  AuthStandardClientScopes,
   AuthTerminalOperateScope,
+  ClusterId,
+  ClusterMemberKey,
   EnvironmentId,
   ScheduledTaskId,
   ThreadId,
   WS_METHODS,
+  type ClusterInfo,
+  type ClusterInviteInfo,
   type PeerLinkSummary,
 } from "@t3tools/contracts";
 import { describe, expect, it } from "@effect/vitest";
@@ -32,6 +37,7 @@ import {
   BearerConnectionRegistration,
 } from "../src/connection/catalog.ts";
 import { BearerConnectionTarget } from "../src/connection/model.ts";
+import { clusterInviteRequest } from "../src/cluster/environmentPresentation.ts";
 import * as EnvironmentSessions from "../src/state/environmentSessions.ts";
 import * as Story from "../testkit/story/Story.ts";
 
@@ -47,6 +53,42 @@ const PEER_SUMMARY: PeerLinkSummary = {
   lastReachedAt: null,
   lastError: null,
   status: "reachable",
+};
+
+const CLUSTER: ClusterInfo = {
+  cluster: ClusterId.make("cluster-personal"),
+  name: "personal",
+  standing: "member",
+  canAdmit: true,
+  holdsCreatingKey: true,
+  offer: "full-access",
+  managed: false,
+  sharedWith: [],
+  members: [
+    {
+      key: ClusterMemberKey.make("key-target"),
+      kind: "server",
+      environmentId: EnvironmentId.make("target"),
+      label: "Target Host",
+      serve: true,
+      reach: true,
+      admit: true,
+      access: "full-access",
+      urls: ["https://target.example.test"],
+      self: true,
+    },
+  ],
+  joinedAt: DateTime.makeUnsafe("2026-10-01T12:00:00Z"),
+};
+const OPEN_INVITE: ClusterInviteInfo = {
+  inviteId: "invite-1",
+  kind: "client",
+  serve: false,
+  reach: true,
+  admit: false,
+  access: "full-access",
+  usesLeft: 1,
+  expiresAt: DateTime.makeUnsafe("2026-10-01T13:00:00Z"),
 };
 
 describe("Spec: Command Permissions and Scope Enforcement", () => {
@@ -227,6 +269,68 @@ describe("Spec: Command Permissions and Scope Enforcement", () => {
         Commands.gateSession(target, [AuthOrchestrationOperateScope], { refresh: true }),
         Commands.expectAllowed(target, WS_METHODS.scheduledTasksDelete),
         Commands.releaseSessionGate(target, { awaitSettled: true }),
+      );
+    },
+  );
+
+  it.effect(
+    "requires a standard grant to admit members and rereads what each change touched",
+    () => {
+      const target = Commands.host("target", { label: "Target Host" });
+      const cluster = CLUSTER.cluster;
+      const deviceInvite = clusterInviteRequest({
+        cluster,
+        target: "client",
+        role: "provideOnly",
+        admit: true,
+        reusable: false,
+        ttlSeconds: 3_600,
+      });
+
+      return Story.make({ name: "environment-clusters", hosts: [target] })(
+        Commands.serveClusters(target, {
+          created: CLUSTER,
+          invited: {
+            inviteId: OPEN_INVITE.inviteId,
+            token: "t3cluster1.secret",
+            expiresAt: OPEN_INVITE.expiresAt,
+          },
+          openInvite: OPEN_INVITE,
+        }),
+        Commands.connect(target),
+        Commands.grant(target, [AuthAccessReadScope]),
+        Commands.expectClusters(target, []),
+        Commands.clusterCommand(
+          target,
+          { action: "create", input: { name: "personal" } },
+          { denied: AuthAccessWriteScope },
+        ),
+
+        Commands.grant(target, [AuthAccessReadScope, AuthAccessWriteScope]),
+        Commands.clusterCommand(
+          target,
+          { action: "invite", input: deviceInvite },
+          { denied: AuthOrchestrationReadScope },
+        ),
+        Commands.grant(target, AuthStandardClientScopes),
+        Commands.clusterCommand(target, { action: "create", input: { name: "personal" } }),
+        Commands.expectClusters(target, [CLUSTER]),
+
+        // A device only reaches, so the machine-only choices left on the form are not sent.
+        Commands.expectClusterInvites(target, cluster, []),
+        Commands.clusterCommand(
+          target,
+          { action: "invite", input: deviceInvite },
+          { sent: { cluster, for: "client", reusable: false, ttlSeconds: 3_600 } },
+        ),
+        Commands.expectClusterInvites(target, cluster, [OPEN_INVITE]),
+
+        Commands.clusterCommand(
+          target,
+          { action: "revokeInvite", input: { inviteId: OPEN_INVITE.inviteId, cluster } },
+          { sent: { inviteId: OPEN_INVITE.inviteId } },
+        ),
+        Commands.expectClusterInvites(target, cluster, []),
       );
     },
   );

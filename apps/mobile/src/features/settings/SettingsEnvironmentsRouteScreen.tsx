@@ -13,6 +13,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 
 import { SettingsScreen } from "./components/SettingsScreen";
 import { CloudEnvironmentRows } from "../connection/CloudEnvironmentRows";
+import { ClustersSection } from "../connection/ClustersSection";
 import { LocalEnvironmentList } from "../connection/LocalEnvironmentList";
 import { FleetEnrollmentKeySettings } from "../connection/FleetEnrollmentKeySettings";
 import { PullRequestRoutingSettings } from "../connection/PullRequestRoutingSettings";
@@ -208,6 +209,7 @@ export function SettingsEnvironmentsRouteScreen() {
               }
             : {})}
         />
+        <ClustersSection />
         <PullRequestRoutingSettings />
         <FleetEnrollmentKeySettings />
         <SettingsFeedSection />
