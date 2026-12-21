@@ -29,7 +29,7 @@ import { environmentSession, useEnvironmentScope, readEnvironmentScope } from ".
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useRemoteConnections } from "../../state/use-remote-environment-registry";
 import { ConnectionEnvironmentRow } from "../connection/ConnectionEnvironmentRow";
-import { EnvironmentClustersSection } from "../connection/EnvironmentClustersSection";
+import { ClustersPointer } from "../connection/ClustersPointer";
 import { EnvironmentRoutesSection } from "./EnvironmentRoutesSection";
 import { OutdatedServerUpdateSection } from "./OutdatedServerUpdateSection";
 import { ListActionRow as SettingsActionRow } from "../../components/ui/ListActionRow";
@@ -286,11 +286,8 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
               </Text>
             ) : null}
             {notice ? <Text className="px-2 text-sm text-foreground-muted">{notice}</Text> : null}
-            {connected && !outdated ? (
-              <EnvironmentClustersSection
-                environmentId={environmentId}
-                environmentLabel={environment.environmentLabel}
-              />
+            {connected && !outdated && config?.environment.capabilities.clusters === true ? (
+              <ClustersPointer />
             ) : null}
             {config && !outdated ? (
               <>
