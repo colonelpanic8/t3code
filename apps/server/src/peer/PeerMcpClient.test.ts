@@ -78,6 +78,10 @@ const layerFixedPeerLink = (
         }),
       recordOutcome: () => Effect.void,
       recordExpiry: () => Effect.void,
+      adopt: () => Effect.die("unused"),
+      tokenNames: Effect.succeed(new Map()),
+      reach: () => Effect.die("unused"),
+      http: Effect.die("unused"),
       ...overrides,
     }),
   );
@@ -283,6 +287,41 @@ it.effect("renews a missing peer session once and reuses its replacement", () =>
       "renewed",
       "renewed",
     ]);
+  }),
+);
+
+it.effect("calls again with the new token when the link was just made again", () =>
+  Effect.gen(function* () {
+    const sent: Array<string | undefined> = [];
+    const http = HttpClient.make((request) =>
+      Effect.sync(() => {
+        const token = request.headers.authorization;
+        sent.push(token);
+        return HttpClientResponse.fromWeb(
+          request,
+          token === "Bearer new"
+            ? new Response(probeResult, { headers: { "mcp-session-id": "session" } })
+            : new Response("", { status: 401 }),
+        );
+      }),
+    );
+    const linkOf = yield* Layer.build(layerFixedPeerLink(descriptorOf("environment-box", "Box")));
+    const { resolve } = Context.get(linkOf, PeerLinks.PeerLinks);
+    const tokens = ["old", "new", "old", "old"];
+    const outcomes: Array<string | null> = [];
+    const probe = yield* probeThrough(http, {
+      resolve: (id) =>
+        resolve(id).pipe(Effect.map((link) => ({ ...link, token: tokens.shift()! }))),
+      recordOutcome: (_, outcome) => Effect.sync(() => outcomes.push(outcome.error)),
+    });
+    expect(yield* probe).toEqual({ modes: "approval-required/plan" });
+    expect(sent).toEqual(["Bearer old", "Bearer new", "Bearer new", "Bearer new"]);
+
+    // The same token refused again is a revoked link, not a renewed one.
+    const revoked = yield* probe.pipe(Effect.flip);
+    expect(revoked.code).toBe("capability_denied");
+    expect(sent).toHaveLength(5);
+    expect(outcomes).toEqual([null, revoked.message]);
   }),
 );
 
