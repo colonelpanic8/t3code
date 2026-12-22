@@ -122,6 +122,15 @@ class PeerGatewayError extends Schema.TaggedError<PeerGatewayError>()("PeerGatew
   toolRequestSent: Schema.Boolean,
 }) {}
 
+/** The peer refused the link's token, so nothing ran there. */
+class PeerTokenRefused extends Schema.TaggedError<PeerTokenRefused>()("PeerTokenRefused", {}) {}
+
+const linkRefused = new OrchestratorMcpFailure({
+  code: "capability_denied",
+  message:
+    "The linked environment no longer accepts this link. It may have been revoked there; link it again.",
+});
+
 /** A peer link problem, as the agent that asked hears it. */
 const fromLinkError = (error: PeerLinkError) =>
   error.reason === "unreachable"
@@ -217,13 +226,11 @@ const make = Effect.gen(function* () {
       if (initialized.status >= 500) {
         return yield* new PeerGatewayError({ status: initialized.status, toolRequestSent: false });
       }
+      if (initialized.status === 401) return yield* new PeerTokenRefused();
       if (initialized.status !== 200 || sessionId === undefined) {
         return yield* new OrchestratorMcpFailure({
-          code: initialized.status === 401 ? "capability_denied" : "orchestration_error",
-          message:
-            initialized.status === 401
-              ? "The linked environment no longer accepts this link. It may have been revoked there; link it again."
-              : `The linked environment refused to start an MCP session (HTTP ${initialized.status}).`,
+          code: "orchestration_error",
+          message: `The linked environment refused to start an MCP session (HTTP ${initialized.status}).`,
         });
       }
       yield* recordLinkExpiry(link, initialized.headers);
@@ -251,7 +258,6 @@ const make = Effect.gen(function* () {
 
   const call: PeerMcpClient["Service"]["call"] = Effect.fn("PeerMcpClient.call")(
     function* (input) {
-      const resolved = yield* links.resolve(input.environmentId);
       const limitHeader = {
         [McpInvocationContext.MODE_LIMIT_HEADER]: `${input.limits.runtimeMode}/${input.limits.interactionMode}`,
       };
@@ -275,47 +281,59 @@ const make = Effect.gen(function* () {
           `${PeerLinks.LINK_CLIENT_NAME_PREFIX}${(yield* environment.getDescriptor).label}`.toWellFormed(),
         ),
       };
-      const sessionKey = `${input.environmentId} ${resolved.url}`;
-      const callOnce = (sessionId: string) =>
-        post(
-          resolved.url,
-          resolved.token,
-          {
-            jsonrpc: "2.0",
-            id: 1,
-            method: "tools/call",
-            params: { name: input.tool, arguments: input.arguments },
-          },
-          {
-            ...limitHeader,
-            ...senderHeader,
-            ...(input.questionCursor === undefined
-              ? {}
-              : { [McpInvocationContext.QUESTION_CURSOR_HEADER]: input.questionCursor }),
-            ...labelHeader,
-            "mcp-session-id": sessionId,
-            "mcp-protocol-version": PROTOCOL_VERSION,
-          },
-        );
-      const existing = (yield* Ref.get(sessions)).get(sessionKey);
-      const sessionId = existing ?? (yield* openSession(resolved, limitHeader));
-      // The initialized session outlives a tool request, including a long wait or cancellation.
-      if (existing === undefined) {
-        yield* Ref.update(sessions, (current) => new Map(current).set(sessionKey, sessionId));
-      }
-      let response = yield* callOnce(sessionId);
-      if (response.status === 404) {
-        const renewed = yield* openSession(resolved, limitHeader);
-        yield* Ref.update(sessions, (current) => new Map(current).set(sessionKey, renewed));
-        response = yield* callOnce(renewed);
-      }
-      if (response.status === 401) {
-        return yield* new OrchestratorMcpFailure({
-          code: "capability_denied",
-          message:
-            "The linked environment no longer accepts this link. It may have been revoked there; link it again.",
-        });
-      }
+      const send = Effect.fnUntraced(function* (resolved: PeerLinks.ResolvedPeerLink) {
+        const sessionKey = `${input.environmentId} ${resolved.url}`;
+        const callOnce = (sessionId: string) =>
+          post(
+            resolved.url,
+            resolved.token,
+            {
+              jsonrpc: "2.0",
+              id: 1,
+              method: "tools/call",
+              params: { name: input.tool, arguments: input.arguments },
+            },
+            {
+              ...limitHeader,
+              ...senderHeader,
+              ...(input.questionCursor === undefined
+                ? {}
+                : { [McpInvocationContext.QUESTION_CURSOR_HEADER]: input.questionCursor }),
+              ...labelHeader,
+              "mcp-session-id": sessionId,
+              "mcp-protocol-version": PROTOCOL_VERSION,
+            },
+          );
+        const existing = (yield* Ref.get(sessions)).get(sessionKey);
+        const sessionId = existing ?? (yield* openSession(resolved, limitHeader));
+        // The initialized session outlives a tool request, including a long wait or cancellation.
+        if (existing === undefined) {
+          yield* Ref.update(sessions, (current) => new Map(current).set(sessionKey, sessionId));
+        }
+        let response = yield* callOnce(sessionId);
+        if (response.status === 404) {
+          const renewed = yield* openSession(resolved, limitHeader);
+          yield* Ref.update(sessions, (current) => new Map(current).set(sessionKey, renewed));
+          response = yield* callOnce(renewed);
+        }
+        if (response.status === 401) return yield* new PeerTokenRefused();
+        return { resolved, response };
+      });
+      const first = yield* links.resolve(input.environmentId);
+      const { resolved, response } = yield* send(first).pipe(
+        // Making the link again ends the old token, which this call may have read just before.
+        Effect.catchTags({
+          PeerTokenRefused: (refused) =>
+            links
+              .resolve(input.environmentId)
+              .pipe(
+                Effect.flatMap((latest) =>
+                  latest.token === first.token ? Effect.fail(refused) : send(latest),
+                ),
+              ),
+        }),
+        Effect.catchTags({ PeerTokenRefused: () => Effect.fail(linkRefused) }),
+      );
       if (response.status === 403) return yield* linkedEnvironmentsOffThere;
       if (response.status >= 500) {
         return yield* new PeerGatewayError({ status: response.status, toolRequestSent: true });
