@@ -178,6 +178,8 @@ export interface ManagedPeerLinkRow {
  * also carries the fingerprint of the entry it was made from.
  */
 const MANAGED_SECRET_PREFIX = "managed-peer-link-";
+/** Names the token of a link a trust cluster made and keeps, so a managed file leaves it alone. */
+export const CLUSTER_SECRET_PREFIX = "cluster-peer-link-";
 const managedFingerprintOf = (secretName: string) => {
   if (!secretName.startsWith(MANAGED_SECRET_PREFIX)) return undefined;
   const [fingerprint] = secretName.slice(MANAGED_SECRET_PREFIX.length).split("-");
@@ -310,13 +312,9 @@ const make = Effect.gen(function* () {
   const disabled = managedCapabilityDenial(serverSettings.managedPolicy, "linkedEnvironments");
 
   /** A fresh name for one link's token; the row records it. */
-  const newSecretName = (managedFingerprint: string | undefined) =>
+  const newSecretName = (prefix: string) =>
     random.randomBytes(16).pipe(
-      Effect.map((bytes) =>
-        managedFingerprint === undefined
-          ? `peer-link-${Hex.encode(bytes)}`
-          : `${MANAGED_SECRET_PREFIX}${managedFingerprint}-${Hex.encode(bytes)}`,
-      ),
+      Effect.map((bytes) => `${prefix}${Hex.encode(bytes)}`),
       Effect.orDie,
     );
 
@@ -650,15 +648,26 @@ const make = Effect.gen(function* () {
       lastReachedAt: now,
       lastError: null,
     };
-    yield* store(linked, issued.access_token);
+    yield* store(
+      linked,
+      issued.access_token,
+      yield* newSecretName(
+        options?.managedFingerprint === undefined
+          ? "peer-link-"
+          : `${MANAGED_SECRET_PREFIX}${options.managedFingerprint}-`,
+      ),
+    );
     return { link: linked, alreadyLinked: false };
   });
 
   /** Saves a link and its token, replacing and ending any link to the same peer. */
-  const store = Effect.fn("PeerLinks.store")(function* (linked: PeerLink, accessToken: string) {
+  const store = Effect.fn("PeerLinks.store")(function* (
+    linked: PeerLink,
+    accessToken: string,
+    secretName: string,
+  ) {
     // The token goes under a name of its own before the row points at it,
     // so the row and its token are replaced together.
-    const secretName = yield* newSecretName(options?.managedFingerprint);
     yield* secrets
       .set(secretName, new TextEncoder().encode(accessToken))
       .pipe(Effect.catch(failStorage));
@@ -734,7 +743,7 @@ const make = Effect.gen(function* () {
       lastReachedAt: now,
       lastError: null,
     };
-    yield* store(linked, input.token);
+    yield* store(linked, input.token, yield* newSecretName(CLUSTER_SECRET_PREFIX));
     return linked;
   });
 

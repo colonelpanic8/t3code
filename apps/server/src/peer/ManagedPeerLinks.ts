@@ -12,6 +12,7 @@ import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
@@ -66,7 +67,8 @@ const RECONCILE_SCHEDULE = Schedule.spaced(Duration.minutes(5));
 /**
  * Keeps the links `T3CODE_MANAGED_PEER_LINKS_FILE` lists. The file owns them: an entry is linked
  * again when it changes or its link nears expiry, and a link whose entry is gone (all of them when
- * no file is set) is unlinked. Links made by hand are left alone.
+ * no file is set) is unlinked. Links made by hand are left alone, and so is a trust cluster's
+ * link until it lapses.
  */
 export class ManagedPeerLinks extends Context.Service<
   ManagedPeerLinks,
@@ -123,11 +125,27 @@ const make = Effect.gen(function* () {
     return file.links;
   });
 
+  const heldByCluster = Effect.fnUntraced(function* (
+    environmentId: EnvironmentId,
+    tokenNames: ReadonlyMap<EnvironmentId, string>,
+  ) {
+    if (!tokenNames.get(environmentId)?.startsWith(PeerLinks.CLUSTER_SECRET_PREFIX)) return false;
+    const stored = yield* links.get(environmentId);
+    return (
+      Option.isSome(stored) && DateTime.isGreaterThan(stored.value.expiresAt, yield* DateTime.now)
+    );
+  });
+
   const linkEntry = Effect.fn("ManagedPeerLinks.linkEntry")(function* (
     entry: ManagedPeerLinkEntry,
     managed: ReadonlyMap<EnvironmentId, PeerLinks.ManagedPeerLinkRow>,
+    tokenNames: ReadonlyMap<EnvironmentId, string>,
     renewBy: DateTime.Utc,
   ) {
+    const byCluster = yield* heldByCluster(entry.environmentId, tokenNames).pipe(
+      Effect.mapError((error) => error.message),
+    );
+    if (byCluster) return "unchanged" as const;
     const pairingCode = yield* readSecret(entry.pairingCode);
     const fingerprint = yield* fingerprintOf(entry, pairingCode);
     const current = managed.get(entry.environmentId);
@@ -169,11 +187,12 @@ const make = Effect.gen(function* () {
     const managed = new Map(
       (yield* links.listManaged).map((row) => [row.environmentId, row] as const),
     );
+    const tokenNames = yield* links.tokenNames;
     const renewBy = DateTime.addDuration(yield* DateTime.now, RENEW_BEFORE);
     const outcomes = yield* Effect.forEach(
       entries,
       (entry) =>
-        linkEntry(entry, managed, renewBy).pipe(
+        linkEntry(entry, managed, tokenNames, renewBy).pipe(
           Effect.result,
           Effect.map((result) => ({ environmentId: entry.environmentId, result })),
         ),

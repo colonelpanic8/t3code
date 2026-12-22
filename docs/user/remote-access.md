@@ -292,8 +292,9 @@ environments must be on for both machines.
 The server applies the file at startup and every few minutes after. It links a
 listed machine once it answers, links again when its entry or credential
 changes or the link nears expiry, and removes a link whose entry you delete,
-or every one when the variable is unset. Links made by hand are left alone. If
-the file cannot be read, nothing changes and the server log says why. Revoking
+or every one when the variable is unset. Links made by hand are left alone. A
+trust cluster both machines are in takes over the file's link, and the file
+makes one again only if the cluster's lapses or ends. If the file cannot be read, nothing changes and the server log says why. Revoking
 the enrollment credential on the other machine stops new links; also revoke
 the existing link there in **Settings → Sharing & access**.
 
