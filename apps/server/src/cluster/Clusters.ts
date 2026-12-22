@@ -33,6 +33,7 @@ import {
   evaluateCluster,
   fitClusterStatusReport,
   generateClusterPrivateKey,
+  narrowerClusterAccess,
   readClusterExchangeGrant,
   readClusterRecord,
   readClusterRequest,
@@ -1237,6 +1238,20 @@ const make = Effect.gen(function* () {
     `.pipe(Effect.catch(failStorage));
   });
 
+  /** The cluster takes over a link the fleet file made, unless it would give less access. */
+  const mayReplaceFleetLink = Effect.fnUntraced(function* (
+    environmentId: EnvironmentId,
+    tokenName: string,
+    self: ClusterMember,
+    target: ClusterMember,
+  ) {
+    if (!tokenName.startsWith(FLEET_LINK_SECRET_PREFIX)) return false;
+    const stored = yield* links.get(environmentId).pipe(Effect.option, Effect.map(Option.flatten));
+    if (Option.isNone(stored)) return false;
+    const granted = narrowerClusterAccess(self.access, target.offer ?? "full-access");
+    return narrowerClusterAccess(granted, stored.value.access) === stored.value.access;
+  });
+
   const reconcileOne = Effect.fn("Clusters.reconcileOne")(function* (row: MembershipRow) {
     const membership = toMembership(row);
     const cluster = membership.cluster;
@@ -1373,7 +1388,15 @@ const make = Effect.gen(function* () {
           if (urls.length === 0) return;
           const mine = owned.get(environmentId);
           // A link made by hand, or kept by another cluster, is left as it is.
-          if (mine === undefined ? tokenNames.has(environmentId) : mine.cluster_id !== cluster) {
+          if (mine === undefined) {
+            const tokenName = tokenNames.get(environmentId);
+            if (
+              tokenName !== undefined &&
+              !(yield* mayReplaceFleetLink(environmentId, tokenName, current, member))
+            ) {
+              return;
+            }
+          } else if (mine.cluster_id !== cluster) {
             return;
           }
           if (mine !== undefined) {
