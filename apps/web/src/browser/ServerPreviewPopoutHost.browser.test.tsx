@@ -1,4 +1,5 @@
-import { EnvironmentId, PREVIEW_POPOUT_WINDOW_NAME, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { PREVIEW_POPOUT_WINDOW_NAME } from "@t3tools/contracts/preview";
 import { createContext, useEffect } from "react";
 import { expect, it, vi } from "vite-plus/test";
 
