@@ -1,9 +1,6 @@
-import type {
-  ModelSelection,
-  ProviderOptionDescriptor,
-  ServerProvider,
-  ServerProviderModel,
-} from "@t3tools/contracts";
+import type { ProviderOptionDescriptor } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerProvider, ServerProviderModel } from "@t3tools/contracts/server";
 import * as Schema from "effect/Schema";
 
 import { stop } from "./assistant-outcome";

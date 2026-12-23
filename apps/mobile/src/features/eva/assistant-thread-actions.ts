@@ -9,13 +9,13 @@ import {
   deriveThreadQueueWorkflowState,
   resolveActiveThreadRun,
 } from "@t3tools/client-runtime/state/thread-workflows";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import {
   ProviderApprovalDecision,
   ProviderInteractionMode,
   RuntimeMode,
-  type OrchestrationV2ThreadProjection,
-  type ServerProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import * as Schema from "effect/Schema";
 
 import { assistantRequestIds } from "./assistant-ids";

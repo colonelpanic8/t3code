@@ -3,13 +3,13 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   DEFAULT_PROVIDER_INTERACTION_MODE,
   DEFAULT_RUNTIME_MODE,
   ProviderInteractionMode,
   RuntimeMode,
-  type ModelSelection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
 import * as Schema from "effect/Schema";
 
 import { assistantThreadRow, type AssistantThreadRow } from "./assistant-catalog";

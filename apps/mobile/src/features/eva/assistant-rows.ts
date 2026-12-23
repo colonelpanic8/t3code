@@ -4,7 +4,8 @@ import {
   deriveThreadQueueWorkflowState,
   resolveActiveThreadRun,
 } from "@t3tools/client-runtime/state/thread-workflows";
-import type { OrchestrationV2ThreadProjection, ServerProvider } from "@t3tools/contracts";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 import { threadLastActivityAt, threadStatus } from "./assistant-catalog";
 import { describeModelOptions } from "./assistant-models";
