@@ -1,8 +1,5 @@
-import type {
-  ComposerShortcutHintsTrigger,
-  KeybindingCommand,
-  ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
+import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import type { ComposerShortcutHintsTrigger } from "@t3tools/contracts/settings";
 import { type RefObject, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
