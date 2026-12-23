@@ -1,4 +1,4 @@
-import type { AgentProfileId } from "@t3tools/contracts";
+import type { AgentProfileId } from "@t3tools/contracts/orchestrationV2";
 import { useGT } from "gt-react";
 import { UserRoundCogIcon } from "lucide-react";
 import { memo } from "react";
