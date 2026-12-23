@@ -1,4 +1,4 @@
-import { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts";
+import { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 
