@@ -5,7 +5,6 @@ import * as TerminalManager from "../terminal/Manager.ts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import type { ThreadToolOverrides } from "@t3tools/contracts/agentTools";
 import {
-  type AgentProfileId,
   CommandId,
   ProjectId,
   ThreadId,
@@ -17,6 +16,7 @@ import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { GitCommandError } from "@t3tools/contracts/git";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type {
+  AgentProfileId,
   OrchestrationV2Actor,
   OrchestrationV2CreationSource,
   OrchestrationV2DelegatedFrom,

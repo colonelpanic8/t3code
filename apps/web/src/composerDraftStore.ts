@@ -23,7 +23,6 @@ import {
   SnapShotSource,
 } from "@t3tools/contracts/chatAttachment";
 import {
-  AgentProfileId,
   ResponseContextRecord,
   ElementContextDetails,
   ThreadContextRecord,
@@ -41,7 +40,7 @@ import {
   ProviderOptionSelections,
 } from "@t3tools/contracts/model";
 import { ModelSelection } from "@t3tools/contracts/modelSelection";
-import { ThreadGroup, sameThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import { AgentProfileId, ThreadGroup, sameThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import {
   defaultInstanceIdForDriver,
   ProviderInstanceId,
