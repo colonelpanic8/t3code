@@ -1,5 +1,4 @@
 import {
-  type ComposerShortcutHintsTrigger,
   type KeybindingCommand,
   type KeybindingShortcut,
   type KeybindingWhenNode,
@@ -10,6 +9,7 @@ import {
   MODEL_PICKER_JUMP_KEYBINDING_COMMANDS,
   THREAD_JUMP_KEYBINDING_COMMANDS,
 } from "@t3tools/contracts/keybindings";
+import type { ComposerShortcutHintsTrigger } from "@t3tools/contracts/settings";
 import {
   createKeybindingShortcutMatcher,
   duplicateSymbolLetterKey,
