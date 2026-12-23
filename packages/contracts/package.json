@@ -32,6 +32,7 @@
     "./editor": "./src/editor.ts",
     "./environment": "./src/environment.ts",
     "./environmentConnectHttp": "./src/environmentConnectHttp.ts",
+    "./environmentGroups": "./src/environmentGroups.ts",
     "./environmentHttp": "./src/environmentHttp.ts",
     "./filesystem": "./src/filesystem.ts",
     "./git": "./src/git.ts",
