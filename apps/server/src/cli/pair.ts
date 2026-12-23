@@ -2,9 +2,9 @@ import { type AuthEnvironmentScope, AuthStandardClientScopes } from "@t3tools/co
 import { PortSchema } from "@t3tools/contracts/baseSchemas";
 import {
   ExecutionEnvironmentDescriptor,
-  type LocalServerPairCommandOutput,
   ORCHESTRATION_PROTOCOL_VERSION,
 } from "@t3tools/contracts/environment";
+import type { LocalServerPairCommandOutput } from "@t3tools/contracts/localServerDiscovery";
 import { resolveWorktreeT3Home } from "@t3tools/shared/devHome";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { formatHostForUrl, isWildcardHost } from "@t3tools/shared/hostClassification";
