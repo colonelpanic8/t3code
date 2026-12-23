@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import { ClusterId, EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ClusterId } from "@t3tools/contracts/cluster";
 import { encodeClusterInvite } from "@t3tools/shared/cluster";
 
 import { clusterInviteFromQr, clusterInviteRequest } from "./environmentPresentation.ts";

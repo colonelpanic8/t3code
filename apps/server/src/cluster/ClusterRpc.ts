@@ -1,6 +1,5 @@
 import {
   ClusterManageError,
-  WS_METHODS,
   type ClusterConfigureInput,
   type ClusterCreateInput,
   type ClusterEnvironmentJoinInput,
@@ -11,7 +10,8 @@ import {
   type ClusterRemoveMemberInput,
   type ClusterShareInput,
   type ClusterUnshareInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cluster";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 

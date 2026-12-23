@@ -1,10 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import {
-  type ClusterId,
-  type ClusterRecordId,
-  type ClusterSignedRecord,
-  EnvironmentId,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ClusterId, ClusterRecordId, ClusterSignedRecord } from "@t3tools/contracts/cluster";
 import {
   type SoftwareClusterSigner,
   clusterIdOf,

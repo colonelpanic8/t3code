@@ -1,5 +1,6 @@
 import { p256 } from "@noble/curves/nist";
 import { sha256 } from "@noble/hashes/sha2";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   CLUSTER_INVITE_PREFIX,
   type ClusterAdmission,
@@ -19,8 +20,7 @@ import {
   type ClusterSignedRecord,
   CLUSTER_STATUS_MAX_REACHES,
   type ClusterStatusReport,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cluster";
 import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Option from "effect/Option";

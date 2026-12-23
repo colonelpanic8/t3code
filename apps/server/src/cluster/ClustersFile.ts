@@ -1,4 +1,5 @@
-import { AuthMcpClientAccess, type ClusterId } from "@t3tools/contracts";
+import { AuthMcpClientAccess } from "@t3tools/contracts/auth";
+import type { ClusterId } from "@t3tools/contracts/cluster";
 import { decodeClusterInvite } from "@t3tools/shared/cluster";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";

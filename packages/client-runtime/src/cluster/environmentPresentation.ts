@@ -3,7 +3,7 @@ import type {
   ClusterInviteInfo,
   ClusterMemberInfo,
   ClusterServerRole,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cluster";
 import { decodeClusterInvite } from "@t3tools/shared/cluster";
 import { mSource, msg } from "gt-i18n";
 import * as Option from "effect/Option";

@@ -1,5 +1,5 @@
 import { createEnvironmentClusterAtoms } from "@t3tools/client-runtime/state/environmentClusters";
-import { AuthAccessReadScope } from "@t3tools/contracts";
+import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 import { useEnvironments } from "./environments";

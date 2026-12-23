@@ -1,7 +1,7 @@
-import { WS_METHODS } from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 
 import { descriptorOf } from "../peer/PeerLinks.testkit.ts";
 import * as ClusterRpc from "./ClusterRpc.ts";
