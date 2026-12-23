@@ -1,6 +1,5 @@
 import { Box3, Vector3 } from "three";
 
-/** Fit the current assembly, with independent framing dynamics so a leaf pivot does not drag it off-screen. */
 export function createDeviceFraming() {
   const center = new Vector3();
   const target = new Vector3();
@@ -15,11 +14,22 @@ export function createDeviceFraming() {
   let initialized = false;
   let moving = false;
   let held = false;
+  const snap = () => {
+    center.copy(target);
+    distance = targetDistance;
+    velocity.set(0, 0, 0);
+    distanceVelocity = 0;
+    moving = false;
+  };
   const advance = (now: number, immediate = false) => {
     if (held) return false;
     const dt = Math.max(0, (now - at) / 1000);
     at = now;
     if (!moving) return false;
+    if (immediate) {
+      snap();
+      return true;
+    }
     const omega = 14;
     const decay = Math.exp(-omega * dt);
     const error = center.clone().sub(target);
@@ -35,13 +45,7 @@ export function createDeviceFraming() {
       velocity.length() > 0.005 ||
       Math.abs(distance - targetDistance) > 0.0005 ||
       Math.abs(distanceVelocity) > 0.005;
-    if (immediate || !moving) {
-      center.copy(target);
-      distance = targetDistance;
-      velocity.set(0, 0, 0);
-      distanceVelocity = 0;
-      moving = false;
-    }
+    if (!moving) snap();
     return true;
   };
   return {
@@ -57,12 +61,16 @@ export function createDeviceFraming() {
       const size = bounds.getSize(new Vector3());
       targetDistance = Math.max(1, Math.max(size.x / tanX, size.y / tanY) * 0.565 + bounds.max.z);
       moving = true;
-      advance(now, immediate || !initialized);
+      if (immediate || !initialized) {
+        at = now;
+        snap();
+      } else {
+        advance(now);
+      }
       initialized = true;
     },
     advance,
     distance() {
-      // Spring lag must never clip the fitted assembly.
       const clearance = Math.max(
         Math.abs(bounds.min.x - center.x) / tanX,
         Math.abs(bounds.max.x - center.x) / tanX,

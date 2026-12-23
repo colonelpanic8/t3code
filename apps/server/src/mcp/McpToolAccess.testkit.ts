@@ -1,25 +1,19 @@
-import {
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
-  ProjectId,
-  type ProviderInteractionMode,
-  ProviderInstanceId,
-  RunId,
-  type RuntimeMode,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { ProjectId, RunId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2ThreadProjection,
+  OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
+import * as McpToolkitSupport from "../../testkit/McpToolkitSupport.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
 
 const EPOCH = DateTime.makeUnsafe("2026-01-01T00:00:00.000Z");
 
-/**
- * A thread in the middle of a turn on the `codex` instance: the shape the
- * access gate reads for a thread caller, and for the threads a caller targets.
- */
 export const liveThreadShell = (
   id: ThreadId,
   modes: {
@@ -63,19 +57,18 @@ export const liveThreadShell = (
   };
 };
 
-/**
- * `ThreadManagementService` that answers only the access gate's lookups,
- * every thread a live full-access one. For tests of a tool rather than of who
- * may call it.
- */
-export const liveThreadsLayer = Layer.mock(ThreadManagement.ThreadManagementService)({
-  getThreadShell: (threadId) => Effect.succeed(liveThreadShell(threadId)),
-});
+export const liveThreadsLayer = Layer.effect(
+  ThreadManagement.ThreadManagementService,
+  Effect.map(ThreadManagement.ThreadManagementService, (real) =>
+    ThreadManagement.ThreadManagementService.of({
+      ...real,
+      getThreadShell: (threadId) => Effect.succeed(liveThreadShell(threadId)),
+    }),
+  ),
+).pipe(
+  Layer.provide(McpToolkitSupport.makeMcpTestBaseLayer({ name: "mcp-tool-access-live-threads" })),
+);
 
-/**
- * The thread of `shell` with no runs, messages or other records: what a
- * caller looks like once its turn has ended.
- */
 export const idleThreadProjection = (
   shell: OrchestrationV2ThreadShell,
 ): OrchestrationV2ThreadProjection => {

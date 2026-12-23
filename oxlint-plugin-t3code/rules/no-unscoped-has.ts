@@ -13,12 +13,15 @@ const ANCESTOR_PREFIX_PATTERN = /(?:^|:)in-$/u;
 const ATTRIBUTE_PREFIX_PATTERN = /(?:^|:)(?:data|aria)-$/u;
 const QUOTED_PATTERN = /(["'])(?:\\.|(?!\1).)*\1/gu;
 
-// A variant's closing bracket is followed by ":" or a group/peer name like "/row:".
+// These style another element than the one with the :has(), e.g. [.x:has(...)~&].
+const GROUP_HAS_PREFIX_PATTERN = /(?:^|:)(?:group|peer)-has-$/u;
+const SIBLING_PATTERN = /^\s*[~+]\s*&/u;
+const NEGATED_POSITION_PATTERN = /:not\([^()]*:(?:empty|(?:first|last|only|nth)-)/u;
+
 const VARIANT_END_PATTERN = /^(?:\/[\w-]+)?:/u;
 
-/** Tailwind arbitrary variants in a class token: top-level `[...]` groups used as variants. */
-function variantGroups(token: string): { prefix: string; group: string }[] {
-  const groups: { prefix: string; group: string }[] = [];
+function variantGroups(token: string): { prefix: string; group: string; relative: string }[] {
+  const groups: { prefix: string; group: string; relative: string }[] = [];
   let depth = 0;
   let start = -1;
   for (let index = 0; index < token.length; index++) {
@@ -29,14 +32,18 @@ function variantGroups(token: string): { prefix: string; group: string }[] {
     } else if (char === "]" && depth > 0) {
       depth--;
       if (depth === 0 && VARIANT_END_PATTERN.test(token.slice(index + 1))) {
-        groups.push({ prefix: token.slice(0, start - 1), group: token.slice(start, index) });
+        const prefix = token.slice(0, start - 1);
+        if (ATTRIBUTE_PREFIX_PATTERN.test(prefix)) continue;
+        const group = token.slice(start, index);
+        // Tailwind writes spaces as "_".
+        const relative = group.toLowerCase().replace(QUOTED_PATTERN, '""').replaceAll("_", " ");
+        groups.push({ prefix, group, relative });
       }
     }
   }
   return groups;
 }
 
-/** Index of the ")" closing the "(" at `open`, or the selector's length. */
 function closingParen(selector: string, open: number): number {
   let depth = 0;
   for (let index = open; index < selector.length; index++) {
@@ -46,10 +53,6 @@ function closingParen(selector: string, open: number): number {
   return selector.length;
 }
 
-/**
- * Whether nothing after `from` in the enclosing branch is joined by a combinator,
- * i.e. the element ending at `from` is the subject that its wrapper matches.
- */
 function isWrapperSubject(selector: string, from: number): boolean {
   let depth = 0;
   for (let index = from; index < selector.length; index++) {
@@ -69,7 +72,6 @@ function isWrapperSubject(selector: string, from: number): boolean {
   return true;
 }
 
-/** The compound selector each `:has(` in `selector` is attached to. */
 function hasCompounds(selector: string): string[] {
   const compounds: string[] = [];
   let index = selector.indexOf(":has(");
@@ -104,7 +106,6 @@ function hasCompounds(selector: string): string[] {
   return compounds;
 }
 
-/** `compound` without any `:not(...)`, including one left open around the `:has()`. */
 function withoutNegations(compound: string): string {
   let result = "";
   let index = 0;
@@ -124,17 +125,13 @@ function withoutNegations(compound: string): string {
   return result;
 }
 
-/** Arbitrary variants in `text` whose `:has()` is unanchored or anchored to the document root. */
 function findUnscopedHasVariants(text: string): string[] {
-  // Selectors are ASCII case-insensitive.
   if (!text.toLowerCase().includes(":has(")) return [];
   const offenders: string[] = [];
   for (const token of text.split(/\s+/u)) {
-    for (const { prefix, group } of variantGroups(token)) {
-      if (ATTRIBUTE_PREFIX_PATTERN.test(prefix)) continue;
-      // Tailwind writes spaces as "_", and "&" is the element carrying the class.
-      // A selector without "&" applies to that element, as `&:is(...)`.
-      const relative = group.toLowerCase().replace(QUOTED_PATTERN, '""').replaceAll("_", " ");
+    for (const { prefix, group, relative } of variantGroups(token)) {
+      // "&" is the element carrying the class. A selector without "&" applies to
+      // that element, as `&:is(...)`.
       const owner = GROUP_PREFIX_PATTERN.test(prefix) ? ".group" : ".self";
       const selector = ANCESTOR_PREFIX_PATTERN.test(prefix)
         ? `:is(${relative.replaceAll("&", "*")}) .self`
@@ -151,27 +148,70 @@ function findUnscopedHasVariants(text: string): string[] {
   return offenders;
 }
 
+/** The compounds that have "&" as a later sibling, e.g. ".x:has(.y)" of ".x:has(.y)~&". */
+function siblingCompounds(selector: string): string[] {
+  const compounds: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < selector.length; index++) {
+    const char = selector[index] ?? "";
+    if (char === "(" || char === "[") depth++;
+    else if (char === ")" || char === "]") depth--;
+    else if (depth > 0) continue;
+    else if (SIBLING_PATTERN.test(selector.slice(index)))
+      compounds.push(selector.slice(start, index));
+    else if (char === "," || COMBINATOR_PATTERN.test(char)) start = index + 1;
+  }
+  return compounds;
+}
+
+function hasArguments(compound: string): string[] {
+  return [...compound.matchAll(/:has\(/gu)].map(({ index }) =>
+    compound.slice(index, closingParen(compound, index + ":has".length)),
+  );
+}
+
+function findNegatedPositionVariants(text: string): string[] {
+  if (!text.toLowerCase().includes(":not(")) return [];
+  return text
+    .split(/\s+/u)
+    .flatMap((token) => variantGroups(token))
+    .filter(({ prefix, relative }) =>
+      (GROUP_HAS_PREFIX_PATTERN.test(prefix)
+        ? [relative]
+        : siblingCompounds(relative).flatMap(hasArguments)
+      ).some((argument) => NEGATED_POSITION_PATTERN.test(argument)),
+    )
+    .map(({ prefix, group }) => `${prefix}[${group}]`);
+}
+
 export default defineRule({
   meta: {
     type: "problem",
     docs: {
       description:
-        "Disallow Tailwind arbitrary variants with a :has() that is not anchored to a class, attribute, id, or tag.",
+        "Disallow Tailwind variants with a :has() that makes a browser restyle the whole page for unrelated changes.",
     },
   },
   create(context) {
-    const message = (variant: string) =>
-      `Anchor the :has() in ${variant} to a class, attribute, or tag below the document root, e.g. [&+[data-x]_…] or a has-* variant. Chrome evaluates an unanchored :has() on every ancestor, so any DOM change then restyles the whole page.`;
+    const messages = (text: string) => [
+      ...findUnscopedHasVariants(text).map(
+        (variant) =>
+          `Anchor the :has() in ${variant} to a class, attribute, or tag below the document root, e.g. [&+[data-x]_…] or a has-* variant. Chrome evaluates an unanchored :has() on every ancestor, so any DOM change then restyles the whole page.`,
+      ),
+      ...findNegatedPositionVariants(text).map(
+        (variant) =>
+          `Say what ${variant} looks for without the :not(), e.g. [data-x]>* for [data-x]:not(:empty). With a negated :empty, :first-child or similar here, Safari restyles the whole page each time an icon is added or removed.`,
+      ),
+    ];
     return {
       Literal(node) {
         if (typeof node.value !== "string") return;
-        for (const variant of findUnscopedHasVariants(node.value)) {
-          context.report({ node, message: message(variant) });
-        }
+        for (const message of messages(node.value)) context.report({ node, message });
       },
       TemplateElement(node) {
-        for (const variant of findUnscopedHasVariants(node.value.cooked ?? node.value.raw)) {
-          context.report({ node, message: message(variant) });
+        for (const message of messages(node.value.cooked ?? node.value.raw)) {
+          context.report({ node, message });
         }
       },
     };

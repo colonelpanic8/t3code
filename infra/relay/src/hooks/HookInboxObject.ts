@@ -1,49 +1,39 @@
 import * as SqliteClient from "@effect/sql-sqlite-do/SqliteClient";
 import type * as Alchemy from "alchemy";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Clock from "effect/Clock";
+import * as Digest from "effect/crypto/Digest";
+import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as Signature from "effect/crypto/Signature";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 
+import * as CloudMintSigner from "../auth/CloudMintSigner.ts";
+import { CloudMintKeyPair } from "../auth/CloudMintKeyPair.ts";
+import { refreshDeliveryProof } from "./deliveryProof.ts";
 import * as HookInboxStore from "./HookInboxStore.ts";
 import { sendUpstream, TUNNEL_OFFLINE_STATUS } from "./upstream.ts";
 
-/** Statuses that mean the environment is not there; the whole inbox waits and backs off. */
 const UNREACHABLE_STATUSES = new Set([502, 503, 504, TUNNEL_OFFLINE_STATUS]);
-/**
- * Statuses that mean the environment is there but did not take this request
- * yet: its task's queue is full (429) or it failed while handling it (500).
- * The environment drops a delivery id it has already run, so retrying is safe.
- */
+/** Retry queue-full (429) and handling failures (500); the environment deduplicates delivery ids. */
 const BUSY_STATUSES = new Set([429, 500]);
-/** When a run itself fails, the next one is tried after this long. */
 const RUN_FAILURE_RETRY_MS = 60_000;
 
 type Call<A> = Effect.Effect<A, never, Alchemy.RuntimeContext>;
 
-/**
- * One per managed endpoint, addressed by endpoint key. Holds webhook requests
- * the environment could not take, in SQLite, and pushes them back through
- * its tunnel from the alarm, oldest first, backing off while it stays away.
- */
 export class HookInboxObject extends Cloudflare.DurableObject<
   HookInboxObject,
   {
     /** Holds a request for `baseUrl`; false when the inbox is full and nothing was stored. */
     readonly hold: (hook: HookInboxStore.HeldHook, baseUrl: string) => Call<boolean>;
-    /** The environment is back at `baseUrl`: deliver what is waiting now. */
     readonly wake: (baseUrl: string) => Call<boolean>;
     readonly clear: () => Call<void>;
   }
 >()("HookInboxObject") {}
 
-/**
- * Each call into an inbox is its own trace: the alarm has no parent, and a
- * hold arrives over Durable Object RPC without the forwarding span. The
- * object's name is the endpoint key, which the forward spans carry too.
- */
 const withInboxSpan =
   (name: string, inboxId: string) =>
   <A, E, R>(effect: Effect.Effect<A, E, R>) =>
@@ -51,12 +41,20 @@ const withInboxSpan =
       Effect.withSpan(name, { root: true, attributes: { "relay.hook.endpoint_key": inboxId } }),
     );
 
-const deliver = (baseUrl: string, hook: HookInboxStore.HeldHook) =>
-  sendUpstream(baseUrl, hook).pipe(
+const layerCrypto = Layer.mergeAll(Digest.layerWebCrypto, Signature.layerWebCrypto).pipe(
+  Layer.provide(SecureRandom.layerWebCrypto),
+);
+
+const deliver = (
+  mint: CloudMintSigner.CloudMintSigner["Service"],
+  baseUrl: string,
+  hook: HookInboxStore.HeldHook,
+) =>
+  refreshDeliveryProof(mint, hook).pipe(
+    Effect.flatMap((fresh) => sendUpstream(baseUrl, fresh)),
     Effect.result,
     Effect.map((result) => {
-      // Unreachable or timed out: a timeout may still have run it, and the
-      // environment drops a delivery id it has already seen.
+      // Timeouts may have executed; retries reuse delivery IDs for environment deduplication.
       if (Result.isFailure(result)) {
         return { outcome: "unreachable" as const, reason: result.failure._tag };
       }
@@ -92,50 +90,58 @@ const deliver = (baseUrl: string, hook: HookInboxStore.HeldHook) =>
 export const layer = HookInboxObject.make(
   Effect.gen(function* () {
     const state = yield* Cloudflare.DurableObjectState;
-    // The init phase returns the per-instance Effect, which alchemy runs once
-    // per object; only that inner Effect may touch storage.
-    // @effect-diagnostics-next-line returnEffectInGen:off
+    // Held requests are signed again at send time, so the inbox needs the mint key.
+    const keyPair = yield* CloudMintKeyPair;
+    const cloudMintPrivateKey = yield* keyPair.privateKey;
+    const cloudMintPublicKey = yield* keyPair.publicKey;
+    // Only the per-object inner Effect may access storage.
     return Effect.gen(function* () {
+      const mint = yield* CloudMintSigner.make({
+        cloudMintPrivateKey: yield* cloudMintPrivateKey,
+        cloudMintPublicKey: yield* cloudMintPublicKey,
+      }).pipe(Effect.provide(layerCrypto));
       const layerSql = SqliteClient.layer({ storage: state.raw.storage });
-      // Inboxes are opened by endpoint key, so spans line up with the
-      // forward spans that held their requests.
       const inboxId = state.raw.id.name ?? state.raw.id.toString();
       const run = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
         effect.pipe(Effect.provide(layerSql), Effect.orDie);
       yield* run(HookInboxStore.migrate);
 
-      /** Moves the alarm to `at`, unless one is already due sooner. */
-      const scheduleBy = (at: number) =>
-        Effect.gen(function* () {
-          const current = yield* state.storage.getAlarm();
-          if (current === null || current > at) yield* state.storage.setAlarm(at);
-        });
+      const scheduleBy = Effect.fn("HookInboxObject.scheduleBy")(function* (at: number) {
+        const current = yield* state.storage.getAlarm();
+        if (current === null || current > at) yield* state.storage.setAlarm(at);
+      });
 
+      // withInboxSpan supplies each method's root span; avoid a second wrapper span.
       return {
-        hold: (hook: HookInboxStore.HeldHook, baseUrl: string) =>
-          Effect.gen(function* () {
+        hold: Effect.fnUntraced(
+          function* (hook: HookInboxStore.HeldHook, baseUrl: string) {
             const dueAt = yield* run(HookInboxStore.hold(hook, baseUrl));
             yield* Effect.annotateCurrentSpan({ "relay.inbox.stored": dueAt !== null });
             if (dueAt === null) return false;
             yield* scheduleBy(dueAt);
             return true;
-          }).pipe(withInboxSpan("relay.inbox.hold", inboxId)),
-        wake: (baseUrl: string) =>
-          Effect.gen(function* () {
+          },
+          withInboxSpan("relay.inbox.hold", inboxId),
+        ),
+        wake: Effect.fnUntraced(
+          function* (baseUrl: string) {
             const pending = yield* run(HookInboxStore.wake(baseUrl));
             yield* Effect.annotateCurrentSpan({ "relay.inbox.pending": pending });
             if (pending) yield* state.storage.setAlarm(yield* Clock.currentTimeMillis);
             return pending;
-          }).pipe(withInboxSpan("relay.inbox.wake", inboxId)),
-        clear: () =>
-          Effect.gen(function* () {
+          },
+          withInboxSpan("relay.inbox.wake", inboxId),
+        ),
+        clear: Effect.fnUntraced(
+          function* () {
             yield* run(HookInboxStore.clear);
             yield* state.storage.deleteAlarm();
-          }).pipe(withInboxSpan("relay.inbox.clear", inboxId)),
+          },
+          withInboxSpan("relay.inbox.clear", inboxId),
+        ),
         alarm: () =>
-          run(HookInboxStore.deliverDue(deliver)).pipe(
-            // A wake during this run may already have asked for an earlier
-            // run; a backoff must not push it out.
+          run(HookInboxStore.deliverDue((baseUrl, hook) => deliver(mint, baseUrl, hook))).pipe(
+            // Backoff must not delay an earlier run requested by a concurrent wake.
             Effect.flatMap((nextAt) => (nextAt === null ? Effect.void : scheduleBy(nextAt))),
             Effect.catchCause((cause) =>
               Effect.logWarning("Held webhook delivery run failed", { cause }).pipe(

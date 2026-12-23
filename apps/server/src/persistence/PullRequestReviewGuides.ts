@@ -1,4 +1,5 @@
 import * as Context from "effect/Context";
+import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -6,7 +7,8 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SqlSchema from "effect/sql/SqlSchema";
 
-import { PullRequestReviewGuide, ThreadPullRequestKey } from "@t3tools/contracts";
+import { PullRequestReviewGuide } from "@t3tools/contracts/pullRequestReviewGuide";
+import { ThreadPullRequestKey } from "@t3tools/contracts/threadPullRequest";
 
 import {
   PersistenceDecodeError,
@@ -18,7 +20,6 @@ const GuideRow = Schema.Struct({
   guide: Schema.fromJsonString(PullRequestReviewGuide),
 });
 
-/** The latest review guide per pull request, keyed by host-level identity. */
 export class PullRequestReviewGuideRepository extends Context.Service<
   PullRequestReviewGuideRepository,
   {
@@ -51,17 +52,19 @@ const make = Effect.gen(function* () {
   const encodeGuide = Schema.encodeEffect(Schema.fromJsonString(PullRequestReviewGuide));
 
   return PullRequestReviewGuideRepository.of({
-    get: (key) =>
-      findGuide(key).pipe(
+    get: Effect.fn("PullRequestReviewGuideRepository.get")(function (key) {
+      return findGuide(key).pipe(
+        NodeSqliteClient.readOnly,
         Effect.map(Option.map((row) => row.guide)),
         Effect.mapError((cause) =>
           Schema.isSchemaError(cause)
             ? PersistenceDecodeError.fromSchemaError("PullRequestReviewGuide", cause)
             : new PersistenceSqlError({ operation: "getPullRequestReviewGuide", cause }),
         ),
-      ),
-    put: (key, guide) =>
-      encodeGuide(guide).pipe(
+      );
+    }),
+    put: Effect.fn("PullRequestReviewGuideRepository.put")(function (key, guide) {
+      return encodeGuide(guide).pipe(
         Effect.mapError((cause) =>
           PersistenceDecodeError.fromSchemaError("PullRequestReviewGuide", cause),
         ),
@@ -77,7 +80,8 @@ const make = Effect.gen(function* () {
           ),
         ),
         Effect.asVoid,
-      ),
+      );
+    }),
   });
 });
 

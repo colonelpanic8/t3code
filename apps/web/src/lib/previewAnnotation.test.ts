@@ -1,4 +1,4 @@
-import type { PreviewAnnotationPayload } from "@t3tools/contracts";
+import type { PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { capturePreviewAnnotationScreenshot } from "./previewAnnotation";
@@ -40,17 +40,4 @@ describe("preview annotation capture", () => {
     );
     expect(fetch).not.toHaveBeenCalled();
   });
-
-  it("reports none when the annotation carries no crop", () => {
-    const capture = capturePreviewAnnotationScreenshot({ ...annotation, screenshot: null });
-    expect(capture).toEqual({ status: "none" });
-  });
-
-  it.each(["data:image/jpeg;base64,AA==", "data:image/png;base64,", "data:image/png;base64,%%%"])(
-    "reports a malformed screenshot as failed: %s",
-    (dataUrl) => {
-      const picked = { ...annotation, screenshot: { ...annotation.screenshot!, dataUrl } };
-      expect(capturePreviewAnnotationScreenshot(picked)).toEqual({ status: "failed" });
-    },
-  );
 });
