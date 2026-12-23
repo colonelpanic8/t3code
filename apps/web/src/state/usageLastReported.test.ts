@@ -4,14 +4,11 @@ import type {
 } from "@t3tools/client-runtime/connection";
 import { usageSummaryInput } from "@t3tools/client-runtime/state/usage";
 import { usageEnvironmentProgress } from "@t3tools/client-runtime/state/usage-progress";
-import {
-  AuthDiagnosticsReadScope,
-  EnvironmentId,
-  UsageDay,
-  USAGE_CONTRACT_VERSION,
-  type UsageSummary,
-} from "@t3tools/contracts";
-import { AsyncResult, AtomRegistry } from "effect/reactivity";
+import { AuthDiagnosticsReadScope } from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { UsageDay, USAGE_CONTRACT_VERSION, type UsageSummary } from "@t3tools/contracts/usage";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { environmentPresentations } from "./presentation";

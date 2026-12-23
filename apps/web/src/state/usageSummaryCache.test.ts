@@ -1,12 +1,12 @@
 import { UsageQueryStore } from "@t3tools/client-runtime/state/query-persistence";
 import { persistUsageSummary } from "@t3tools/client-runtime/state/usage-persistence";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   USAGE_CONTRACT_VERSION,
   UsageDay,
   type UsageSummary,
   type UsageSummaryInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/usage";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

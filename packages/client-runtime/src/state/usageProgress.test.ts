@@ -1,4 +1,4 @@
-import { USAGE_CONTRACT_VERSION, UsageDay, type UsageProviderKind } from "@t3tools/contracts";
+import { USAGE_CONTRACT_VERSION, UsageDay, type UsageProviderKind } from "@t3tools/contracts/usage";
 import { describe, expect, it } from "vite-plus/test";
 
 import { usageEnvironmentProgress, usageProgress } from "./usageProgress.ts";

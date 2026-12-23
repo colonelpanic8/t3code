@@ -6,7 +6,7 @@
  * independently, and a client that cannot open it only loses this cache.
  */
 import type { QueryStore } from "@t3tools/client-runtime/state/query-persistence";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { startOfLocalDay } from "@t3tools/shared/usageFormat";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
