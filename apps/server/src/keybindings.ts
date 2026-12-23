@@ -3,7 +3,6 @@ import {
   KeybindingsConfigError,
   KeybindingShortcut,
   KeybindingWhenNode,
-  ManagedSettingWriteError,
   MAX_KEYBINDINGS_COUNT,
   ResolvedKeybindingRule,
   ResolvedKeybindingsConfig,
@@ -13,6 +12,7 @@ import {
   type ServerUpsertKeybindingInput,
   ServerConfigIssue,
 } from "@t3tools/contracts/server";
+import { ManagedSettingWriteError } from "@t3tools/contracts/settings";
 import * as Array from "effect/Array";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
