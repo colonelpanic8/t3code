@@ -35,12 +35,12 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { trimAsciiWhitespace } from "@t3tools/contracts/baseSchemas";
 import {
-  DEFAULT_WORKTREE_PATH_TEMPLATE,
   GitCommandError,
   type GitCommandFailureReason,
   type VcsCreateWorktreeInput,
   type VcsRef,
 } from "@t3tools/contracts/git";
+import { DEFAULT_WORKTREE_PATH_TEMPLATE } from "@t3tools/contracts/settings";
 import type {
   ReviewBranchCommitsInput,
   ReviewDiffChangeType,
