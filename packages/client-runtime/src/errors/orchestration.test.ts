@@ -3,9 +3,14 @@ import { OrchestrationV2ThreadLaunchError } from "@t3tools/contracts/orchestrati
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 
-import { wasLaunchThreadIdTaken } from "./orchestration.ts";
+import { wasBootstrapThreadDeleted, wasLaunchThreadIdTaken } from "./orchestration.ts";
 
-const launchError = (fields: { readonly threadIdTaken?: true } = {}) =>
+const launchError = (
+  fields: {
+    readonly threadIdTaken?: true;
+    readonly bootstrapThreadDisposition?: "deleted";
+  } = {},
+) =>
   new OrchestrationV2ThreadLaunchError({
     commandId: CommandId.make("command-1"),
     projectId: ProjectId.make("project-1"),
@@ -22,5 +27,14 @@ describe("wasLaunchThreadIdTaken", () => {
     expect(wasLaunchThreadIdTaken(decode(launchError({ threadIdTaken: true })))).toBe(true);
     expect(wasLaunchThreadIdTaken(decode(launchError()))).toBe(false);
     expect(wasLaunchThreadIdTaken(new Error("Failed to launch thread"))).toBe(false);
+  });
+});
+
+describe("wasBootstrapThreadDeleted", () => {
+  it("accepts a bootstrap launch whose provisional thread was deleted", () => {
+    expect(wasBootstrapThreadDeleted(launchError({ bootstrapThreadDisposition: "deleted" }))).toBe(
+      true,
+    );
+    expect(wasBootstrapThreadDeleted(launchError())).toBe(false);
   });
 });
