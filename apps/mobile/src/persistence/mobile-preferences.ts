@@ -22,6 +22,10 @@ import {
   HostPressureDismissal,
   type HostPressureDismissals,
 } from "@t3tools/client-runtime/host-pressure-dismissals";
+import {
+  parseUsageViewPreferences,
+  type UsageViewPreferences,
+} from "@t3tools/client-runtime/usage-view";
 import { EnvironmentGroups } from "@t3tools/contracts/environmentGroups";
 import type { AndroidNavigationStyle } from "../lib/androidNavigationStyle";
 import type { MobileFontId, MobileMonoFontId } from "../lib/fontFamilies";
@@ -237,6 +241,7 @@ export interface Preferences {
   readonly pullRequestSavedViews?: ReadonlyArray<PullRequestSavedView>;
   readonly issueSavedViews?: ReadonlyArray<IssueSavedView>;
   readonly settingsFeed?: SettingsFeedState;
+  readonly usageView?: UsageViewPreferences;
 }
 
 export class MobilePreferencesLoadError extends Schema.TaggedError<MobilePreferencesLoadError>()(
@@ -353,6 +358,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     pullRequestSavedViews?: ReadonlyArray<PullRequestSavedView>;
     issueSavedViews?: ReadonlyArray<IssueSavedView>;
     settingsFeed?: SettingsFeedState;
+    usageView?: UsageViewPreferences;
   } = {};
 
   if (isReadAloudSettings(parsed.readAloud)) preferences.readAloud = parsed.readAloud;
@@ -636,6 +642,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
         : {}),
       ...("error" in feed && typeof feed.error === "string" ? { error: feed.error } : {}),
     };
+  }
+  if (parsed.usageView !== undefined) {
+    preferences.usageView = parseUsageViewPreferences(parsed.usageView);
   }
   return preferences;
 }
