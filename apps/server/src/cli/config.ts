@@ -1,6 +1,7 @@
 import * as NetService from "@t3tools/shared/Net";
 import { isWildcardHost, normalizeHostname } from "@t3tools/shared/hostClassification";
 import {
+  DEFAULT_SIGNAL_EXPORT,
   OtlpHeadersFromString,
   OtlpProtocol,
   type SignalExport,
@@ -29,17 +30,27 @@ import * as ServerConfig from "../config.ts";
 import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
 import { isProcessAlive, readPersistedServerRuntimeState } from "../serverRuntimeState.ts";
 import { isServerOwnershipHeld } from "../serverOwnership.ts";
+import { readServerConfigFile } from "./serverConfigFile.ts";
 import { resolveHostCliCommand } from "./invocation.ts";
-import { baseDirFlag, devUrlFlag } from "./serverFlags.ts";
-export { baseDirFlag, sharedServerCommandFlags } from "./serverFlags.ts";
+import { baseDirFlag, devUrlFlag, serverConfigFileFlags } from "./serverFlags.ts";
+export {
+  baseDirFlag,
+  serverConfigFileFlags,
+  serverLocationFlags,
+  sharedServerCommandFlags,
+} from "./serverFlags.ts";
 
 export const traceFileConfig = Config.String("T3CODE_TRACE_FILE").pipe(
   Config.option,
   Config.map(Option.getOrUndefined),
 );
 export const traceMaxFilesConfig = Config.Int("T3CODE_TRACE_MAX_FILES").pipe(
-  Config.withDefault(10),
+  Config.option,
+  Config.map(Option.getOrUndefined),
 );
+export const DEFAULT_TRACE_MAX_FILES = 10;
+
+// No defaults here: unset values fall through to the server config file.
 
 // `--log-level` takes lowercase names and `warning`; the env vars accept the same spellings.
 const logLevelsByName = new Map<string, LogLevel.LogLevel>([
@@ -66,15 +77,28 @@ const LogLevelFromString = Schema.String.pipe(
 );
 
 const EnvServerConfig = Config.all({
-  logLevel: Config.schema(LogLevelFromString, "T3CODE_LOG_LEVEL").pipe(Config.withDefault("Info")),
-  traceMinLevel: Config.schema(LogLevelFromString, "T3CODE_TRACE_MIN_LEVEL").pipe(
-    Config.withDefault("Info"),
+  logLevel: Config.schema(LogLevelFromString, "T3CODE_LOG_LEVEL").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
   ),
-  traceTimingEnabled: Config.Boolean("T3CODE_TRACE_TIMING_ENABLED").pipe(Config.withDefault(true)),
+  traceMinLevel: Config.schema(LogLevelFromString, "T3CODE_TRACE_MIN_LEVEL").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
+  traceTimingEnabled: Config.Boolean("T3CODE_TRACE_TIMING_ENABLED").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
   traceFile: traceFileConfig,
-  traceMaxBytes: Config.Int("T3CODE_TRACE_MAX_BYTES").pipe(Config.withDefault(10 * 1024 * 1024)),
+  traceMaxBytes: Config.Int("T3CODE_TRACE_MAX_BYTES").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
   traceMaxFiles: traceMaxFilesConfig,
-  traceBatchWindowMs: Config.Int("T3CODE_TRACE_BATCH_WINDOW_MS").pipe(Config.withDefault(1_000)),
+  traceBatchWindowMs: Config.Int("T3CODE_TRACE_BATCH_WINDOW_MS").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
   otlpTracesUrl: Config.String("T3CODE_OTLP_TRACES_URL").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
@@ -88,14 +112,16 @@ const EnvServerConfig = Config.all({
     Config.map(Option.getOrUndefined),
   ),
   otlpExportIntervalMs: Config.Int("T3CODE_OTLP_EXPORT_INTERVAL_MS").pipe(
-    Config.withDefault(10_000),
+    Config.option,
+    Config.map(Option.getOrUndefined),
   ),
   otlpHeaders: Config.schema(OtlpHeadersFromString, "T3CODE_OTLP_HEADERS").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
   otlpProtocol: Config.schema(OtlpProtocol, "T3CODE_OTLP_PROTOCOL").pipe(
-    Config.withDefault("http/json"),
+    Config.option,
+    Config.map(Option.getOrUndefined),
   ),
   mode: Config.schema(ServerConfig.RuntimeMode, "T3CODE_MODE").pipe(
     Config.option,
@@ -103,7 +129,6 @@ const EnvServerConfig = Config.all({
   ),
   port: Config.Port("T3CODE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
   host: Config.String("T3CODE_HOST").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  t3Home: Config.String("T3CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devAllowedOrigins: Config.String("T3CODE_DEV_ALLOWED_ORIGINS").pipe(
     Config.withDefault(""),
@@ -161,11 +186,105 @@ const DevAuthTokenConfig = Config.Redacted("T3CODE_DEV_AUTH_TOKEN").pipe(
   Config.map(Option.getOrUndefined),
 );
 
-export interface CliServerFlags {
+const nonEmptyEnv = (name: string) =>
+  Config.String(name).pipe(
+    Config.option,
+    Config.map(Option.filter((value) => value.trim().length > 0)),
+  );
+
+const ServerLocationEnv = Config.all({
+  t3Home: Config.String("T3CODE_HOME").pipe(Config.option),
+  serverConfigDir: nonEmptyEnv("T3CODE_SERVER_CONFIG_DIR"),
+  serverDataDir: nonEmptyEnv("T3CODE_SERVER_DATA_DIR"),
+  serverCacheDir: nonEmptyEnv("T3CODE_SERVER_CACHE_DIR"),
+  serverConfigFile: nonEmptyEnv("T3CODE_SERVER_CONFIG_FILE"),
+});
+
+/** Where the server keeps its files. Each value is a flag that wins over its env var. */
+export interface CliServerLocationFlags {
+  readonly baseDir: Option.Option<string>;
+  readonly serverConfigDir?: Option.Option<string>;
+  readonly serverDataDir?: Option.Option<string>;
+  readonly serverCacheDir?: Option.Option<string>;
+  readonly serverConfigFile?: Option.Option<string>;
+}
+
+const resolveLocationOverride = Effect.fn(function* (
+  flag: Option.Option<string> | undefined,
+  env: Option.Option<string>,
+) {
+  const raw = Option.orElse(
+    Option.filter(flag ?? Option.none(), (value) => value.trim().length > 0),
+    () => env,
+  );
+  if (Option.isNone(raw)) return undefined;
+  const path = yield* Path.Path;
+  return path.resolve(yield* expandHomePath(raw.value.trim()));
+});
+
+/** The config, data, and cache overrides from flags, then env. */
+export const resolveServerLocationOverrides = Effect.fn(function* (flags: CliServerLocationFlags) {
+  const env = yield* ServerLocationEnv;
+  return {
+    configDir: yield* resolveLocationOverride(flags.serverConfigDir, env.serverConfigDir),
+    dataDir: yield* resolveLocationOverride(flags.serverDataDir, env.serverDataDir),
+    cacheDir: yield* resolveLocationOverride(flags.serverCacheDir, env.serverCacheDir),
+  } satisfies ServerConfig.ServerLocationOverrides;
+});
+
+/**
+ * Base dir is flag, then T3CODE_HOME, then `fallbackBaseDir`, then `~/.t3`.
+ * Every command touching server files resolves here so the CLI and server agree.
+ * `ignoreLocationOverrides` derives paths from the base dir alone, as the
+ * background service records only the base dir.
+ */
+export const resolveServerLocations = Effect.fn(function* (
+  flags: CliServerLocationFlags,
+  options: {
+    readonly devUrl: URL | undefined;
+    readonly fallbackBaseDir?: string | undefined;
+    readonly ignoreLocationOverrides?: boolean | undefined;
+  },
+) {
+  const env = yield* ServerLocationEnv;
+  const explicitBaseDir = Option.orElse(flags.baseDir, () => env.t3Home).pipe(
+    Option.filter((value) => value.trim().length > 0),
+  );
+  const baseDir = yield* resolveBaseDir(
+    Option.getOrUndefined(explicitBaseDir) ?? options.fallbackBaseDir,
+  );
+  const derivedPaths = yield* ServerConfig.deriveServerPaths(baseDir, options.devUrl, {
+    baseDirIsExplicit: Option.isSome(explicitBaseDir),
+    ...(options.ignoreLocationOverrides ? {} : yield* resolveServerLocationOverrides(flags)),
+  });
+  return { baseDir, derivedPaths };
+});
+
+/** The server config file named by the flag or env var, else server.json in `configDir`. */
+export const resolveServerConfigFilePath = Effect.fn(function* (
+  flags: CliServerLocationFlags,
+  configDir: string,
+) {
+  const env = yield* ServerLocationEnv;
+  const named = yield* resolveLocationOverride(flags.serverConfigFile, env.serverConfigFile);
+  const path = yield* Path.Path;
+  return { path: named ?? path.join(configDir, "server.json"), explicit: named !== undefined };
+});
+
+/** Reads the server config file. It holds options only, never locations. */
+export const loadServerConfigFile = Effect.fn(function* (
+  flags: CliServerLocationFlags,
+  configDir: string,
+) {
+  const file = yield* resolveServerConfigFilePath(flags, configDir);
+  const read = yield* readServerConfigFile(file.path, { explicit: file.explicit });
+  return { path: file.path, ...read };
+});
+
+export interface CliServerFlags extends CliServerLocationFlags {
   readonly mode: Option.Option<ServerConfig.RuntimeMode>;
   readonly port: Option.Option<number>;
   readonly host: Option.Option<string>;
-  readonly baseDir: Option.Option<string>;
   readonly cwd: Option.Option<string>;
   readonly devUrl: Option.Option<URL>;
   readonly noBrowser: Option.Option<boolean>;
@@ -177,17 +296,20 @@ export interface CliServerFlags {
   readonly lan: Option.Option<boolean>;
 }
 
-export interface CliAuthLocationFlags {
-  readonly baseDir: Option.Option<string>;
+export interface CliAuthLocationFlags extends CliServerLocationFlags {
   readonly devUrl?: Option.Option<URL>;
 }
 
 export const authLocationFlags = {
-  baseDir: baseDirFlag,
+  ...serverConfigFileFlags,
   devUrl: devUrlFlag,
 } as const;
+/**
+ * Commands that manage the install (service, update, uninstall) record only
+ * the base dir, so they take no server location overrides.
+ */
 
-export const projectLocationFlags = {
+export const installLocationFlags = {
   baseDir: baseDirFlag,
 } as const;
 
@@ -240,6 +362,10 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     port: flags.port ?? Option.none(),
     host: flags.host ?? Option.none(),
     baseDir: flags.baseDir ?? Option.none(),
+    serverConfigDir: flags.serverConfigDir ?? Option.none(),
+    serverDataDir: flags.serverDataDir ?? Option.none(),
+    serverCacheDir: flags.serverCacheDir ?? Option.none(),
+    serverConfigFile: flags.serverConfigFile ?? Option.none(),
     cwd: flags.cwd ?? Option.none(),
     devUrl: flags.devUrl ?? Option.none(),
     noBrowser: flags.noBrowser ?? Option.none(),
@@ -256,38 +382,33 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       ? yield* readBootstrapEnvelope(DesktopBackendBootstrap, bootstrapFd)
       : Option.none();
   const bootstrap = Option.getOrUndefined(bootstrapEnvelope);
+  const devUrl = Option.getOrElse(
+    resolveOptionPrecedence(normalizedFlags.devUrl, Option.fromUndefinedOr(env.devUrl)),
+    () => undefined,
+  );
+  const { baseDir, derivedPaths } = yield* resolveServerLocations(normalizedFlags, {
+    devUrl,
+    fallbackBaseDir: bootstrap?.t3Home,
+  });
+  const serverConfigFile = yield* loadServerConfigFile(normalizedFlags, derivedPaths.configDir);
+  const file = serverConfigFile.options;
 
   const mode: ServerConfig.RuntimeMode = Option.getOrElse(
     resolveOptionPrecedence(
       normalizedFlags.mode,
       Option.fromUndefinedOr(env.mode),
       Option.fromUndefinedOr(bootstrap?.mode),
+      Option.fromUndefinedOr(file.mode),
     ),
     () => "web",
   );
 
-  const devUrl = Option.getOrElse(
-    resolveOptionPrecedence(normalizedFlags.devUrl, Option.fromUndefinedOr(env.devUrl)),
-    () => undefined,
-  );
   const devAuthToken =
     mode === "web" && devUrl !== undefined ? yield* DevAuthTokenConfig : undefined;
-  const explicitBaseDir = resolveOptionPrecedence(
-    normalizedFlags.baseDir,
-    Option.fromUndefinedOr(env.t3Home),
-  ).pipe(Option.filter((value) => value.trim().length > 0));
-  const baseDir = yield* resolveBaseDir(
-    Option.getOrUndefined(
-      resolveOptionPrecedence(explicitBaseDir, Option.fromUndefinedOr(bootstrap?.t3Home)),
-    ),
-  );
   const rawCwd = Option.isSome(normalizedFlags.cwd)
     ? yield* normalizeServerCwdArgument(normalizedFlags.cwd.value)
     : process.cwd();
   const cwd = path.resolve(yield* expandHomePath(rawCwd));
-  const derivedPaths = yield* ServerConfig.deriveServerPaths(baseDir, devUrl, {
-    baseDirIsExplicit: Option.isSome(explicitBaseDir),
-  });
   // An interactive CLI must not start over a discovered server. Lifetime locking
   // and supervisor handoff are separate; this preflight cannot arbitrate two starts.
   if (options?.rejectRunningServer && mode === "web") {
@@ -312,7 +433,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       });
     }
   }
-  const serverTracePath = env.traceFile ?? derivedPaths.serverTracePath;
+  const serverTracePath = env.traceFile ?? file.traceFile ?? derivedPaths.serverTracePath;
   if (options?.prepareDirectories !== false) {
     yield* fs.makeDirectory(cwd, { recursive: true });
     yield* ServerConfig.ensureServerDirectories(derivedPaths);
@@ -329,6 +450,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       normalizedFlags.noBrowser,
       Option.fromUndefinedOr(env.noBrowser),
       Option.fromUndefinedOr(bootstrap?.noBrowser),
+      Option.fromUndefinedOr(file.noBrowser),
     ),
     () => mode === "desktop",
   );
@@ -355,6 +477,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     resolveOptionPrecedence(
       normalizedFlags.logWebSocketEvents,
       Option.fromUndefinedOr(env.logWebSocketEvents),
+      Option.fromUndefinedOr(file.logWebSocketEvents),
     ),
     () => Boolean(devUrl),
   );
@@ -363,6 +486,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       normalizedFlags.tailscaleServeEnabled,
       Option.fromUndefinedOr(env.tailscaleServeEnabled),
       Option.fromUndefinedOr(bootstrap?.tailscaleServeEnabled),
+      Option.fromUndefinedOr(file.tailscaleServeEnabled),
     ),
     () => false,
   );
@@ -371,6 +495,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       normalizedFlags.tailscaleServePort,
       Option.fromUndefinedOr(env.tailscaleServePort),
       Option.fromUndefinedOr(bootstrap?.tailscaleServePort),
+      Option.fromUndefinedOr(file.tailscaleServePort),
     ),
     () => 443,
   );
@@ -379,6 +504,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     normalizedFlags.host,
     Option.fromUndefinedOr(env.host),
     Option.fromUndefinedOr(bootstrap?.host),
+    Option.fromUndefinedOr(file.host),
   ).pipe(
     Option.map((rawHost) => {
       const host = NetService.unwrapBracketedIpv6Host(rawHost);
@@ -411,6 +537,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       normalizedFlags.port,
       Option.fromUndefinedOr(env.port),
       Option.fromUndefinedOr(bootstrap?.port),
+      Option.fromUndefinedOr(file.port),
     ),
     {
       onSome: (value) => Effect.succeed(value),
@@ -422,21 +549,34 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       },
     },
   );
-  const logLevel = Option.getOrElse(cliLogLevel, () => env.logLevel);
+  const logLevel = Option.getOrElse(cliLogLevel, () => env.logLevel ?? file.logLevel ?? "Info");
 
   const otel = yield* OtelEnvironment.load;
 
+  const exportIntervalMs =
+    env.otlpExportIntervalMs ?? file.otlpExportIntervalMs ?? DEFAULT_SIGNAL_EXPORT.exportIntervalMs;
+
   const signalExport: SignalExport = {
-    protocol: env.otlpProtocol,
+    protocol: env.otlpProtocol ?? DEFAULT_SIGNAL_EXPORT.protocol,
     headers: env.otlpHeaders,
-    exportIntervalMs: env.otlpExportIntervalMs,
+    exportIntervalMs,
   };
+  // A URL from the server config file exports only with the file's own
+  // protocol and headers, never with credentials meant for another collector.
+  const fileExport: SignalExport = {
+    protocol: file.otlpProtocol ?? DEFAULT_SIGNAL_EXPORT.protocol,
+    headers: file.otlpHeaders,
+    exportIntervalMs,
+  };
+  const fileEndpoint = (url: string | undefined) =>
+    url === undefined ? undefined : { url, export: fileExport };
   const traces = OtelEnvironment.resolveSignalEndpoint(
     otel,
     "traces",
     { url: env.otlpTracesUrl, export: signalExport },
     {
       bootstrapUrl: bootstrap?.otlpTracesUrl,
+      configEndpoint: fileEndpoint(file.otlpTracesUrl),
       settingsUrl: persistedObservabilitySettings.otlpTracesUrl,
     },
   );
@@ -446,6 +586,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     { url: env.otlpMetricsUrl, export: signalExport },
     {
       bootstrapUrl: bootstrap?.otlpMetricsUrl,
+      configEndpoint: fileEndpoint(file.otlpMetricsUrl),
       settingsUrl: persistedObservabilitySettings.otlpMetricsUrl,
     },
   );
@@ -455,17 +596,18 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     { url: env.otlpLogsUrl, export: signalExport },
     {
       bootstrapUrl: bootstrap?.otlpLogsUrl,
+      configEndpoint: fileEndpoint(file.otlpLogsUrl),
       settingsUrl: persistedObservabilitySettings.otlpLogsUrl,
     },
   );
 
   const config: ServerConfig.ServerConfig["Service"] = {
     logLevel,
-    traceMinLevel: env.traceMinLevel,
-    traceTimingEnabled: env.traceTimingEnabled,
-    traceBatchWindowMs: env.traceBatchWindowMs,
-    traceMaxBytes: env.traceMaxBytes,
-    traceMaxFiles: env.traceMaxFiles,
+    traceMinLevel: env.traceMinLevel ?? file.traceMinLevel ?? "Info",
+    traceTimingEnabled: env.traceTimingEnabled ?? file.traceTimingEnabled ?? true,
+    traceBatchWindowMs: env.traceBatchWindowMs ?? file.traceBatchWindowMs ?? 1_000,
+    traceMaxBytes: env.traceMaxBytes ?? file.traceMaxBytes ?? 10 * 1024 * 1024,
+    traceMaxFiles: env.traceMaxFiles ?? file.traceMaxFiles ?? DEFAULT_TRACE_MAX_FILES,
     otlpTracesUrl: traces?.url,
     otlpMetricsUrl: metrics?.url,
     otlpLogsUrl: logs?.url,
@@ -508,6 +650,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     logWebSocketEvents,
     tailscaleServeEnabled,
     tailscaleServePort,
+    serverConfigFile: { path: serverConfigFile.path, unknownKeys: serverConfigFile.unknownKeys },
   };
 
   return config;
@@ -524,6 +667,10 @@ export const resolveCliAuthConfig = (
       port: Option.none(),
       host: Option.none(),
       baseDir: flags.baseDir,
+      serverConfigDir: flags.serverConfigDir ?? Option.none(),
+      serverDataDir: flags.serverDataDir ?? Option.none(),
+      serverCacheDir: flags.serverCacheDir ?? Option.none(),
+      serverConfigFile: flags.serverConfigFile ?? Option.none(),
       cwd: Option.none(),
       devUrl: flags.devUrl ?? Option.none(),
       noBrowser: Option.none(),
@@ -543,6 +690,22 @@ export const resolveCliAuthConfig = (
     ? resolved.pipe(Effect.provideService(References.MinimumLogLevel, "Error"))
     : resolved;
 };
+
+/**
+ * Paths for the install commands (service, update, uninstall). They come from
+ * the base dir alone so they agree with the service they manage, which runs
+ * without the location overrides whatever the invoking shell sets. Creates
+ * nothing on disk.
+ */
+export const resolveInstallLocations = Effect.fn(function* (flags: {
+  readonly baseDir: Option.Option<string>;
+}) {
+  const { baseDir, derivedPaths } = yield* resolveServerLocations(flags, {
+    devUrl: undefined,
+    ignoreLocationOverrides: true,
+  });
+  return { ...derivedPaths, baseDir };
+});
 
 const DurationShorthandPattern = /^(?<value>\d+)(?<unit>ms|s|m|h|d|w)$/i;
 
