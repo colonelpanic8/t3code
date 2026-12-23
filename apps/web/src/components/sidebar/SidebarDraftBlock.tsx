@@ -1,3 +1,6 @@
+import { useAtomValue } from "@effect/atom-react";
+import * as Atom from "effect/reactivity/Atom";
+import { environmentCatalog } from "../../connection/catalog";
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
@@ -123,6 +126,13 @@ export function draftTerminalLabel(
 ): string | null {
   return terminalLabels.get(`${session.environmentId}:${session.threadId}`) ?? null;
 }
+
+const hiddenDraftEnvironmentIdsAtom = environmentCatalog.groups.stateAtom.pipe(
+  Atom.map((state) => state.hiddenEnvironmentIds),
+  Atom.withEquality<ReadonlySet<EnvironmentId>>(
+    (left, right) => left.size === right.size && [...left].every((id) => right.has(id)),
+  ),
+);
 
 const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   draftId: DraftId;
@@ -326,12 +336,18 @@ export function useSidebarDrafts(
   const routeDraftComposer =
     frozenRoute.routeDraftId === routeDraftId ? frozenRoute.composer : null;
   const pendingOwners = usePendingKeyOwners();
+  const hiddenEnvironmentIds = useAtomValue(hiddenDraftEnvironmentIdsAtom);
   const draftIds = useComposerDraftStore(
     useShallow((store) => {
       const listed: [string, DraftSessionState][] = [];
       for (const [draftKey, session] of Object.entries(store.draftThreadsByThreadKey)) {
-        if (session.promotedTo != null || excludedEnvironmentIds?.has(session.environmentId))
+        if (
+          session.promotedTo != null ||
+          excludedEnvironmentIds?.has(session.environmentId) ||
+          hiddenEnvironmentIds.has(session.environmentId)
+        ) {
           continue;
+        }
         if (
           scopedProjectKeys !== null &&
           !scopedProjectKeys.has(`${session.environmentId}:${session.projectId}`)
