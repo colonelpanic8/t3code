@@ -5,6 +5,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import { resolveLegacyT3StorageRoots } from "@t3tools/shared/storagePaths";
 import * as Path from "effect/Path";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as TestConsole from "effect/testing/TestConsole";
@@ -19,6 +20,7 @@ import * as ProcessRunner from "../processRunner.ts";
 import {
   findOwnedLauncher,
   findRecordedLaunchers,
+  keptStorageMessage,
   spawnWindowsRemoval,
   uninstallCommand,
 } from "./uninstall.ts";
@@ -60,12 +62,22 @@ it.layer(layerTest)("t3 uninstall command", (it) => {
         BootService.renderBootServiceUnit({
           program: ["/home/me/.t3/runtime/versions/1.0.0/t3", "__service-launcher"],
           baseDir: "/home/me/.t3",
+          storageRoots: resolveLegacyT3StorageRoots({
+            baseDir: "/home/me/.t3",
+            stateDirectoryName: "userdata",
+            path,
+          }),
           logPath: "/home/me/.t3/userdata/logs/boot-service.log",
           unitPath,
         }),
       );
       const bootServiceLayer = BootService.layer({
         baseDir,
+        storageRoots: resolveLegacyT3StorageRoots({
+          baseDir: baseDir,
+          stateDirectoryName: "userdata",
+          path,
+        }),
         logsDir: path.join(baseDir, "userdata", "logs"),
         cliVersion: packageJson.version,
       }).pipe(
@@ -120,6 +132,11 @@ it.layer(layerTest)("t3 uninstall command", (it) => {
         yield* fs.symlink(installed, launcher);
         const bootServiceLayer = BootService.layer({
           baseDir,
+          storageRoots: resolveLegacyT3StorageRoots({
+            baseDir: baseDir,
+            stateDirectoryName: "userdata",
+            path,
+          }),
           logsDir: path.join(baseDir, "userdata", "logs"),
           cliVersion: packageJson.version,
         }).pipe(
@@ -289,6 +306,34 @@ it.layer(NodeServices.layer)("t3 uninstall launcher", (it) => {
         shim,
       );
     }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
+  );
+});
+it("tells a legacy install to remove its whole T3 home, after its worktrees", () => {
+  // A leftover ~/.t3/caches alone keeps a later install on the legacy layout,
+  // and the worktrees may hold uncommitted work.
+  assert.equal(
+    keptStorageMessage({
+      keptDirs: ["/home/a/.t3/userdata", "/home/a/.t3/caches", "/home/a/.t3/worktrees"],
+      legacyHome: "/home/a/.t3",
+      worktreesDir: "/home/a/.t3/worktrees",
+    }),
+    "Your projects, threads, and settings under /home/a/.t3/userdata, /home/a/.t3/caches, /home/a/.t3/worktrees are kept. To remove them too, move anything you want out of /home/a/.t3/worktrees, then delete /home/a/.t3 entirely; a later install keeps using anything left in it.",
+  );
+  assert.equal(
+    keptStorageMessage({
+      keptDirs: ["/home/a/.t3/userdata", "/srv/t3"],
+      legacyHome: "/home/a/.t3",
+      worktreesDir: "/home/a/.t3/worktrees",
+    }),
+    "Your projects, threads, and settings under /home/a/.t3/userdata, /srv/t3 are kept. To remove them too, move anything you want out of /home/a/.t3/worktrees, then delete /home/a/.t3 entirely and the other directories listed; a later install keeps using anything left in it.",
+  );
+  assert.equal(
+    keptStorageMessage({
+      keptDirs: ["/c", "/d"],
+      legacyHome: undefined,
+      worktreesDir: "/d/worktrees",
+    }),
+    "Your projects, threads, and settings under /c, /d are kept. Delete those directories yourself if you want them gone too, after moving anything you want out of /d/worktrees.",
   );
 });
 
