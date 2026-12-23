@@ -1,9 +1,9 @@
-import {
-  type ClusterAdmission,
-  type ClusterRecordId,
-  type ClusterSignedRecord,
-  EnvironmentId,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type {
+  ClusterAdmission,
+  ClusterRecordId,
+  ClusterSignedRecord,
+} from "@t3tools/contracts/cluster";
 import { assert, describe, it } from "@effect/vitest";
 import * as Option from "effect/Option";
 

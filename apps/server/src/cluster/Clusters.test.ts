@@ -1,4 +1,5 @@
-import { type ClusterId, type EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ClusterId } from "@t3tools/contracts/cluster";
 import {
   decodeClusterInvite,
   readClusterExchangeGrant,
@@ -11,7 +12,8 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import type * as Scope from "effect/Scope";
-import { FetchHttpClient, type HttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import type * as HttpClient from "effect/http/HttpClient";
 
 import { descriptorOf } from "../peer/PeerLinks.testkit.ts";
 import { clusterRoutes } from "./ClusterKeeper.ts";

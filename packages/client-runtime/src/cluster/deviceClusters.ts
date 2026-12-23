@@ -1,6 +1,7 @@
 import { msg } from "gt-i18n";
+import type { AuthClientPresentationMetadata } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type AuthClientPresentationMetadata,
   CLUSTER_INVITE_PREFIX,
   type ClusterExchangeRequest,
   type ClusterId,
@@ -15,9 +16,8 @@ import {
   type ClusterSignedRecord,
   type ClusterStatusReport,
   type ClusterSyncRequest,
-  type EnvironmentId,
-  type ExecutionEnvironmentDescriptor,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cluster";
+import type { ExecutionEnvironmentDescriptor } from "@t3tools/contracts/environment";
 import {
   type ClusterMember,
   type ClusterSigner,

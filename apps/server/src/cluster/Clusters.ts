@@ -1,5 +1,6 @@
+import { AuthMcpClientAccess } from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  AuthMcpClientAccess,
   type ClusterAdmission,
   ClusterId,
   type ClusterJoinInput,
@@ -15,10 +16,9 @@ import {
   ClusterStatusReport,
   type ClusterSyncInput,
   type ClusterSyncResult,
-  EnvironmentHttpApi,
-  EnvironmentId,
-  type PeerLinkError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cluster";
+import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
+import type { PeerLinkError } from "@t3tools/contracts/peerLink";
 import {
   clusterChainOf,
   clusterIdOf,

@@ -18,14 +18,14 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import type { AuthMcpClientAccess } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  AuthMcpClientAccess,
   ClusterInfo,
   ClusterInviteCreated,
   ClusterInviteInfo,
   ClusterServerRole,
-  EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cluster";
 import * as DateTime from "effect/DateTime";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Haptics from "expo-haptics";

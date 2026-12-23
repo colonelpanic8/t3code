@@ -1,15 +1,17 @@
 import {
   type AuthClientMetadata,
   AuthMcpClientAccess,
-  AuthSessionId,
   AuthStandardClientScopes,
+} from "@t3tools/contracts/auth";
+import { AuthSessionId } from "@t3tools/contracts/baseSchemas";
+import {
   ClusterId,
   type ClusterExchangeGrant,
   type ClusterExchangeInput,
   type ClusterExchangeResult,
   ClusterRequestRefused,
-  managedCapabilityDenial,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cluster";
+import { managedCapabilityDenial } from "@t3tools/contracts/managedPolicy";
 import { narrowerClusterAccess } from "@t3tools/shared/cluster";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

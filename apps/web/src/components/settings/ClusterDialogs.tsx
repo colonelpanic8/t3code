@@ -12,15 +12,15 @@ import {
   defaultClusterInviteTtlSeconds,
   parseClusterAddresses,
 } from "@t3tools/client-runtime/cluster";
-import {
-  AuthMcpClientAccess,
-  type ClusterInfo,
-  type ClusterInviteCreated,
-  type ClusterInviteInfo,
-  type ClusterMemberInfo,
-  type ClusterServerRole,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+import { AuthMcpClientAccess } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type {
+  ClusterInfo,
+  ClusterInviteCreated,
+  ClusterInviteInfo,
+  ClusterMemberInfo,
+  ClusterServerRole,
+} from "@t3tools/contracts/cluster";
 import * as DateTime from "effect/DateTime";
 import { CheckIcon } from "lucide-react";
 import { T, useGT, useMessages, Var } from "gt-react";

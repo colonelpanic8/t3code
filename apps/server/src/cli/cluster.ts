@@ -1,4 +1,4 @@
-import { AuthMcpClientAccess } from "@t3tools/contracts";
+import { AuthMcpClientAccess } from "@t3tools/contracts/auth";
 import type { ClusterMember } from "@t3tools/shared/cluster";
 import * as Console from "effect/Console";
 import * as DateTime from "effect/DateTime";

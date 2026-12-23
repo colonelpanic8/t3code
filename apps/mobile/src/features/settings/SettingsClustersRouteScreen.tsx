@@ -16,7 +16,8 @@ import {
   clusterRoleWords,
   clusterStatus,
 } from "@t3tools/client-runtime/cluster";
-import type { ClusterId, ClusterInfo, EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ClusterId, ClusterInfo } from "@t3tools/contracts/cluster";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import { type ReactNode, useCallback, useState } from "react";
 import { AppState, Pressable, ScrollView as HorizontalScrollView, View } from "react-native";

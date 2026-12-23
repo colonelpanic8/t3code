@@ -1,11 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   ClusterId,
   type ClusterInfo,
   ClusterMemberKey,
   type ClusterMemberInfo,
-  EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cluster";
 import * as DateTime from "effect/DateTime";
 
 import type { ClusterSummary } from "./deviceClusters.ts";
