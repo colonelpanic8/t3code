@@ -2,7 +2,7 @@ import {
   EnvironmentGroupPreferences,
   EnvironmentGroupsError,
 } from "@t3tools/client-runtime/state/environment-groups";
-import { EnvironmentGroups } from "@t3tools/contracts";
+import { EnvironmentGroups } from "@t3tools/contracts/environmentGroups";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";

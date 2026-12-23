@@ -1,13 +1,15 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   EnvironmentGroupsDocument,
   type EnvironmentGroups,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/environmentGroups";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { createRuntimeCommand } from "./runtime.ts";
 
