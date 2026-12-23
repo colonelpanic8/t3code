@@ -1,4 +1,4 @@
-import type { UsageProviderKind } from "@t3tools/contracts";
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import {
   USAGE_DIMENSION_NAMES,
   USAGE_GROUPING_NAMES,
