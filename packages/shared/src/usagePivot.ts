@@ -4,7 +4,8 @@
  *
  * @module usagePivot
  */
-import type { EnvironmentId, UsageProviderKind } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import * as DateTime from "effect/DateTime";
 
 import { bucketTokens, type UsageEntry } from "./usageMerge.ts";

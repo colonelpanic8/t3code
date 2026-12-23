@@ -1,4 +1,5 @@
-import type { EnvironmentId, UsageDay, UsageProviderKind } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { UsageDay, UsageProviderKind } from "@t3tools/contracts/usage";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { UsageEntry } from "./usageMerge.ts";
