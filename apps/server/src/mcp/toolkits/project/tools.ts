@@ -9,6 +9,7 @@ import {
 } from "@t3tools/contracts/baseSchemas";
 import { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
+  AgentProfileId,
   OrchestrationV2DelegatedFrom,
   OrchestrationV2WorkflowOrigin,
   OrchestrationV2RunStatus,
@@ -192,6 +193,12 @@ const ThreadLaunchTool = Tool.make("t3_thread_launch", {
     modelSelection: Schema.optional(OrchestratorMcpModelSelection),
     runtimeMode: Schema.optional(RuntimeMode),
     interactionMode: Schema.optional(ProviderInteractionMode),
+    agentProfile: Schema.optional(
+      AgentProfileId.annotate({
+        description:
+          "Agent profile: replaces user-level instructions, skills, and provider config. Omit to inherit yours.",
+      }),
+    ),
     workspaceStrategy: Schema.optional(
       ThreadLaunchWorkspaceStrategy.annotate({
         description:

@@ -16,6 +16,7 @@ import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { GitCommandError } from "@t3tools/contracts/git";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type {
+  AgentProfileId,
   OrchestrationV2Actor,
   OrchestrationV2CreationSource,
   OrchestrationV2DelegatedFrom,
@@ -134,6 +135,7 @@ export interface ThreadLaunchInput {
   readonly toolOverrides?: ThreadToolOverrides;
   /** The group a new thread starts in. */
   readonly group?: ThreadGroup;
+  readonly agentProfile?: AgentProfileId;
   readonly workspaceStrategy: ThreadLaunchWorkspaceStrategy;
   readonly initialMessage?: ThreadLaunchInitialMessage;
   readonly importedNativeThread?: {
@@ -1767,6 +1769,7 @@ const make = Effect.gen(function* () {
                 : { reviewPullRequest: input.reviewPullRequest }),
               ...(input.toolOverrides === undefined ? {} : { toolOverrides: input.toolOverrides }),
               ...(input.group === undefined ? {} : { group: input.group }),
+              ...(input.agentProfile === undefined ? {} : { agentProfile: input.agentProfile }),
               ...(input.importedNativeThread === undefined
                 ? {}
                 : { importedNativeThread: input.importedNativeThread }),
