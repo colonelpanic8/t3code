@@ -2,8 +2,8 @@ import {
   connectionStatusTitle,
   type EnvironmentConnectionPresentation,
 } from "@t3tools/client-runtime/connection";
-import type { UsageSummary } from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { UsageSummary } from "@t3tools/contracts/usage";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-react-native";
 
 /** What an environment that may read diagnostics reports for a usage window. */
