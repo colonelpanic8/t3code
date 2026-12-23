@@ -75,6 +75,7 @@ function environment(
   return {
     label,
     isConnected: true,
+    isConnecting: false,
     isPending: false,
     error: null,
     summary: summary(),
