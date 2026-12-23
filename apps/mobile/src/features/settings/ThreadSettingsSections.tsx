@@ -4,7 +4,11 @@ import { Button } from "../../components/ui/Button";
 import { Notice } from "../../components/ui/Notice";
 import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import { isManagedSettingPath } from "@t3tools/contracts/managedPolicy";
-import { type ServerSettingsPatch, DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import {
+  type ServerSettingsPatch,
+  DEFAULT_SERVER_SETTINGS,
+  isSettingPathManaged,
+} from "@t3tools/contracts/settings";
 import { useEnvironmentsWithScope } from "../../state/session";
 import { AutoSettleDaysField } from "./components/AutoSettleDaysField";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -179,8 +183,16 @@ export function AutoSettleSettingsRows(props: {
   );
 
   const disabled = !canWriteSettings || props.pending;
+  // Values fixed by an environment's system configuration; project overrides stay editable.
   const disabledFor = (...keys: string[]) =>
-    disabled || managedSettingReason(displayTargets, keys, m) !== undefined;
+    disabled ||
+    managedSettingReason(displayTargets, keys, m) !== undefined ||
+    (!projectSelected &&
+      displayTargets.some((target) =>
+        keys.some((key) =>
+          isSettingPathManaged(target.environment.serverConfig.managedSettingPaths, [key]),
+        ),
+      ));
   const afterDays = referenceSettings.sidebarAutoSettleAfterDays;
 
   return (
