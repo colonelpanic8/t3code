@@ -1,12 +1,12 @@
+import type { AuthSessionId, EnvironmentId, RpcClientId } from "@t3tools/contracts/baseSchemas";
 import {
-  CodexSettings,
   ProviderDriverKind,
-  VoiceLiveError,
   defaultInstanceIdForDriver,
-  type AuthSessionId,
-  type EnvironmentId,
   type ProviderInstanceId,
-  type RpcClientId,
+} from "@t3tools/contracts/providerInstance";
+import { CodexSettings } from "@t3tools/contracts/settings";
+import {
+  VoiceLiveError,
   type VoiceLiveRouteRespondResult,
   type VoiceLiveRouteResponse,
   type VoiceLiveRouteResult,
@@ -14,7 +14,7 @@ import {
   type VoiceLiveStartInput,
   type VoiceLiveStopResult,
   type VoiceLiveStreamEvent,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/voice";
 import type * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -30,7 +30,7 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SynchronizedRef from "effect/SynchronizedRef";
-import { HttpServer } from "effect/http";
+import * as HttpServer from "effect/http/HttpServer";
 import * as NetAddress from "effect/net/NetAddress";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 

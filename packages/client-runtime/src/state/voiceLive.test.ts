@@ -1,11 +1,11 @@
-import {
-  EnvironmentId,
-  type VoiceLiveHost,
-  type VoiceLiveRouteRequest,
-  type VoiceLiveRouteResponse,
-  type VoiceLiveStopInput,
-  type VoiceLiveStreamEvent,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type {
+  VoiceLiveHost,
+  VoiceLiveRouteRequest,
+  VoiceLiveRouteResponse,
+  VoiceLiveStopInput,
+  VoiceLiveStreamEvent,
+} from "@t3tools/contracts/voice";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

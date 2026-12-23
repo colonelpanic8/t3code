@@ -1,20 +1,21 @@
-import {
-  WS_METHODS,
-  type EnvironmentId,
-  type VoiceLiveHost,
-  type VoiceLiveRouteRequest,
-  type VoiceLiveRouteResponse,
-  type VoiceLiveSessionId,
-  type VoiceLiveStartInput,
-  type VoiceLiveStopInput,
-  type VoiceLiveStreamEvent,
-  type VoiceLiveToolExecuteInput,
-  type VoiceLiveTranscriptRole,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import type {
+  VoiceLiveHost,
+  VoiceLiveRouteRequest,
+  VoiceLiveRouteResponse,
+  VoiceLiveSessionId,
+  VoiceLiveStartInput,
+  VoiceLiveStopInput,
+  VoiceLiveStreamEvent,
+  VoiceLiveToolExecuteInput,
+  VoiceLiveTranscriptRole,
+} from "@t3tools/contracts/voice";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Stream from "effect/Stream";
-import { Atom, type AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import type { EnvironmentPresentation } from "../connection/presentation.ts";
 import { EnvironmentRegistry, type EnvironmentNotRegisteredError } from "../connection/registry.ts";

@@ -1,13 +1,9 @@
+import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  CommandId,
   DEFAULT_PROVIDER_INTERACTION_MODE,
   DEFAULT_RUNTIME_MODE,
-  MessageId,
-  ProjectId,
-  ThreadId,
-  type VoiceLiveError,
-  type VoiceLiveToolExecuteResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
+import type { VoiceLiveError, VoiceLiveToolExecuteResult } from "@t3tools/contracts/voice";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

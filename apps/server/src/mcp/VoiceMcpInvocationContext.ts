@@ -1,4 +1,4 @@
-import type { VoiceLiveSessionId } from "@t3tools/contracts";
+import type { VoiceLiveSessionId } from "@t3tools/contracts/voice";
 import * as Context from "effect/Context";
 
 /**

@@ -1,4 +1,4 @@
-import { VoiceLiveError } from "@t3tools/contracts";
+import { VoiceLiveError } from "@t3tools/contracts/voice";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveSpawnCommand } from "@t3tools/shared/shell";

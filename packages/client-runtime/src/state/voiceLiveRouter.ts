@@ -1,11 +1,11 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   VoiceLiveHost,
   VoiceLiveRouteRequest,
   VoiceLiveRouteResult,
   VoiceLiveToolExecuteInput,
   VoiceLiveToolExecuteResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/voice";
 import * as Cause from "effect/Cause";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

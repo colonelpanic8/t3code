@@ -1,4 +1,5 @@
-import type { EnvironmentId, VoiceLiveTranscriptRole } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { VoiceLiveTranscriptRole } from "@t3tools/contracts/voice";
 import { create } from "zustand";
 
 export type VoiceLiveStatus = "idle" | "connecting" | "active" | "error";

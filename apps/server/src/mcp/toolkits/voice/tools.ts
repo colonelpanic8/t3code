@@ -1,12 +1,8 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  TrimmedNonEmptyString,
-  VoiceLiveError,
-  VoiceLiveHost,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
+import { VoiceLiveError, VoiceLiveHost } from "@t3tools/contracts/voice";
 import * as Schema from "effect/Schema";
-import { Tool, Toolkit } from "effect/ai";
+import * as Tool from "effect/ai/Tool";
+import * as Toolkit from "effect/ai/Toolkit";
 
 import { VoiceLiveService } from "../../../voice/VoiceLiveService.ts";
 import { VoiceMcpInvocationContext } from "../../VoiceMcpInvocationContext.ts";

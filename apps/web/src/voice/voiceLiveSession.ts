@@ -9,7 +9,8 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, VoiceLiveHost } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { VoiceLiveHost } from "@t3tools/contracts/voice";
 import { getMessages, msg, type M } from "gt-react";
 
 import { connectionAtomRuntime } from "../connection/runtime";
