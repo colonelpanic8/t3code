@@ -3920,6 +3920,9 @@ const make = Effect.gen(function* () {
                     ? {}
                     : { linkOrigin: parent.thread.linkOrigin }),
                   launchedFrom: { threadId: scope.thread.threadId },
+                  ...(parent.thread.agentProfile === undefined
+                    ? {}
+                    : { agentProfile: parent.thread.agentProfile }),
                   ...(initialMessage === undefined ? {} : { initialMessage }),
                 })
                 .pipe(
