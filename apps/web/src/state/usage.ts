@@ -90,7 +90,9 @@ export const usageByWindowAtom = Atom.family((windowKey: string) =>
             : result._tag === "Failure"
               ? msg("This environment could not report usage.")
               : !isConnected && !isConnecting && phase !== "reconnecting"
-                ? msg("This environment is not connected. Totals include its last reported usage.")
+                ? msg(
+                    "This environment is not connected. Totals include its last reported usage.",
+                  )
                 : null,
         summary,
       });
