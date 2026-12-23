@@ -184,6 +184,33 @@ describe("Spec: Background Activity Reporting, Cadence, and Reconnect Races", ()
     },
   );
 
+  it.effect("keeps a backgrounded client interacting while it holds a call", () => {
+    const hostA = Rpc.box("activity-call-a");
+
+    return Story.make({ name: "background-activity-call", hosts: [hostA] })(
+      Activity.mount({ clientKind: "mobile", clientId: "mobile-call" }),
+      Story.Client.registerBearer(hostA, { bearerToken: "tok-call" }),
+      Story.Client.awaitConnected(hostA, { minGeneration: 1 }),
+      Story.advance("1 second"),
+
+      Activity.retainCall(hostA, { as: "call" }),
+      Activity.setAppState("background"),
+      Story.advance("1 second"),
+      Activity.expectReports(hostA, "backgrounded call still interacting", (reports) => {
+        expect(reports.at(-1)).toMatchObject({ visible: false, recentlyInteracted: true });
+      }),
+      Activity.expectRetainedScopes(hostA, []),
+
+      Activity.releaseCall("call"),
+      Activity.releaseCall("call"),
+      Story.advance("1 second"),
+      Activity.expectReports(hostA, "released call stops interacting", (reports) => {
+        expect(reports.at(-1)).toMatchObject({ visible: false, recentlyInteracted: false });
+      }),
+      Activity.close(),
+    );
+  });
+
   it.effect(
     "re-asserts foreground once after late background acks without ping-ponging on slow links",
     () => {
