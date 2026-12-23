@@ -3,7 +3,8 @@ import {
   createAssetEnvironmentAtoms,
   createProjectFaviconUrlAtomFamily,
 } from "@t3tools/client-runtime/state/assets";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { createEnvironmentRpcCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { WS_METHODS } from "@t3tools/contracts/ws";
 import * as Atom from "effect/reactivity/Atom";
 
 import { connectionAtomRuntime } from "../connection/runtime";
@@ -34,6 +35,11 @@ export const projectFaviconUrlAtom = createProjectFaviconUrlAtomFamily({
   runtime: connectionAtomRuntime,
   imageCache: projectFaviconCache,
   projectClones: environmentProjectClonesAtom,
+});
+
+export const assetUrlRevalidate = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "environment-data:assets:revalidate-url",
+  tag: WS_METHODS.assetsCreateUrl,
 });
 
 /**
