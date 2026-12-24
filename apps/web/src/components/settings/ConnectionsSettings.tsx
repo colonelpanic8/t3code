@@ -20,6 +20,7 @@ import {
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
+import { EnvironmentGroupsSettings } from "./EnvironmentGroupsSettings";
 import { SessionPermissions } from "./SessionPermissions";
 import { useLocation, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -1935,6 +1936,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
 
   return (
     <SettingsPageContainer>
+      <EnvironmentGroupsSettings />
       {desktopBridge ? (
         <SettingsSection id="this-app" title={gt`This app`}>
           <LocalEnvironmentSetting />
