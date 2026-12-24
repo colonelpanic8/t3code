@@ -1,4 +1,7 @@
-import type { ResourceAttributionEntry, ResourceAttributionSnapshot } from "@t3tools/contracts";
+import type {
+  ResourceAttributionEntry,
+  ResourceAttributionSnapshot,
+} from "@t3tools/contracts/resourceTelemetry";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -32,7 +35,7 @@ function nonNegativeInteger(value: number | undefined, fallback: number): number
   return Math.max(0, Math.round(value));
 }
 
-export const make = Effect.fn("resourceTelemetry.resourceAttribution.make")(function* () {
+const make = Effect.fn("resourceTelemetry.resourceAttribution.make")(function* () {
   const entries = yield* Ref.make(new Map<string, ResourceAttributionEntry>());
 
   const record: ResourceAttribution["Service"]["record"] = (input) =>

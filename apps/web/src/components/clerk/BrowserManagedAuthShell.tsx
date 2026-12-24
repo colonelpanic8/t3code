@@ -1,15 +1,12 @@
 import { ClerkProvider } from "@clerk/react";
+import { clerkJSScriptUrl, clerkUIScriptUrl } from "@clerk/react/internal";
 import type { ReactNode } from "react";
 
 import { ManagedRelayAuthProvider } from "../../cloud/managedAuth";
 import { clerkAppearance } from "./clerkAppearance";
+import { preloadClerkScript } from "./preloadClerkScript";
 
-/**
- * Browser half of the managed-auth boundary, loaded lazily from the entry so
- * cloudless local mode never downloads a Clerk runtime. The browser provider
- * stays small on its own: it hotloads clerk-js at runtime instead of bundling
- * it.
- */
+/** Lazy-load Clerk so cloudless local mode never downloads it. */
 export default function BrowserManagedAuthShell({
   publishableKey,
   children,
@@ -17,6 +14,8 @@ export default function BrowserManagedAuthShell({
   readonly publishableKey: string;
   readonly children: ReactNode;
 }) {
+  preloadClerkScript(clerkJSScriptUrl({ publishableKey }));
+  preloadClerkScript(clerkUIScriptUrl({ publishableKey }));
   return (
     <ClerkProvider appearance={clerkAppearance} publishableKey={publishableKey}>
       <ManagedRelayAuthProvider>{children}</ManagedRelayAuthProvider>

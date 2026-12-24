@@ -1,51 +1,50 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import type { TimestampFormat } from "@t3tools/contracts/settings";
+import { mSource, msg } from "gt-react";
+
+import { getPairingTokenFromUrl } from "@t3tools/shared/remote";
+import { readHostedPairingRequest } from "../../hostedPairing";
+import type { MessageResolver } from "../../i18n/messages";
+import { formatDateTimeTimestamp } from "../../timestampFormat";
+import type { AuthClientMetadata, ServerAuthPolicy } from "@t3tools/contracts/auth";
+import type {
+  DesktopBridge,
+  DesktopServerExposureState,
+  DesktopSshEnvironmentTarget,
+  DesktopUpdateState,
+  DesktopWslState,
+} from "@t3tools/contracts/ipc";
+import type { AdvertisedEndpoint } from "@t3tools/contracts/remoteAccess";
+import type { ServerDirectEndpoint } from "@t3tools/contracts/server";
 import {
-  type AdvertisedEndpoint,
-  type AuthGrantScope,
-  AuthTerminalOperateScope,
-  AuthTerminalReadScope,
-  type DesktopBridge,
-  type DesktopWslState,
-} from "@t3tools/contracts";
-
-/**
- * Operating terminals without being able to list them leaves a client
- * allocating a fresh shell for every script run it cannot see, so the pairing
- * form keeps `terminal:read` alongside `terminal:operate`.
- */
-export function togglePairingScopeSelection(
-  current: ReadonlyArray<AuthGrantScope>,
-  scope: AuthGrantScope,
-  checked: boolean,
-): ReadonlyArray<AuthGrantScope> {
-  const without = (scopes: ReadonlyArray<AuthGrantScope>) =>
-    scopes.filter((currentScope) => currentScope !== scope);
-  if (!checked) {
-    return scope === AuthTerminalReadScope
-      ? without(current).filter((currentScope) => currentScope !== AuthTerminalOperateScope)
-      : without(current);
-  }
-  const next = [...without(current), scope];
-  return scope === AuthTerminalOperateScope && !next.includes(AuthTerminalReadScope)
-    ? [...next, AuthTerminalReadScope]
-    : next;
-}
-
-/** A missing access list says nothing about whether other clients exist. */
-export function canRevokeOtherClients(
-  clientSessions: ReadonlyArray<{ readonly current: boolean }> | null,
-): boolean {
-  return clientSessions === null || clientSessions.some((session) => !session.current);
-}
+  getDesktopUpdateDownloadedVersion,
+  resolveDesktopUpdateButtonAction,
+} from "../desktopUpdate.logic";
 
 type WslEnableBridge = Pick<DesktopBridge, "setWslBackendEnabled" | "setWslDistro" | "setWslOnly">;
 
-/**
- * A QR code encoding a loopback URL makes the scanning device dial itself, so
- * loopback endpoints stay copyable from the endpoint menu but are never
- * offered as QR targets.
- */
-export function isQrShareableEndpoint(endpoint: AdvertisedEndpoint): boolean {
-  return endpoint.status !== "unavailable" && endpoint.reachability !== "loopback";
+/** Desktop skips Tailscale probing until network/Serve is enabled to avoid macOS prompts; a missing
+ * endpoint then means unchecked, not unavailable. */
+export function isTailscaleDetectionSkipped(
+  state: Pick<DesktopServerExposureState, "mode" | "tailscaleServeEnabled"> | null,
+): boolean {
+  return state !== null && state.mode !== "network-accessible" && !state.tailscaleServeEnabled;
+}
+
+export function resolveTailscaleServeBaseUrl(
+  endpoint: Pick<AdvertisedEndpoint, "httpBaseUrl"> | null,
+  port: number,
+  isPortValid: boolean,
+): string | null {
+  if (!endpoint) return null;
+  if (!isPortValid) return endpoint.httpBaseUrl;
+  try {
+    const url = new URL(endpoint.httpBaseUrl);
+    url.port = String(port);
+    return url.toString().replace(/\/$/u, "");
+  } catch {
+    return endpoint.httpBaseUrl;
+  }
 }
 
 export function isWslSettingsRowVisible(input: {
@@ -56,38 +55,42 @@ export function isWslSettingsRowVisible(input: {
   return state ? state.available || state.enabled || state.wslOnly : error !== null;
 }
 
-export type QrEndpointOption = {
-  /** Unique per endpoint instance (AdvertisedEndpoint.id); safe as a React key. */
-  readonly id: string;
-  /**
-   * Stable per endpoint *type* (endpointDefaultPreferenceKey). Multiple
-   * endpoints can share one, so it is only used to match the saved default.
-   */
-  readonly preferenceKey: string;
-  /** False for endpoints that stay copyable but must never render as a QR. */
-  readonly qrShareable: boolean;
-};
-
 /**
- * Resolves which endpoint the share panel shows: the user's explicit pick,
- * else the saved default endpoint, else the first QR-shareable option (so the
- * panel never opens on a loopback QR), else the first option. A stale
- * selectedId (endpoint disappeared) falls back rather than blanking the panel.
+ * Once client/server versions match, this passive Version label follows the sidebar update action,
+ * including retryable failures. Rechecks retain downloaded-update labels; `state` is null outside desktop.
  */
-export function selectQrEndpointOption<T extends QrEndpointOption>(
-  options: ReadonlyArray<T>,
-  selectedId: string | null,
-  defaultPreferenceKey: string | null,
-): T | null {
-  return (
-    (selectedId !== null ? options.find((option) => option.id === selectedId) : undefined) ??
-    (defaultPreferenceKey !== null
-      ? options.find((option) => option.preferenceKey === defaultPreferenceKey)
-      : undefined) ??
-    options.find((option) => option.qrShareable) ??
-    options[0] ??
-    null
-  );
+export function resolveLocalVersionStatusLabel(
+  state: DesktopUpdateState | null,
+  resolve: MessageResolver = mSource,
+): string {
+  if (!state) return resolve(msg("Up to date"));
+  if (state.status === "downloading") {
+    return state.availableVersion
+      ? resolve(msg`Downloading update ${{ version: state.availableVersion }}`)
+      : resolve(msg("Downloading update"));
+  }
+  const action = resolveDesktopUpdateButtonAction(state);
+  if (
+    action === "install" ||
+    state.status === "downloaded" ||
+    (state.status === "checking" && state.downloadedVersion !== null)
+  ) {
+    const version = getDesktopUpdateDownloadedVersion(state);
+    return version
+      ? resolve(msg`Update ${{ version }} downloaded`)
+      : resolve(msg("Update downloaded"));
+  }
+  if (action === "download" || state.status === "manual") {
+    return state.availableVersion
+      ? resolve(msg`Update ${{ version: state.availableVersion }} available`)
+      : resolve(msg("Update available"));
+  }
+  if (state.status === "error") {
+    return state.errorContext === "check"
+      ? resolve(msg("Could not check for updates"))
+      : resolve(msg("Update failed"));
+  }
+  return resolve(msg("Up to date"));
 }
 
 export async function applyWslEnableSelection(input: {
@@ -98,12 +101,179 @@ export async function applyWslEnableSelection(input: {
 }): Promise<DesktopWslState> {
   const { bridge, mode, nextDistro, persistedDistro } = input;
 
-  // Stage every preference before enabling. The desktop only relaunches for
-  // mode/distro changes while WSL is active, so the final enable observes the
-  // complete selection and is the only call that may relaunch.
+  // Stage preferences before enabling; only the final call should relaunch WSL with the complete selection.
   await bridge.setWslOnly(mode === "wsl-only");
   if (persistedDistro !== nextDistro) {
     await bridge.setWslDistro(nextDistro);
   }
   return await bridge.setWslBackendEnabled(true);
+}
+
+export function formatAccessTimestamp(value: string, timestampFormat: TimestampFormat): string {
+  return formatDateTimeTimestamp(value, timestampFormat) || value;
+}
+
+function decodeSshUriUsername(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+export function parseManualDesktopSshTarget(
+  input: {
+    readonly host: string;
+    readonly username: string;
+    readonly port: string;
+  },
+  resolve: MessageResolver = mSource,
+): DesktopSshEnvironmentTarget {
+  const rawHost = input.host.trim();
+  if (rawHost.length === 0) {
+    throw new Error(resolve(msg("SSH host or alias is required.")));
+  }
+
+  // `ssh` also accepts its URI form, ssh://[user@]host[:port][/], with a percent-encoded user.
+  const sshUri = /^ssh:\/\/(.*?)\/?$/iu.exec(rawHost);
+  let hostname = sshUri ? sshUri[1]! : rawHost;
+  let username = input.username.trim() || null;
+  let port: number | null = null;
+
+  const atIndex = hostname.lastIndexOf("@");
+  if (atIndex > 0) {
+    const inlineUsername = hostname.slice(0, atIndex).trim();
+    hostname = hostname.slice(atIndex + 1).trim();
+    if (!username && inlineUsername.length > 0) {
+      username = sshUri ? decodeSshUriUsername(inlineUsername) : inlineUsername;
+    }
+  }
+
+  const bracketedHostMatch = /^\[([^\]]+)\](?::(\d+))?$/u.exec(hostname);
+  if (bracketedHostMatch) {
+    hostname = bracketedHostMatch[1]!.trim();
+    if (bracketedHostMatch[2]) {
+      port = Number.parseInt(bracketedHostMatch[2], 10);
+    }
+  } else {
+    const colonSegments = hostname.split(":");
+    if (colonSegments.length === 2 && /^\d+$/u.test(colonSegments[1] ?? "")) {
+      hostname = colonSegments[0]!.trim();
+      port = Number.parseInt(colonSegments[1]!, 10);
+    }
+  }
+
+  const rawPort = input.port.trim();
+  if (rawPort.length > 0) {
+    port = /^\d+$/u.test(rawPort) ? Number.parseInt(rawPort, 10) : Number.NaN;
+  }
+
+  if (hostname.length === 0) {
+    throw new Error(resolve(msg("SSH host or alias is required.")));
+  }
+
+  if (port !== null && (!Number.isInteger(port) || port <= 0 || port > 65_535)) {
+    throw new Error(resolve(msg("SSH port must be between 1 and 65535.")));
+  }
+
+  return {
+    alias: hostname,
+    hostname,
+    username,
+    port,
+  };
+}
+
+export function parsePairingUrlFields(
+  input: string,
+): { readonly host: string; readonly pairingCode: string } | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  try {
+    const urlLikeInput =
+      /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//u.test(trimmed) || trimmed.startsWith("//")
+        ? trimmed
+        : `https://${trimmed}`;
+    const url = new URL(urlLikeInput, window.location.origin);
+    const hostedPairingRequest = readHostedPairingRequest(url);
+    if (hostedPairingRequest) {
+      return {
+        host: hostedPairingRequest.host,
+        pairingCode: hostedPairingRequest.token,
+      };
+    }
+
+    const pairingCode = getPairingTokenFromUrl(url);
+    if (!pairingCode) return null;
+    return {
+      host: url.origin,
+      pairingCode,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function parseRemotePairingFields(
+  input: {
+    readonly host: string;
+    readonly pairingCode: string;
+  },
+  resolve: MessageResolver = mSource,
+): {
+  readonly host: string;
+  readonly pairingCode: string;
+} {
+  const parsedPairingUrl = parsePairingUrlFields(input.host);
+  if (parsedPairingUrl) return parsedPairingUrl;
+
+  const host = input.host.trim();
+  const pairingCode = input.pairingCode.trim();
+  if (!host) {
+    throw new Error(resolve(msg("Enter a backend host.")));
+  }
+  if (!pairingCode) {
+    throw new Error(resolve(msg("Enter a pairing code.")));
+  }
+  return { host, pairingCode };
+}
+
+export function formatDesktopSshConnectionError(
+  error: unknown,
+  resolve: MessageResolver = mSource,
+): string {
+  const fallback = resolve(msg("Failed to connect SSH host."));
+  const rawMessage =
+    error instanceof Error ? (thrownErrorMessage(error, resolve) ?? error.message) : fallback;
+  const withoutIpcPrefix = rawMessage.replace(
+    /^Error invoking remote method 'desktop:ensure-ssh-environment':\s*/u,
+    "",
+  );
+  const withoutTaggedErrorPrefix = withoutIpcPrefix.replace(/^Ssh[A-Za-z]+Error:\s*/u, "");
+  return withoutTaggedErrorPrefix.trim() || fallback;
+}
+
+/** A loopback server advertises a direct endpoint only once its Tailscale Serve URL answers. */
+export function isServerNetworkAccessible(input: {
+  readonly authPolicy: ServerAuthPolicy | null;
+  readonly directEndpoints: ReadonlyArray<ServerDirectEndpoint> | undefined;
+}): boolean {
+  if (input.authPolicy === "remote-reachable") return true;
+  return input.authPolicy === "loopback-browser" && (input.directEndpoints?.length ?? 0) > 0;
+}
+
+/** How a T3 Connect device describes itself. It can say anything, so the code is what to trust. */
+export function describeConnectDeviceClient(
+  {
+    client,
+  }: {
+    readonly client?: AuthClientMetadata | undefined;
+  },
+  resolve: MessageResolver = mSource,
+): string {
+  const bits = [client?.label, client?.os, client?.browser, client?.ipAddress].filter(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+  return bits.length > 0 ? [...new Set(bits)].join(" · ") : resolve(msg("Unknown device"));
 }

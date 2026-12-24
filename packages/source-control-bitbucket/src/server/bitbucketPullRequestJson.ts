@@ -1,12 +1,16 @@
+import {
+  isCommitSha,
+  trimOptionalString as trimmed,
+  toIsoUtc,
+} from "@t3tools/source-control-core/server/pullRequestUtils";
+import type { ProviderCheck } from "@t3tools/source-control-core/server/PullRequestProvider";
 import * as Cause from "effect/Cause";
-import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
-import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
+import { TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import type {
   PullRequestActor,
-  PullRequestCheck,
   PullRequestCheckStatus,
   PullRequestComment,
   PullRequestCommit,
@@ -14,26 +18,19 @@ import type {
   PullRequestReviewThread,
   PullRequestReviewerCandidate,
   PullRequestState,
-} from "@t3tools/contracts";
-import { TrimmedNonEmptyString } from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import { decodeJsonResult } from "@t3tools/shared/schemaJson";
 
 import { dedupeChecks } from "@t3tools/source-control-core/server/pullRequestChecks";
 
-/**
- * Bitbucket's enums are decoded as plain strings and normalized here, in the same tolerant
- * style as the GitHub and GitLab decoders: a new pull request state or build status must not
- * fail a whole payload.
- */
+/** Unknown enum values must not fail the whole payload. */
 const RawUserSchema = Schema.Struct({
-  /**
-   * How Bitbucket addresses an account when a reviewer set is written; the handles it shows are
-   * not accepted there. Braced, and sent back exactly as it arrived.
-   */
+  /** Reviewer writes require UUIDs, not displayed handles. */
   uuid: Schema.optional(Schema.NullOr(Schema.String)),
-  /** Absent on an app account, which is why `display_name` has to stand in for it. */
+  /** App accounts omit this; use `display_name`. */
   nickname: Schema.optional(Schema.NullOr(Schema.String)),
   display_name: Schema.optional(Schema.NullOr(Schema.String)),
+  account_id: Schema.optional(Schema.NullOr(Schema.String)),
   links: Schema.optional(
     Schema.NullOr(
       Schema.Struct({
@@ -45,11 +42,6 @@ const RawUserSchema = Schema.Struct({
   ),
 });
 
-/**
- * Required, and required to be non-empty: the wire contract will not carry a change request
- * without a branch or a link, so a row missing one is skipped rather than breaking the response
- * it travels in.
- */
 const RawBranchSchema = Schema.Struct({
   branch: Schema.Struct({ name: TrimmedNonEmptyString }),
   commit: Schema.optional(
@@ -71,6 +63,8 @@ const RawPullRequestSchema = Schema.Struct({
   destination: RawBranchSchema,
   created_on: Schema.String,
   updated_on: Schema.String,
+  /** Only sent when asked for with `fields=+closed_on`; null while the request is open. */
+  closed_on: Schema.optional(Schema.NullOr(Schema.String)),
   reviewers: Schema.optional(Schema.NullOr(Schema.Array(RawUserSchema))),
   participants: Schema.optional(
     Schema.NullOr(
@@ -90,9 +84,7 @@ const RawPullRequestSchema = Schema.Struct({
 
 const RawPageSchema = Schema.Struct({
   values: Schema.Array(Schema.Unknown),
-  /** A total count, which Bitbucket omits on some endpoints. */
   size: Schema.optional(Schema.NullOr(Schema.Int)),
-  /** Present only while a further page exists. */
   next: Schema.optional(Schema.NullOr(Schema.String)),
 });
 
@@ -102,23 +94,18 @@ const RawCommentSchema = Schema.Struct({
   user: Schema.optional(Schema.NullOr(RawUserSchema)),
   created_on: Schema.String,
   deleted: Schema.optional(Schema.Boolean),
-  /** A comment still being drafted by its author. */
   pending: Schema.optional(Schema.Boolean),
-  /** Set on a reply, to the comment it answers — which may itself be a reply. */
   parent: Schema.optional(Schema.NullOr(Schema.Struct({ id: Schema.Int }))),
   inline: Schema.optional(
     Schema.NullOr(
       Schema.Struct({
         path: Schema.optional(Schema.NullOr(Schema.String)),
-        /** The line in the file as it was; set instead of `to` on a removed line. */
         from: Schema.optional(Schema.NullOr(Schema.Int)),
-        /** The line in the file as it is now. */
         to: Schema.optional(Schema.NullOr(Schema.Int)),
         outdated: Schema.optional(Schema.NullOr(Schema.Boolean)),
       }),
     ),
   ),
-  /** Non-null once someone has marked the thread resolved. */
   resolution: Schema.optional(Schema.NullOr(Schema.Unknown)),
   links: Schema.optional(
     Schema.NullOr(Schema.Struct({ html: Schema.optional(Schema.NullOr(RawLinkSchema)) })),
@@ -139,12 +126,64 @@ const RawCommitSchema = Schema.Struct({
   ),
 });
 
+const RawCommitHashSchema = Schema.Struct({
+  hash: Schema.optional(Schema.NullOr(Schema.String)),
+});
+
 const RawStatusSchema = Schema.Struct({
   key: Schema.optional(Schema.NullOr(Schema.String)),
   name: Schema.optional(Schema.NullOr(Schema.String)),
   state: Schema.optional(Schema.NullOr(Schema.String)),
   description: Schema.optional(Schema.NullOr(Schema.String)),
   url: Schema.optional(Schema.NullOr(Schema.String)),
+  commit: Schema.optional(Schema.NullOr(RawCommitHashSchema)),
+});
+
+const RawPipelineSchema = Schema.Struct({
+  uuid: TrimmedNonEmptyString,
+  state: Schema.optional(
+    Schema.NullOr(Schema.Struct({ name: Schema.optional(Schema.NullOr(Schema.String)) })),
+  ),
+  has_variables: Schema.optional(Schema.NullOr(Schema.Boolean)),
+  target: Schema.optional(
+    Schema.NullOr(
+      Schema.Struct({
+        type: Schema.optional(Schema.NullOr(Schema.String)),
+        ref_type: Schema.optional(Schema.NullOr(Schema.String)),
+        ref_name: Schema.optional(Schema.NullOr(Schema.String)),
+        source: Schema.optional(Schema.NullOr(Schema.String)),
+        destination: Schema.optional(Schema.NullOr(Schema.String)),
+        commit: Schema.optional(Schema.NullOr(RawCommitHashSchema)),
+        destination_commit: Schema.optional(Schema.NullOr(RawCommitHashSchema)),
+        pullrequest: Schema.optional(
+          Schema.NullOr(Schema.Struct({ id: Schema.optional(Schema.NullOr(Schema.Int)) })),
+        ),
+        selector: Schema.optional(
+          Schema.NullOr(
+            Schema.Struct({
+              type: Schema.optional(Schema.NullOr(Schema.String)),
+              pattern: Schema.optional(Schema.NullOr(Schema.String)),
+            }),
+          ),
+        ),
+      }),
+    ),
+  ),
+});
+
+const RawPipelineStepSchema = Schema.Struct({
+  uuid: TrimmedNonEmptyString,
+  name: Schema.optional(Schema.NullOr(Schema.String)),
+  started_on: Schema.optional(Schema.NullOr(Schema.String)),
+  state: Schema.optional(
+    Schema.NullOr(
+      Schema.Struct({
+        result: Schema.optional(
+          Schema.NullOr(Schema.Struct({ name: Schema.optional(Schema.NullOr(Schema.String)) })),
+        ),
+      }),
+    ),
+  ),
 });
 
 const RawDiffstatSchema = Schema.Struct({
@@ -152,7 +191,6 @@ const RawDiffstatSchema = Schema.Struct({
   lines_removed: Schema.optional(Schema.NullOr(Schema.Int)),
 });
 
-/** One row of `/workspaces/{workspace}/members`, which wraps the account it is about. */
 const RawMemberSchema = Schema.Struct({
   user: Schema.optional(Schema.NullOr(RawUserSchema)),
 });
@@ -160,13 +198,10 @@ const RawMemberSchema = Schema.Struct({
 const RawViewerSchema = Schema.Struct({
   nickname: Schema.optional(Schema.NullOr(Schema.String)),
   display_name: Schema.optional(Schema.NullOr(Schema.String)),
+  account_id: Schema.optional(Schema.NullOr(Schema.String)),
+  uuid: Schema.optional(Schema.NullOr(Schema.String)),
 });
 
-/**
- * `/user/permissions/repositories` filtered to one repository, which is the only place Bitbucket
- * states what the credentials may do with it: nothing on the repository, the pull request or the
- * workspace carries it. One row, or none where Bitbucket names no permission for this account.
- */
 const RawRepositoryPermissionsSchema = Schema.Struct({
   values: Schema.optional(
     Schema.NullOr(
@@ -184,43 +219,23 @@ export interface BitbucketPullRequest {
   readonly headSha: string | null;
   readonly headRepositoryNameWithOwner: string | null;
   readonly baseBranch: string;
+  readonly baseSha: string | null;
   readonly state: PullRequestState;
   readonly isDraft: boolean;
-  /**
-   * Bitbucket reports no conflict state on a pull request, so the list leaves it unknown. The
-   * detail read asks the conflicts endpoint, which does answer.
-   */
+  /** Listings omit conflict state; detail reads use the conflicts endpoint. */
   readonly mergeability: PullRequestMergeability;
   readonly createdAt: string;
   readonly updatedAt: string;
+  /** Merge/decline time; later comments move `updatedAt`. */
+  readonly closedAt: string | null;
   readonly body: string;
   readonly reviewRequestLogins: ReadonlyArray<string>;
   readonly reviewers: ReadonlyArray<PullRequestActor>;
-  /** The reviewers as Bitbucket addresses them, which is what writing the set back takes. */
   readonly reviewerIds: ReadonlyArray<string>;
-  /** Approvals and change requests, which Bitbucket keeps on its participants. */
   readonly reviews: ReadonlyArray<PullRequestComment>;
 }
 
-function trimmed(value: string | null | undefined): string | null {
-  const text = value?.trim() ?? "";
-  return text.length > 0 ? text : null;
-}
-
-/**
- * Bitbucket stamps times as `+00:00` with microseconds. The page sorts change requests from
- * every host against each other as plain strings, so they are normalized to the same `Z` form
- * the other hosts already use.
- */
-function toIsoUtc(value: string): string {
-  return Option.match(DateTime.make(value), {
-    onNone: () => value,
-    onSome: DateTime.formatIso,
-  });
-}
-
-/** An app account has no nickname, so the display name is the only handle it has. */
-function toActor(raw: Schema.Schema.Type<typeof RawUserSchema> | null | undefined) {
+function toActor(raw: typeof RawUserSchema.Type | null | undefined) {
   const login = trimmed(raw?.nickname) ?? trimmed(raw?.display_name);
   return login === null
     ? null
@@ -231,7 +246,7 @@ function toActor(raw: Schema.Schema.Type<typeof RawUserSchema> | null | undefine
       };
 }
 
-function toState(raw: Schema.Schema.Type<typeof RawPullRequestSchema>): PullRequestState {
+function toState(raw: typeof RawPullRequestSchema.Type): PullRequestState {
   switch (raw.state?.trim().toUpperCase()) {
     case "MERGED":
       return "merged";
@@ -258,13 +273,7 @@ function toBuildStatus(value: string | null | undefined): PullRequestCheckStatus
   }
 }
 
-/**
- * A participant who has voted is the closest Bitbucket has to a review, so it reads as one in
- * the conversation. Participants who have only been added carry no verdict and are skipped.
- */
-function toReviews(
-  raw: Schema.Schema.Type<typeof RawPullRequestSchema>,
-): ReadonlyArray<PullRequestComment> {
+function toReviews(raw: typeof RawPullRequestSchema.Type): ReadonlyArray<PullRequestComment> {
   return (raw.participants ?? []).flatMap((participant): ReadonlyArray<PullRequestComment> => {
     const author = toActor(participant.user);
     const votedAt = trimmed(participant.participated_on);
@@ -286,7 +295,7 @@ function toReviews(
   });
 }
 
-function toPullRequest(raw: Schema.Schema.Type<typeof RawPullRequestSchema>): BitbucketPullRequest {
+function toPullRequest(raw: typeof RawPullRequestSchema.Type): BitbucketPullRequest {
   const reviewers = (raw.reviewers ?? []).flatMap((reviewer) => {
     const actor = toActor(reviewer);
     return actor === null ? [] : [actor];
@@ -300,11 +309,13 @@ function toPullRequest(raw: Schema.Schema.Type<typeof RawPullRequestSchema>): Bi
     headSha: trimmed(raw.source.commit?.hash),
     headRepositoryNameWithOwner: raw.source.repository?.full_name ?? null,
     baseBranch: raw.destination.branch.name,
+    baseSha: trimmed(raw.destination.commit?.hash),
     state: toState(raw),
     isDraft: raw.draft ?? false,
     mergeability: "unknown",
     createdAt: toIsoUtc(raw.created_on),
     updatedAt: toIsoUtc(raw.updated_on),
+    closedAt: raw.closed_on == null ? null : toIsoUtc(raw.closed_on),
     body: raw.description ?? "",
     reviewRequestLogins: reviewers.map((reviewer) => reviewer.login),
     reviewers,
@@ -319,6 +330,8 @@ const decodePullRequest = decodeJsonResult(RawPullRequestSchema);
 const decodeCommentEntry = Schema.decodeUnknownExit(RawCommentSchema);
 const decodeCommitEntry = Schema.decodeUnknownExit(RawCommitSchema);
 const decodeStatusEntry = Schema.decodeUnknownExit(RawStatusSchema);
+const decodePipeline = decodeJsonResult(RawPipelineSchema);
+const decodePipelineStepEntry = Schema.decodeUnknownExit(RawPipelineStepSchema);
 const decodeDiffstatEntry = Schema.decodeUnknownExit(RawDiffstatSchema);
 const decodeMemberEntry = Schema.decodeUnknownExit(RawMemberSchema);
 const decodeViewer = decodeJsonResult(RawViewerSchema);
@@ -329,11 +342,9 @@ type DecodeFailure = Cause.Cause<Schema.SchemaError>;
 
 export interface BitbucketPage<A> {
   readonly items: ReadonlyArray<A>;
-  /** The whole URL of the next page, which Bitbucket sends rather than an offset. */
   readonly next: string | null;
 }
 
-/** Malformed entries are skipped rather than failing the page, as on the other hosts. */
 export function decodePullRequestPageJson(
   raw: string,
 ): Result.Result<BitbucketPage<BitbucketPullRequest>, DecodeFailure> {
@@ -367,11 +378,14 @@ export function decodeViewerJson(raw: string): Result.Result<string | null, Deco
     : Result.fail(decoded.failure);
 }
 
-/**
- * Whether the configured credentials can write to the repository, which is what merging needs.
- * Bitbucket answers `admin`, `write` or `read`, and an empty page means it named no permission at
- * all for this account — an unknown standing, which is granted rather than guessed away.
- */
+/** Nicknames are not unique, so anything keyed by account uses this. */
+export function decodeViewerAccountJson(raw: string): Result.Result<string | null, DecodeFailure> {
+  const decoded = decodeViewer(raw);
+  return Result.isSuccess(decoded)
+    ? Result.succeed(trimmed(decoded.success.account_id) ?? trimmed(decoded.success.uuid))
+    : Result.fail(decoded.failure);
+}
+
 export function decodeRepositoryPermissionJson(raw: string): Result.Result<boolean, DecodeFailure> {
   const decoded = decodeRepositoryPermissions(raw);
   if (!Result.isSuccess(decoded)) {
@@ -381,59 +395,51 @@ export function decodeRepositoryPermissionJson(raw: string): Result.Result<boole
   return Result.succeed(permission === null || permission === "admin" || permission === "write");
 }
 
-/**
- * The workspace's members, which is the nearest thing Bitbucket has to "who may review this".
- * Nothing on a repository lists the people with access to it — `permissions-config/users` is for
- * administrators only — and a pull request can be sent to anyone in the workspace, so this is the
- * list Bitbucket's own reviewer field is filled from too.
- *
- * Nobody is marked requested here: who has been asked lives on the pull request, and only the
- * caller holds both.
- */
+/** Atlassian's `account_id` is matched but never sent: reviewer writes use the UUID. */
+export interface BitbucketWorkspaceMember extends PullRequestReviewerCandidate {
+  readonly accountId: string | null;
+}
+
+/** Repository membership requires admin access; reviews can target any workspace member. */
 export function decodeWorkspaceMembersJson(
   raw: string,
-): Result.Result<BitbucketPage<PullRequestReviewerCandidate>, DecodeFailure> {
+): Result.Result<BitbucketPage<BitbucketWorkspaceMember>, DecodeFailure> {
   const decoded = decodePage(raw);
   if (!Result.isSuccess(decoded)) {
     return Result.fail(decoded.failure);
   }
-  const items: PullRequestReviewerCandidate[] = [];
+  const items: BitbucketWorkspaceMember[] = [];
   for (const entry of decoded.success.values) {
     const member = decodeMemberEntry(entry);
     if (Exit.isFailure(member)) continue;
     const uuid = trimmed(member.value.user?.uuid);
     const actor = toActor(member.value.user);
     if (uuid === null || actor === null) continue;
-    items.push({ ...actor, id: uuid, kind: "user", isRequested: false });
+    items.push({
+      ...actor,
+      id: uuid,
+      kind: "user",
+      isRequested: false,
+      accountId: trimmed(member.value.user?.account_id),
+    });
   }
   return Result.succeed({ items, next: trimmed(decoded.success.next) });
 }
 
-/** One comment as Bitbucket sent it, kept so threads can be assembled across pages. */
-export type BitbucketRawComment = Schema.Schema.Type<typeof RawCommentSchema>;
+export type BitbucketRawComment = typeof RawCommentSchema.Type;
 
 export interface BitbucketComments {
   readonly comments: ReadonlyArray<PullRequestComment>;
-  /**
-   * The same comments unread, for `buildReviewThreads`. A reply and the remark it answers can
-   * land on different pages, and only the caller holding every page can put them together.
-   */
+  /** Raw entries for thread assembly across page boundaries. */
   readonly entries: ReadonlyArray<BitbucketRawComment>;
   readonly next: string | null;
 }
 
-/**
- * Bitbucket returns one flat list, so a thread is reassembled from it: a comment pinned to a
- * line opens a thread, and every reply that leads back to it belongs in it. A reply whose
- * parent is on a page that was not read has nowhere to go, and is left out rather than shown
- * as a thread of its own — it still stands in the flat conversation, which needs no parent.
- */
 export function buildReviewThreads(
   comments: ReadonlyArray<BitbucketRawComment>,
 ): ReadonlyArray<PullRequestReviewThread> {
   const byId = new Map(comments.map((comment) => [comment.id, comment]));
-  const rootOf = (comment: Schema.Schema.Type<typeof RawCommentSchema>) => {
-    // Bounded by the number of comments read, so a parent cycle cannot spin here.
+  const rootOf = (comment: typeof RawCommentSchema.Type) => {
     let current = comment;
     for (let step = 0; step < byId.size; step += 1) {
       const parent = current.parent === null ? undefined : byId.get(current.parent?.id ?? -1);
@@ -444,15 +450,13 @@ export function buildReviewThreads(
   };
 
   const threads = new Map<number, PullRequestReviewThread>();
-  const replies = new Map<number, Array<Schema.Schema.Type<typeof RawCommentSchema>>>();
+  const replies = new Map<number, Array<typeof RawCommentSchema.Type>>();
   for (const comment of comments) {
     const root = rootOf(comment);
     const inline = root.inline;
-    const path = trimmed(inline?.path);
+    const path = inline?.path || null;
     if (path === null) continue;
     if (root.id === comment.id) {
-      // `to` is the line as the file stands now, `from` the line it replaced; a comment that
-      // carries only `from` was written against the removed side.
       const side = inline?.to === null || inline?.to === undefined ? "left" : "right";
       const line = side === "left" ? inline?.from : inline?.to;
       threads.set(root.id, {
@@ -484,10 +488,6 @@ export function buildReviewThreads(
   });
 }
 
-/**
- * Deleted comments and ones their author has not posted yet carry nothing to show. A comment
- * pinned to a file is a line-level review comment, which is what that kind means.
- */
 export function decodeCommentsJson(raw: string): Result.Result<BitbucketComments, DecodeFailure> {
   const decoded = decodePage(raw);
   if (!Result.isSuccess(decoded)) {
@@ -503,7 +503,7 @@ export function decodeCommentsJson(raw: string): Result.Result<BitbucketComments
     const body = comment.content?.raw ?? "";
     if (body.trim().length === 0) continue;
     kept.push(comment);
-    const path = trimmed(comment.inline?.path);
+    const path = comment.inline?.path || null;
     comments.push({
       id: String(comment.id),
       kind: path === null ? "issue-comment" : "review-comment",
@@ -552,13 +552,13 @@ export function decodeCommitsJson(
 
 export function decodeStatusesJson(
   raw: string,
-): Result.Result<BitbucketPage<PullRequestCheck>, DecodeFailure> {
+): Result.Result<BitbucketPage<ProviderCheck>, DecodeFailure> {
   const decoded = decodePage(raw);
   if (!Result.isSuccess(decoded)) {
     return Result.fail(decoded.failure);
   }
   const checks: Array<{
-    readonly check: PullRequestCheck;
+    readonly check: ProviderCheck;
     readonly workflowName: string | null;
     readonly at: string | null;
   }> = [];
@@ -568,22 +568,139 @@ export function decodeStatusesJson(
     const status = decodedStatus.value;
     const name = trimmed(status.name) ?? trimmed(status.key);
     if (name === null) continue;
-    // Bitbucket re-uses a status key when a pipeline is run again, so the same check can appear
-    // twice on one page. Nothing decoded here says which copy is newer, so the later one wins,
-    // which is the order Bitbucket writes an update in. The key is kept as the workflow name so
-    // two different pipelines that display the same name are not folded into one.
+    const commit = trimmed(status.commit?.hash);
+    // Reruns reuse keys; later entries win. Keys distinguish same-named pipelines.
     checks.push({
       check: {
         name,
         status: toBuildStatus(status.state),
         description: trimmed(status.description),
         url: trimmed(status.url),
+        // Anyone who can post a status chooses its url, but Bitbucket states the commit it is on.
+        ...(commit === null || !isCommitSha(commit) ? {} : { nativeId: commit }),
       },
       workflowName: trimmed(status.key),
       at: null,
     });
   }
   return Result.succeed({ items: dedupeChecks(checks), next: trimmed(decoded.success.next) });
+}
+
+export interface BitbucketPipeline {
+  readonly uuid: string;
+  /** The commit it built. */
+  readonly commit: string | null;
+  readonly completed: boolean;
+  /** The "Run a pipeline" body that starts it again; null when that would not repeat this run. */
+  readonly rerunBody: string | null;
+}
+
+/**
+ * The target "Run a pipeline" documents for each kind of pipeline, filled in from one that ran.
+ * Bitbucket picks a branch's or tag's pipeline from the ref, so only a custom one is named.
+ */
+function rerunTarget(
+  raw: (typeof RawPipelineSchema.Type)["target"],
+): Record<string, unknown> | null {
+  const commit = trimmed(raw?.commit?.hash);
+  if (raw == null || commit === null) return null;
+  const selectorType = trimmed(raw.selector?.type);
+  const pattern = trimmed(raw.selector?.pattern);
+  const custom = selectorType === "custom" && pattern !== null ? { type: "custom", pattern } : null;
+  switch (raw.type) {
+    case "pipeline_pullrequest_target": {
+      const source = trimmed(raw.source);
+      const destination = trimmed(raw.destination);
+      const destinationCommit = trimmed(raw.destination_commit?.hash);
+      const pullRequest = raw.pullrequest?.id;
+      if (
+        source === null ||
+        destination === null ||
+        destinationCommit === null ||
+        pullRequest == null ||
+        selectorType === null
+      ) {
+        return null;
+      }
+      return {
+        type: raw.type,
+        source,
+        destination,
+        destination_commit: { hash: destinationCommit },
+        commit: { hash: commit },
+        pullrequest: { id: String(pullRequest) },
+        selector: { type: selectorType, ...(pattern === null ? {} : { pattern }) },
+      };
+    }
+    case "pipeline_ref_target": {
+      const refType = trimmed(raw.ref_type);
+      const refName = trimmed(raw.ref_name);
+      if (refType === null || refName === null) return null;
+      return {
+        type: raw.type,
+        ref_type: refType,
+        ref_name: refName,
+        commit: { type: "commit", hash: commit },
+        ...(custom === null ? {} : { selector: custom }),
+      };
+    }
+    case "pipeline_commit_target":
+      return custom === null
+        ? null
+        : { type: raw.type, commit: { type: "commit", hash: commit }, selector: custom };
+    default:
+      return null;
+  }
+}
+
+export function decodePipelineJson(raw: string): Result.Result<BitbucketPipeline, DecodeFailure> {
+  const decoded = decodePipeline(raw);
+  if (!Result.isSuccess(decoded)) {
+    return Result.fail(decoded.failure);
+  }
+  const pipeline = decoded.success;
+  // A secured variable reads back empty, so a run that had variables cannot be repeated.
+  const target = pipeline.has_variables === true ? null : rerunTarget(pipeline.target);
+  return Result.succeed({
+    uuid: pipeline.uuid,
+    commit: trimmed(pipeline.target?.commit?.hash),
+    completed: pipeline.state?.name?.trim().toUpperCase() === "COMPLETED",
+    rerunBody: target === null ? null : JSON.stringify({ target }),
+  });
+}
+
+export interface BitbucketPipelineStep {
+  readonly uuid: string;
+  readonly name: string;
+  /** False for a step that is waiting, or that Bitbucket passed over. */
+  readonly ran: boolean;
+  readonly failed: boolean;
+}
+
+export function decodePipelineStepsJson(
+  raw: string,
+): Result.Result<BitbucketPage<BitbucketPipelineStep>, DecodeFailure> {
+  const decoded = decodePage(raw);
+  if (!Result.isSuccess(decoded)) {
+    return Result.fail(decoded.failure);
+  }
+  const steps: BitbucketPipelineStep[] = [];
+  for (const entry of decoded.success.values) {
+    const decodedStep = decodePipelineStepEntry(entry);
+    if (Exit.isFailure(decodedStep)) continue;
+    const step = decodedStep.value;
+    const result = trimmed(step.state?.result?.name)?.toUpperCase() ?? null;
+    // Bitbucket dates a step it passed over too: NOT_RUN after a failure, SKIPPED by its condition.
+    const ran = trimmed(step.started_on) !== null && result !== "NOT_RUN" && result !== "SKIPPED";
+    steps.push({
+      uuid: step.uuid,
+      name: trimmed(step.name) ?? "Unnamed step",
+      ran,
+      // Bitbucket sends results its API reference leaves out, so only its failures count as one.
+      failed: ran && (result === "FAILED" || result === "ERROR"),
+    });
+  }
+  return Result.succeed({ items: steps, next: trimmed(decoded.success.next) });
 }
 
 export interface BitbucketDiffStat {
@@ -596,7 +713,6 @@ export interface BitbucketDiffStatPage extends BitbucketDiffStat {
   readonly next: string | null;
 }
 
-/** One entry per changed file, each carrying that file's line counts. */
 export function decodeDiffstatJson(
   raw: string,
 ): Result.Result<BitbucketDiffStatPage, DecodeFailure> {
@@ -622,10 +738,6 @@ export function decodeDiffstatJson(
   });
 }
 
-/**
- * The conflicts endpoint answers with one entry per conflicting path, so an empty page is the
- * only statement Bitbucket makes that a pull request merges cleanly.
- */
 export function decodeConflictsJson(
   raw: string,
 ): Result.Result<PullRequestMergeability, DecodeFailure> {

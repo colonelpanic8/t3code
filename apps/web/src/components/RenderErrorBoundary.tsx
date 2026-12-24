@@ -1,5 +1,7 @@
 import { Component, type ReactNode } from "react";
 
+import { reportClientError } from "~/lib/clientErrorReporting";
+
 interface RenderErrorBoundaryProps {
   readonly children: ReactNode;
   readonly fallback: ReactNode;
@@ -17,7 +19,6 @@ export class RenderErrorBoundary extends Component<
 > {
   override state = { failed: false, resetKeys: this.props.resetKeys };
 
-  // Retry changed inputs without remounting healthy children or their controls.
   static getDerivedStateFromProps(
     { resetKeys }: RenderErrorBoundaryProps,
     state: RenderErrorBoundaryState,
@@ -33,6 +34,10 @@ export class RenderErrorBoundary extends Component<
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  override componentDidCatch(error: unknown) {
+    reportClientError("react.error_boundary", error);
   }
 
   override render() {

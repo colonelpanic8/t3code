@@ -1,27 +1,32 @@
-/**
- * GitHub's blockquote alerts: a quote whose first line is `[!NOTE]` — or TIP, IMPORTANT,
- * WARNING, CAUTION — renders as a titled callout. They are GitHub's own extension rather than
- * GFM, so remark-gfm leaves the marker as literal text in the quote. This lifts the marker off
- * the mdast into a `data-alert` attribute for the blockquote renderer to style, and removes
- * the marker line itself.
- *
- * Only a marker with nothing after it on its own line counts, which is GitHub's rule:
- * `> [!NOTE] aside` is an ordinary quote.
- */
-
 interface MarkdownAstNode {
   type?: string;
   value?: unknown;
-  data?: {
-    hProperties?: Record<string, unknown>;
-  };
+  data?: { hProperties?: Record<string, unknown> | undefined } | undefined;
+  position?: { start: { line: number; column: number; offset?: number | undefined } } | undefined;
   children?: MarkdownAstNode[];
 }
 
-const GITHUB_ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\r?\n|$)/i;
+export const GITHUB_ALERT_MARKER_PREFIX = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i;
+export const GITHUB_ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\r\n|\r|\n|$)/i;
 
-function readGithubAlert(node: MarkdownAstNode): void {
-  if (node.type !== "blockquote") return;
+/** Whether the alert marker whose text starts at `offset` is written as is, not escaped. */
+export function githubAlertMarkerWrittenAt(source: string, offset: number | undefined): boolean {
+  return offset === undefined || GITHUB_ALERT_MARKER_PREFIX.test(source.slice(offset, offset + 12));
+}
+
+function alertSource(file: unknown): string | undefined {
+  const value =
+    typeof file === "string"
+      ? file
+      : typeof file === "object" && file !== null && "value" in file
+        ? file.value
+        : undefined;
+  // Remark's offsets start after a byte order mark.
+  return typeof value === "string" ? value.replace(/^\uFEFF/, "") : undefined;
+}
+
+function readGithubAlert(node: MarkdownAstNode, source: string | undefined): void {
+  if (node.type !== "blockquote" || node.data?.hProperties?.dataAlert) return;
   const paragraph = node.children?.[0];
   const text = paragraph?.children?.[0];
   if (paragraph?.type !== "paragraph" || text?.type !== "text" || typeof text.value !== "string") {
@@ -30,25 +35,25 @@ function readGithubAlert(node: MarkdownAstNode): void {
   const match = GITHUB_ALERT_MARKER.exec(text.value);
   if (!match?.[1]) return;
 
+  const start = text.position?.start;
+  if (source !== undefined && !githubAlertMarkerWrittenAt(source, start?.offset)) return;
+
   const remainder = text.value.slice(match[0].length);
-  // Whether the marker's own line ended inside this text node. Without it, an empty remainder
-  // is ambiguous: `[!NOTE]\n**bold**` parses as [text "[!NOTE]\n", strong] — next-line content
-  // in a sibling — while `[!NOTE]*aside*` parses the same way minus the newline.
-  const markerEndsItsLine = match[0].endsWith("\n");
+  // An empty remainder may have next-line sibling content; preserve whether the marker ended its line.
+  const markerEndsItsLine = /[\r\n]$/.test(match[0]);
+  const followedByBreak = !markerEndsItsLine && paragraph.children?.[1]?.type === "break";
   if (remainder.length > 0) {
-    // The quote continues on the next line inside the same text node: keep the paragraph,
-    // shed the marker line.
     text.value = remainder;
-  } else if (markerEndsItsLine || paragraph.children?.length === 1) {
-    // The marker was the whole text node — a marker-only paragraph, or a marker line whose
-    // next line starts as a sibling inline. Drop the node, and the paragraph if it empties.
-    paragraph.children?.shift();
+    if (text.position && start?.offset !== undefined) {
+      const offset = start.offset + match[0].length;
+      text.position.start = { line: start.line + 1, column: 1, offset };
+    }
+  } else if (markerEndsItsLine || followedByBreak || paragraph.children?.length === 1) {
+    paragraph.children?.splice(0, followedByBreak ? 2 : 1);
     if (paragraph.children?.length === 0) {
       node.children?.shift();
     }
   } else {
-    // Something else shares the marker's line — `[!NOTE]*aside*` — which GitHub does not
-    // read as an alert.
     return;
   }
 
@@ -62,10 +67,12 @@ function readGithubAlert(node: MarkdownAstNode): void {
 }
 
 export function remarkGithubAlerts() {
-  return (tree: MarkdownAstNode) => {
+  return (tree: MarkdownAstNode, file?: unknown) => {
+    const source = alertSource(file);
     const visit = (node: MarkdownAstNode) => {
+      if (node.type === "paragraph" || node.type === "heading" || node.type === "table") return;
       node.children?.forEach(visit);
-      readGithubAlert(node);
+      readGithubAlert(node, source);
     };
     visit(tree);
   };

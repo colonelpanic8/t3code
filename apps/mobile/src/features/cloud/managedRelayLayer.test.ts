@@ -7,7 +7,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { ManagedRelay } from "@t3tools/client-runtime/relay";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 
 import * as Dpop from "./dpop";
 import * as ManagedRelayLayer from "./managedRelayLayer";
@@ -23,6 +23,12 @@ vi.mock("expo-crypto", () => ({
 
 const secureStore = new Map<string, string>();
 let failNextRead = false;
+vi.mock("expo", async () => {
+  const { createNodeDpopKeysModule } = await import("./dpop.testing");
+  const dpopKeys = createNodeDpopKeysModule();
+  return { requireNativeModule: () => dpopKeys };
+});
+
 vi.mock("expo-secure-store", () => ({
   getItemAsync: (key: string) => {
     if (failNextRead) {
@@ -49,7 +55,6 @@ describe("managed relay DPoP signer", () => {
       const failed = yield* Effect.flip(signer.thumbprint);
       assert.equal(failed._tag, "ManagedRelayDpopKeyLoadError");
 
-      // The failure was not kept: the next request reads the key store again.
       const thumbprint = yield* signer.thumbprint;
       assert.equal(yield* signer.thumbprint, thumbprint);
     }).pipe(

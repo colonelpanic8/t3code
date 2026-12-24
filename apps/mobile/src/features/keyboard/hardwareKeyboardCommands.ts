@@ -1,5 +1,8 @@
-import { EnvironmentId, ThreadId, type ThreadJumpKeybindingCommand } from "@t3tools/contracts";
-import { useEffect } from "react";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadJumpKeybindingCommand } from "@t3tools/contracts/keybindings";
+import { use, useEffect } from "react";
+
+import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 
 export type HardwareKeyboardCommand =
   | ThreadJumpKeybindingCommand
@@ -11,53 +14,63 @@ export type HardwareKeyboardCommand =
   | "focusSearch"
   | "back"
   | "files"
+  | "agents"
   | "terminal"
   | "review"
   | "copyThreadReference"
   | "toggleSidebar"
-  | "cycleHost";
+  | "cycleHost"
+  // Native key capture reports the jump modifier held alone, and let go.
+  | "threadJumpHold"
+  | "threadJumpRelease";
 
 type CommandHandler = (command: HardwareKeyboardCommand) => boolean | void;
 
 const handlers = new Map<HardwareKeyboardCommand, Set<CommandHandler>>();
 const registrationListeners = new Set<() => void>();
-let registrationVersion = 0;
+let registeredCommands: ReadonlySet<HardwareKeyboardCommand> = new Set();
 
-/**
- * Registers a context-specific hardware-keyboard action. The most recently mounted handler gets
- * the first chance to consume the command, allowing focused screens to override app defaults.
- */
+// Handlers re-register on every render of their screen; only a change in commands is news.
+function notifyRegistrationChange() {
+  const next = new Set(handlers.keys());
+  if (next.size === registeredCommands.size && [...next].every((c) => registeredCommands.has(c))) {
+    return;
+  }
+  registeredCommands = next;
+  registrationListeners.forEach((listener) => listener());
+}
+
 export function useHardwareKeyboardCommand(
   command: HardwareKeyboardCommand | ReadonlyArray<HardwareKeyboardCommand>,
   handler: CommandHandler,
 ): void {
+  // A retained tab stays mounted while another is shown; the newest handler wins, so a hidden tab
+  // must not register.
+  const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers the handler in the module-level hardware keyboard command registry
   useEffect(() => {
+    if (!tabActive) return;
     const commands = typeof command === "string" ? [command] : command;
     for (const command of commands) {
       const commandHandlers = handlers.get(command) ?? new Set<CommandHandler>();
       commandHandlers.add(handler);
       handlers.set(command, commandHandlers);
     }
-    registrationVersion += 1;
-    registrationListeners.forEach((listener) => listener());
+    notifyRegistrationChange();
     return () => {
       for (const command of commands) {
         const commandHandlers = handlers.get(command);
         commandHandlers?.delete(handler);
         if (commandHandlers?.size === 0) handlers.delete(command);
       }
-      registrationVersion += 1;
-      registrationListeners.forEach((listener) => listener());
+      notifyRegistrationChange();
     };
-  }, [command, handler]);
+  }, [command, handler, tabActive]);
 }
 
+/** A snapshot that changes identity on every registration change, for `useSyncExternalStore`. */
 export function getRegisteredHardwareKeyboardCommands(): ReadonlySet<HardwareKeyboardCommand> {
-  return new Set(handlers.keys());
-}
-
-export function getHardwareKeyboardCommandRegistrationVersion(): number {
-  return registrationVersion;
+  return registeredCommands;
 }
 
 export function subscribeToHardwareKeyboardCommandRegistrations(listener: () => void): () => void {
@@ -93,10 +106,6 @@ export function parseActiveThreadPath(pathname: string): {
   }
 }
 
-/**
- * The machine after `currentId` in display order, wrapping around. Starts at
- * the first machine when `currentId` is not listed.
- */
 export function nextEnvironmentId<T extends { readonly environmentId: string }>(
   environments: ReadonlyArray<T>,
   currentId: string | null,
