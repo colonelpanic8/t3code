@@ -1,369 +1,132 @@
+import { newProviderEnvironments, newProviderOptions } from "@t3tools/client-runtime/new-provider";
+import { useMessages, T, useGT } from "gt-react-native";
 import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-  type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
-import type { ProviderAuthResponse, ServerProvider } from "@t3tools/contracts";
-import { useRef, useState } from "react";
-import { Alert, Linking, Pressable, ScrollView, TextInput, View } from "react-native";
+  type ProviderAccountRow,
+  providerCellKey,
+  providerRowNote,
+  providersReadOnlyNote,
+} from "@t3tools/client-runtime/providers-matrix";
+import { useNavigation } from "@react-navigation/native";
+import { useState } from "react";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-import { AppText as Text } from "../../components/AppText";
-import { ScreenScrollView } from "../../components/ScreenScrollView";
-import { useEnvironmentQuery } from "../../state/query";
-import { serverEnvironment } from "../../state/server";
-import { useAtomCommand } from "../../state/use-atom-command";
-import { SettingsActionRow } from "./components/SettingsActionRow";
-import {
-  AndroidSettingsEnvironmentFilter,
-  SettingsEnvironmentFilterHeader,
-} from "./components/SettingsEnvironmentFilterHeader";
+import { ProviderIcon } from "../../components/ProviderIcon";
+import { AppText as Text } from "../../components/ui/AppText";
+import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
+import { ListActionRow as SettingsActionRow } from "../../components/ui/ListActionRow";
+import { EnvironmentMatrix } from "./components/EnvironmentMatrix";
+import { useSettingsEnvironmentMenu } from "./components/SettingsEnvironmentFilterHeader";
 import { SettingsScreen } from "./components/SettingsScreen";
-import { SettingsSection } from "./components/SettingsSection";
-import { useSettingsEnvironmentFilter, type SettingsTarget } from "./settings-environment-filter";
+import { AddProviderSheet } from "./AddProviderSheet";
+import { useSettingsEnvironmentFilter } from "./settings-environment-filter";
+import { useProviderAccounts } from "./providers";
+import { pushSettingsPage } from "./settings-navigation";
 
+/** Settings → Providers: every account once, with its state on each environment. */
 export function SettingsProviderAccountsRouteScreen() {
-  const { selectedTargets } = useSettingsEnvironmentFilter();
+  const gt = useGT();
+  const m = useMessages();
+  const navigation = useNavigation();
+  const environmentMenu = useSettingsEnvironmentMenu();
+  const { scopeConfigPending } = useSettingsEnvironmentFilter();
+  const { environments, online, rows, projectSelected } = useProviderAccounts();
+  const { featured, more, agents } = newProviderOptions(
+    newProviderEnvironments(online, projectSelected),
+  );
+  const canAdd = featured.length + more.length + agents.length > 0;
+  const readOnly = providersReadOnlyNote(online);
+  const [adding, setAdding] = useState(false);
   const insets = useSafeAreaInsets();
-  return (
-    <>
-      <SettingsEnvironmentFilterHeader />
-      <SettingsScreen title="Provider accounts" trailing={<AndroidSettingsEnvironmentFilter />}>
-        <ScreenScrollView
-          className="flex-1"
-          contentInsetAdjustmentBehavior="automatic"
-          contentContainerClassName="gap-6 px-5 pt-4"
-          contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
-        >
-          {selectedTargets.length === 0 ? (
-            <Text className="text-foreground-muted">Select a connected environment.</Text>
-          ) : (
-            selectedTargets.map((environment) => (
-              <SettingsSection key={environment.environmentId} title={environment.label}>
-                {environment.serverConfig.providers
-                  .filter(
-                    (provider) =>
-                      provider.setup?.canAuthenticate ||
-                      (provider.driver === "acpRegistry" && provider.installed),
-                  )
-                  .map((provider) => (
-                    <ProviderAccount
-                      key={provider.instanceId}
-                      environment={environment}
-                      provider={provider}
-                    />
-                  ))}
-                {!environment.serverConfig.providers.some(
-                  (provider) =>
-                    provider.setup?.canAuthenticate ||
-                    (provider.driver === "acpRegistry" && provider.installed),
-                ) ? (
-                  <Text className="p-4 text-foreground-muted">
-                    Configure a provider with in-app sign-in in web or desktop Settings.
-                  </Text>
-                ) : null}
-              </SettingsSection>
-            ))
-          )}
-        </ScreenScrollView>
-      </SettingsScreen>
-    </>
-  );
-}
-
-function ProviderAccount({
-  environment,
-  provider,
-}: {
-  readonly environment: SettingsTarget;
-  readonly provider: ServerProvider;
-}) {
-  const environmentId = environment.environmentId;
-  const instanceId = provider.instanceId;
-  const target = { environmentId, input: { instanceId } };
-  const auth = useEnvironmentQuery(serverEnvironment.providerAuthState(target));
-  const options = { reportFailure: false, reportDefect: false };
-  const start = useAtomCommand(serverEnvironment.startProviderAuth, options);
-  const respond = useAtomCommand(serverEnvironment.respondProviderAuth, options);
-  const complete = useAtomCommand(serverEnvironment.completeProviderAuth, options);
-  const cancel = useAtomCommand(serverEnvironment.cancelProviderAuth, options);
-  const logout = useAtomCommand(serverEnvironment.logoutProviderAuth, options);
-  const [pending, setPending] = useState(false);
-  const [choosingMethod, setChoosingMethod] = useState(false);
-  const pendingRef = useRef(false);
-  const [error, setError] = useState<string | null>(null);
-  const [draft, setDraft] = useState({ id: "", values: {} as Record<string, string> });
-  const state = auth.data;
-  const interaction = state?.interaction;
-  const draftId = `${state?.flowId ?? ""}:${interaction?.id ?? ""}`;
-  const values = draft.id === draftId ? draft.values : {};
-  const active =
-    state?.phase === "starting" || state?.phase === "waiting" || state?.phase === "verifying";
-  const signedIn =
-    provider.auth.status === "authenticated" ||
-    (provider.auth.status === "unknown" && state?.phase === "succeeded");
-  const isDiscovering =
-    provider.driver === "acpRegistry" &&
-    !active &&
-    !signedIn &&
-    !auth.error &&
-    state?.methods === undefined;
-  const needsExternalSetup =
-    !active &&
-    !signedIn &&
-    (provider.setup?.canAuthenticate === false ||
-      (provider.driver === "acpRegistry" && state?.methods?.length === 0));
-  const url =
-    interaction?.type === "browser" || interaction?.type === "deviceCode"
-      ? interaction.url
-      : state?.authorizationUrl;
-  const disabled = pending || auth.error !== null || isDiscovering;
-  async function run(command: () => Promise<AtomCommandResult<unknown, unknown>>) {
-    if (pendingRef.current) return false;
-    pendingRef.current = true;
-    setPending(true);
-    setError(null);
-    let succeeded = false;
-    try {
-      const result = await command();
-      if (result._tag === "Success") succeeded = true;
-      else if (!isAtomCommandInterrupted(result)) {
-        const failure = squashAtomCommandFailure(result);
-        setError(failure instanceof Error ? failure.message : "Could not update provider sign-in.");
-      }
-    } catch {
-      setError("Could not update provider sign-in.");
+  const open = (row: ProviderAccountRow) => {
+    const [cell, ...others] = row.cells;
+    if (cell !== undefined && others.length === 0) {
+      pushSettingsPage(navigation, "SettingsProvider", {
+        environmentId: cell.environment.environmentId,
+        instanceId: cell.instance.instanceId,
+      });
+    } else {
+      pushSettingsPage(navigation, "SettingsProviderEnvironments", { accountKeys: row.keys });
     }
-    pendingRef.current = false;
-    setPending(false);
-    return succeeded;
-  }
-  function send(response: ProviderAuthResponse) {
-    if (!state?.flowId || !interaction) return Promise.resolve(false);
-    return run(() =>
-      respond({
-        environmentId,
-        input: { instanceId, flowId: state.flowId!, interactionId: interaction.id, response },
-      }),
-    );
-  }
-  function field(name: string, label: string, secret: boolean) {
-    return (
-      <TextInput
-        accessibilityLabel={label}
-        className="rounded-lg border border-border-subtle px-3 py-2 text-base text-foreground"
-        placeholderTextColorClassName="accent-foreground-muted"
-        placeholder={label}
-        secureTextEntry={secret}
-        autoCapitalize="none"
-        autoCorrect={false}
-        editable={!disabled}
-        maxLength={secret && interaction?.type === "terminal" ? 4_095 : 16_384}
-        value={values[name] ?? ""}
-        onChangeText={(value) => setDraft({ id: draftId, values: { ...values, [name]: value } })}
-      />
-    );
-  }
-  function chooseMethod() {
-    const methods = state?.methods ?? [];
-    if (methods.length <= 1) {
-      void run(() => start(target));
-      return;
-    }
-    setChoosingMethod(true);
-  }
+  };
   return (
-    <View className="border-b border-border-subtle">
-      <View className="gap-2 p-4">
-        <Text className="text-lg font-semibold text-foreground">
-          {provider.displayName ?? provider.driver}
-        </Text>
-        <Text accessibilityLiveRegion="polite" className="text-sm text-foreground-muted">
-          {active || state?.phase === "failed" || state?.phase === "cancelled"
-            ? state.message
-            : signedIn
-              ? "Signed in."
-              : isDiscovering
-                ? "Discovering sign-in methods…"
-                : needsExternalSetup
-                  ? "No in-app sign-in advertised. Follow the provider's docs to finish setup."
-                  : "Connect this provider."}
-        </Text>
-        {signedIn && !active && provider.auth.email?.trim() ? (
-          <ProviderAccountEmail key={provider.auth.email} email={provider.auth.email} />
-        ) : null}
-        {interaction?.type === "deviceCode" ? (
-          <Text selectable className="text-foreground">
-            Enter code {interaction.userCode} on the sign-in page.
+    <SettingsScreen title={gt`Providers`} menus={[environmentMenu]}>
+      <ScreenScrollView
+        className="flex-1"
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="gap-6 px-5 pt-4"
+        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
+      >
+        {online.length === 0 ? (
+          <Text className="text-foreground-muted">
+            {scopeConfigPending ? (
+              <T>Loading…</T>
+            ) : projectSelected ? (
+              gt`Select a project with a checkout on a connected environment.`
+            ) : (
+              <T>Select a connected environment.</T>
+            )}
           </Text>
-        ) : null}
-        {interaction?.type === "terminal" ? (
-          <>
-            <ScrollView className="max-h-64" nestedScrollEnabled>
-              <Text selectable className="font-mono text-sm text-foreground">
-                {interaction.output.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "")}
+        ) : (
+          <EnvironmentMatrix
+            rows={rows}
+            environments={online}
+            renderIcon={(row) => <ProviderAccountIcon row={row} />}
+            note={(row) => providerRowNote(row, online, m)}
+            onOpen={open}
+            {...(readOnly === undefined ? {} : { footer: m(readOnly) })}
+          >
+            {rows.length > 0 ? null : (
+              <Text textRole="body" className="px-4 py-3 text-foreground-muted">
+                {online.some(({ config }) => config === null)
+                  ? gt`Loading…`
+                  : gt`No providers configured.`}
               </Text>
-            </ScrollView>
-            {field("input", "Terminal response", true)}
-            <SettingsActionRow
-              icon="arrow.up"
-              label="Send response"
-              disabled={disabled}
-              onPress={() => {
-                void send({ type: "terminal", data: `${values.input ?? ""}\r` }).then((sent) => {
-                  if (sent) setDraft({ id: "", values: {} });
-                });
-              }}
-            />
-          </>
-        ) : null}
-        {interaction?.type === "credentials" ? (
-          <>
-            {interaction.fields.map((entry) => (
-              <View key={entry.name}>{field(entry.name, entry.label, entry.secret)}</View>
-            ))}
-            <SettingsActionRow
-              icon="person.crop.circle"
-              label="Connect"
-              disabled={disabled}
-              onPress={() => {
-                void send({ type: "credentials", values }).then((sent) => {
-                  if (sent) setDraft({ id: "", values: {} });
-                });
-              }}
-            />
-          </>
-        ) : null}
-        {url && (interaction?.type === "browser" ? interaction.acceptsCallback : !interaction) ? (
-          <>
-            {field("callback", "Final localhost URL", false)}
-            <SettingsActionRow
-              icon="arrow.right"
-              label="Continue"
-              disabled={disabled || !values.callback?.trim()}
-              onPress={() => {
-                if (!state?.flowId) return;
-                void run(() =>
-                  complete({
-                    environmentId,
-                    input: { instanceId, flowId: state.flowId!, callbackUrl: values.callback! },
-                  }),
-                ).then((sent) => {
-                  if (sent) setDraft({ id: "", values: {} });
-                });
-              }}
-            />
-          </>
-        ) : null}
-        {error || auth.error ? (
-          <Text accessibilityRole="alert" className="text-danger-foreground">
-            {error ?? auth.error}
-          </Text>
-        ) : null}
-      </View>
-      {choosingMethod && !active ? (
-        <View>
-          {state?.methods?.map((method) => (
-            <SettingsActionRow
-              key={method.id}
-              icon="person.crop.circle"
-              label={method.name}
-              disabled={disabled}
-              onPress={() => {
-                setChoosingMethod(false);
-                void run(() =>
-                  start({ environmentId, input: { instanceId, methodId: method.id } }),
-                );
-              }}
-            />
-          ))}
-          <SettingsActionRow icon="xmark" label="Cancel" onPress={() => setChoosingMethod(false)} />
-        </View>
-      ) : null}
-      {url ? (
-        <SettingsActionRow
-          icon="globe"
-          label="Open sign-in page"
-          disabled={disabled}
-          onPress={() => {
-            void (async () => {
-              if (
-                interaction?.type === "browser" &&
-                interaction.requiresConsent &&
-                !(await send({ type: "browser", action: "accept" }))
-              )
-                return;
-              await Linking.openURL(url);
-            })().catch(() => setError("Could not open the sign-in page."));
+            )}
+            {canAdd ? (
+              <SettingsActionRow
+                icon="plus"
+                label={gt({ context: "verb, adds a provider" })`Add provider`}
+                onPress={() => setAdding(true)}
+              />
+            ) : null}
+          </EnvironmentMatrix>
+        )}
+      </ScreenScrollView>
+      {adding ? (
+        <AddProviderSheet
+          environments={environments}
+          // The sheet has left by now, so the new account's page can open.
+          onClose={(added, environmentIds) => {
+            setAdding(false);
+            const [environmentId, ...others] = environmentIds;
+            if (added === null || environmentId === undefined || !navigation.isFocused()) return;
+            const { instanceId } = added;
+            if (others.length === 0) {
+              pushSettingsPage(navigation, "SettingsProvider", { environmentId, instanceId });
+            } else {
+              pushSettingsPage(navigation, "SettingsProviderEnvironments", {
+                accountKeys: environmentIds.map((id) => providerCellKey(id, instanceId)),
+              });
+            }
           }}
         />
       ) : null}
-      {needsExternalSetup && provider.setup?.documentationUrl ? (
-        <SettingsActionRow
-          icon="globe"
-          label="Open docs"
-          onPress={() => {
-            void Linking.openURL(provider.setup!.documentationUrl!).catch(() =>
-              setError("Could not open the provider docs."),
-            );
-          }}
-        />
-      ) : active && state?.flowId ? (
-        <SettingsActionRow
-          icon="xmark"
-          label="Cancel sign-in"
-          disabled={disabled}
-          onPress={() => {
-            void run(() => cancel({ environmentId, input: { instanceId, flowId: state.flowId! } }));
-          }}
-        />
-      ) : !active && !needsExternalSetup && provider.setup?.canAuthenticate !== false ? (
-        <SettingsActionRow
-          icon="person.crop.circle"
-          label={signedIn ? "Change account" : "Sign in"}
-          disabled={disabled || !provider.enabled || !provider.installed || state === null}
-          loading={pending}
-          onPress={chooseMethod}
-        />
-      ) : null}
-      {!active && signedIn && (provider.auth.canLogout ?? provider.setup?.canAuthenticate) ? (
-        <SettingsActionRow
-          icon="person.crop.circle"
-          label="Sign out"
-          tone="danger"
-          disabled={disabled || state === null}
-          onPress={() =>
-            Alert.alert(
-              "Sign out?",
-              `Running threads sharing this sign-in on ${environment.label} will stop. Thread history is kept.`,
-              [
-                { text: "Cancel", style: "cancel" },
-                {
-                  text: "Sign out",
-                  style: "destructive",
-                  onPress: () => {
-                    void run(() => logout(target));
-                  },
-                },
-              ],
-            )
-          }
-        />
-      ) : null}
-    </View>
+    </SettingsScreen>
   );
 }
 
-function ProviderAccountEmail({ email }: { readonly email: string }) {
-  const [revealed, setRevealed] = useState(false);
+/** An account's provider logo, with a dot in its accent color. */
+function ProviderAccountIcon({ row }: { readonly row: ProviderAccountRow }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={revealed ? "Hide account email" : "Reveal account email"}
-      onPress={() => setRevealed((value) => !value)}
-      className="min-h-[44px] justify-center"
-    >
-      <Text className="text-sm text-foreground-muted">{revealed ? email : "••••••@••••••"}</Text>
-    </Pressable>
+    <View>
+      <ProviderIcon provider={row.driver} iconUrl={row.iconUrl} size={22} />
+      {row.accentColor === undefined ? null : (
+        <View
+          className="absolute -right-1 -bottom-1 size-2.5 rounded-full"
+          style={{ backgroundColor: row.accentColor }}
+        />
+      )}
+    </View>
   );
 }

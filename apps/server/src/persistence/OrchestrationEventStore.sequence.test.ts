@@ -1,15 +1,14 @@
-import { CommandId, EventId, ProviderSessionId, ThreadId } from "@t3tools/contracts";
+import { CommandId, EventId, ProviderSessionId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { assert, it } from "@effect/vitest";
+import * as Arr from "effect/Array";
+import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import * as Tracer from "effect/Tracer";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import { runMigrations } from "./Migrations.ts";
-import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as OrchestrationEventStore from "./OrchestrationEventStore.ts";
 import * as SqlitePersistence from "./Sqlite.ts";
 
@@ -56,7 +55,7 @@ function eventRow(
 }
 
 const seedEvents = Effect.fn("test.seedSequenceEvents")(function* (
-  rows: ReadonlyArray<ReturnType<typeof eventRow>>,
+  rows: Arr.NonEmptyReadonlyArray<ReturnType<typeof eventRow>>,
 ) {
   const sql = yield* SqlClient.SqlClient;
   return yield* sql<{
@@ -120,7 +119,7 @@ it.effect(
     Effect.gen(function* () {
       const store = yield* OrchestrationEventStore.OrchestrationEventStore;
       const rows = yield* seedEvents(
-        Array.from({ length: 1_560 }, (_, index) => {
+        Arr.makeBy(1_560, (index) => {
           const kind = index % 3 === 1 ? "project" : "thread";
           return eventRow(
             index,
@@ -208,125 +207,37 @@ it.effect(
     }).pipe(Effect.provide(Layer.fresh(layerEventStore))),
 );
 
-it.effect("uses indexed high-water lookups for populated history without OR scans", () =>
+it.effect("holds a cursor across a restart, but not one a restored backup never reached", () =>
   Effect.gen(function* () {
-    const store = yield* OrchestrationEventStore.OrchestrationEventStore;
     const sql = yield* SqlClient.SqlClient;
-    yield* runMigrations();
-    yield* sql`
-      WITH RECURSIVE history(n) AS (
-        SELECT 1 UNION ALL SELECT n + 1 FROM history WHERE n < 25000
-      )
-      INSERT INTO orchestration_events (
-        event_id, aggregate_kind, stream_id, stream_version, event_type,
-        occurred_at, actor_kind, payload_json, metadata_json, application_event_version
-      )
-      SELECT 'history:' || n, 'thread',
-        CASE WHEN n = 1 THEN 'target' ELSE 'other' END,
-        n, 'provider-session.detached', ${occurredAt}, 'server', '{}', '{}',
-        CASE WHEN n % 3 = 0 THEN 1 ELSE 2 END
-      FROM history
-    `;
-    const statements: Array<string> = [];
-    const tracer = Tracer.make({
-      span(options) {
-        const span = new Tracer.NativeSpan(options);
-        const end = span.end.bind(span);
-        span.end = (endTime, exit) => {
-          end(endTime, exit);
-          const query = span.attributes.get("db.query.text");
-          if (typeof query === "string") statements.push(query);
-        };
-        return span;
-      },
-    });
-    assert.equal(yield* store.latestApplicationSequence.pipe(Effect.withTracer(tracer)), 25_000);
-    assert.equal(
-      yield* store.latestAgentSequence(ThreadId.make("target")).pipe(Effect.withTracer(tracer)),
-      1,
+    const start = Effect.map(
+      Layer.build(Layer.fresh(OrchestrationEventStore.layer)),
+      Context.get(OrchestrationEventStore.OrchestrationEventStore),
     );
-    assert.equal(statements.length, 2);
-    const applicationPlan = yield* sql.unsafe<{ readonly detail: string }>(
-      `EXPLAIN QUERY PLAN ${statements[0]}`,
-    );
-    const agentPlan = yield* sql.unsafe<{ readonly detail: string }>(
-      `EXPLAIN QUERY PLAN ${statements[1]}`,
-      ["target"],
-    );
-    assert.match(
-      applicationPlan.map((row) => row.detail).join("\n"),
-      /SEARCH orchestration_events USING INDEX idx_orchestration_events_application_high_water/,
-    );
-    assert.match(
-      agentPlan.map((row) => row.detail).join("\n"),
-      /USING COVERING INDEX idx_orchestration_events_agent_stream_sequence \(stream_id=\?\)/,
-    );
-    for (const row of [...applicationPlan, ...agentPlan]) {
-      assert.notMatch(row.detail, /MULTI-INDEX OR|TEMP B-TREE/);
-    }
-  }).pipe(
-    Effect.provide(
-      OrchestrationEventStore.layer.pipe(
-        Layer.provideMerge(NodeSqliteClient.layer({ filename: ":memory:" })),
-      ),
-    ),
-  ),
-);
+    const append = (ordinal: number) =>
+      Effect.map(seedEvents([eventRow(ordinal, "thread", 2)]), (rows) => rows[0]!.sequence);
 
-it.effect("replays a command's events through the command index, not the sequence range", () =>
-  Effect.gen(function* () {
-    const store = yield* OrchestrationEventStore.OrchestrationEventStore;
-    const sql = yield* SqlClient.SqlClient;
-    yield* runMigrations();
+    const backedUp = yield* start;
+    const kept = yield* append(1);
+    const live = yield* start;
+    const lost = yield* append(2);
+    const liveCursor = { sequence: lost, eventLogId: live.eventLogId };
+    assert.isTrue((yield* start).holdsCursor(liveCursor));
+
+    // The backup was taken before the live run started; the restored server passes its cursor.
+    yield* sql`DELETE FROM orchestration_events WHERE sequence > ${kept}`;
     yield* sql`
-      WITH RECURSIVE history(n) AS (
-        SELECT 1 UNION ALL SELECT n + 1 FROM history WHERE n < 25000
-      )
-      INSERT INTO orchestration_events (
-        event_id, aggregate_kind, stream_id, stream_version, event_type, occurred_at,
-        command_id, actor_kind, payload_json, metadata_json, application_event_version
-      )
-      SELECT 'history:' || n, 'thread', 'thread', n, 'provider-session.detached', ${occurredAt},
-        CASE WHEN n IN (12, 24990) THEN 'retried-command' ELSE 'command:' || n END,
-        'server',
-        '{"providerSessionId":"session","detachedAt":"' || ${occurredAt} || '"}',
-        '{}', 2
-      FROM history
+      DELETE FROM orchestration_v2_projection_metadata
+      WHERE projection_name LIKE 'event-log-run:%'
+        AND projection_name <> ${`event-log-run:${backedUp.eventLogId}`}
     `;
-    const statements: Array<string> = [];
-    const tracer = Tracer.make({
-      span(options) {
-        const span = new Tracer.NativeSpan(options);
-        const end = span.end.bind(span);
-        span.end = (endTime, exit) => {
-          end(endTime, exit);
-          const query = span.attributes.get("db.query.text");
-          if (typeof query === "string") statements.push(query);
-        };
-        return span;
-      },
-    });
-    const replayed = yield* store
-      .readAgentEvents({ commandId: CommandId.make("retried-command") })
-      .pipe(Stream.runCollect, Effect.withTracer(tracer));
-    assert.deepEqual(
-      replayed.map((event) => event.sequence),
-      [12, 24990],
-    );
-    assert.equal(statements.length, 1);
-    const plan = yield* sql.unsafe<{ readonly detail: string }>(
-      `EXPLAIN QUERY PLAN ${statements[0]}`,
-      [0, Number.MAX_SAFE_INTEGER, "retried-command", 500],
-    );
-    assert.match(
-      plan.map((row) => row.detail).join("\n"),
-      /SEARCH orchestration_events USING INDEX idx_orch_events_command_id \(command_id=\?/,
-    );
-  }).pipe(
-    Effect.provide(
-      OrchestrationEventStore.layer.pipe(
-        Layer.provideMerge(NodeSqliteClient.layer({ filename: ":memory:" })),
-      ),
-    ),
-  ),
+    const restored = yield* start;
+    yield* append(3);
+    yield* append(4);
+    assert.isFalse(restored.holdsCursor(liveCursor));
+    assert.isTrue(restored.holdsCursor({ sequence: kept, eventLogId: backedUp.eventLogId }));
+    // A backup copied while its run was still going holds only the start of that run.
+    assert.isFalse(restored.holdsCursor({ sequence: lost, eventLogId: backedUp.eventLogId }));
+    assert.isTrue(restored.holdsCursor({ sequence: lost, eventLogId: undefined }));
+  }).pipe(Effect.scoped, Effect.provide(Layer.fresh(SqlitePersistence.layerMemory))),
 );

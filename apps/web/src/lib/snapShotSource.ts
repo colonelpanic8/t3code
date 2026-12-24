@@ -1,6 +1,5 @@
-import type { SnapShotAccessibilityNode, SnapShotSource } from "@t3tools/contracts";
+import type { SnapShotAccessibilityNode, SnapShotSource } from "@t3tools/contracts/chatAttachment";
 
-/** Keep image-relative accessibility coordinates aligned with a recompressed attachment. */
 export function resizeSnapShotSource(
   source: SnapShotSource,
   imageSize?: { readonly width: number; readonly height: number },
