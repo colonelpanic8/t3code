@@ -1128,6 +1128,12 @@ const layerMakeRoutes = Layer.mergeAll(
     Layer.provide(
       Layer.mergeAll(PeerForwarding.layer, PeerThreadRelay.layer, PeerClientPairing.layer).pipe(
         Layer.provideMerge(PeerMcpClient.layer),
+        Layer.provideMerge(
+          Layer.mergeAll(ClusterAccess.layer, ClustersFile.layer).pipe(
+            Layer.provideMerge(Clusters.layer),
+            Layer.provide(ClusterKeeper.layerAdvertisedUrls),
+          ),
+        ),
         Layer.provideMerge(PeerLinks.layer),
       ),
     ),
