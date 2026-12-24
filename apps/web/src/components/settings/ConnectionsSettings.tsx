@@ -22,7 +22,7 @@ import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { EnvironmentGroupsSettings } from "./EnvironmentGroupsSettings";
 import { SessionPermissions } from "./SessionPermissions";
-import { useLocation, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useSearch } from "@tanstack/react-router";
 import {
   ChevronRightIcon,
   EllipsisIcon,
@@ -2132,6 +2132,15 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           </>
         )}
       </SettingsSection>
+      <p className="px-3 text-xs text-muted-foreground sm:px-4">
+        <T>
+          Clusters, which connect your machines and devices to each other, have their own page:{" "}
+          <Link to="/settings/clusters" className="underline underline-offset-2">
+            Clusters
+          </Link>
+          .
+        </T>
+      </p>
       {hasCloudPublicConfig() ? (
         <RemoveT3ConnectEnvironmentDialog
           environmentLabel={pendingT3ConnectRemoval?.label ?? null}
