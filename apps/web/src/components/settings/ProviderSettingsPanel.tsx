@@ -15,7 +15,11 @@ import {
   type ProviderInstanceId,
 } from "@t3tools/contracts/providerInstance";
 import { type ServerProvider, resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
-import { resolveProviderInstanceEnabled, type UnifiedSettings } from "@t3tools/contracts/settings";
+import {
+  isSettingPathManaged,
+  resolveProviderInstanceEnabled,
+  type UnifiedSettings,
+} from "@t3tools/contracts/settings";
 import { useEnvironmentScope, readEnvironmentScope } from "../../state/session";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
@@ -131,6 +135,7 @@ import {
   PROVIDER_HEALTH_INTERVAL_STEP_SECONDS,
 } from "./SettingsPanels.logic";
 import {
+  MANAGED_SETTING_MESSAGE,
   PolicyTooltip,
   SettingResetButton,
   SettingsPageContainer,
@@ -553,6 +558,9 @@ export function EnvironmentProviderSettings({
   const gt = useGT();
   const registry = useContext(RegistryContext);
   const settings = useEnvironmentSettings(environmentId);
+  const managedSettingPaths = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+  )?.managedSettingPaths;
   const managedPolicy = useManagedPolicy(environmentId);
   // A policy that allows no provider leaves nothing to add.
   const canAddProvider =
@@ -836,6 +844,7 @@ export function EnvironmentProviderSettings({
         mode={mode}
         selected={mode === "list" && selectedRow?.instanceId === row.instanceId}
         readOnly={readOnly}
+        managed={isSettingPathManaged(managedSettingPaths, ["providerInstances", row.instanceId])}
         canWriteSettings={canWriteSettings}
         liveProvider={serverProviders.find((candidate) => candidate.instanceId === row.instanceId)}
         isUpdateDispatching={updatingProviderInstanceIds.has(row.instanceId)}
@@ -1138,6 +1147,7 @@ function ProviderInstanceRow({
   mode,
   selected,
   readOnly,
+  managed,
   canWriteSettings,
   liveProvider,
   isUpdateDispatching,
@@ -1160,6 +1170,7 @@ function ProviderInstanceRow({
   readonly mode: "list" | "editor";
   readonly selected: boolean;
   readonly readOnly: boolean;
+  readonly managed: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
   readonly isUpdateDispatching: boolean;
@@ -1191,6 +1202,7 @@ function ProviderInstanceRow({
     favorite.provider === instanceId ? Result.succeed(favorite.model) : Result.failVoid,
   );
   const resetLabel = driverOption?.label ?? String(driver);
+  const instanceReadOnly = readOnly || managed;
   const projectOverride = showProjectOverride
     ? {
         overridden: projectOverridden,
@@ -1212,7 +1224,9 @@ function ProviderInstanceRow({
       acpProjects={acpProjects}
       projectOverride={projectOverride}
       onAcceptUrlAuth={
-        readOnly ? undefined : (action) => actions.acceptUrlAuthentication(instanceId, action)
+        instanceReadOnly
+          ? undefined
+          : (action) => actions.acceptUrlAuthentication(instanceId, action)
       }
       instanceId={instanceId}
       instance={instance}
@@ -1221,7 +1235,7 @@ function ProviderInstanceRow({
       mode={mode}
       selected={selected}
       onSelect={mode === "list" ? () => actions.selectInstance(instanceId) : undefined}
-      readOnly={readOnly}
+      readOnly={instanceReadOnly}
       runtime={
         mode === "editor" && codexSetupMode === "managed" ? (
           <CodexManagedRuntimeFields
@@ -1242,7 +1256,7 @@ function ProviderInstanceRow({
             binaryPath={configuredBinaryPath(instance.config)}
             authMethod={readAntigravityAuthMethod(instance.config)}
             enabled={resolveProviderInstanceEnabled(instance)}
-            readOnly={readOnly}
+            readOnly={instanceReadOnly}
             onEnable={() =>
               actions.updateInstance(instanceId, instance, withProviderEnabled(instance, true))
             }
@@ -1256,12 +1270,12 @@ function ProviderInstanceRow({
             provider={liveProvider}
             mode={codexSetupMode}
             enabled={resolveProviderInstanceEnabled(instance)}
-            readOnly={readOnly}
+            readOnly={instanceReadOnly}
             onModeChange={(setupMode) =>
               actions.updateInstance(instanceId, instance, withCodexSetupMode(instance, setupMode))
             }
           />
-        ) : mode === "editor" && !readOnly && liveProvider?.setup?.canInstall ? (
+        ) : mode === "editor" && !instanceReadOnly && liveProvider?.setup?.canInstall ? (
           // The server offers install only for the default command, so no binary path is custom here.
           <ProviderSetupSection
             environmentId={environmentId}
@@ -1269,14 +1283,14 @@ function ProviderInstanceRow({
             instanceId={instanceId}
             provider={liveProvider}
             enabled={resolveProviderInstanceEnabled(instance)}
-            readOnly={readOnly}
+            readOnly={instanceReadOnly}
             onEnable={() =>
               actions.updateInstance(instanceId, instance, withProviderEnabled(instance, true))
             }
             displayName={driverOption?.label ?? liveProvider.displayName ?? String(driver)}
           />
         ) : mode === "editor" &&
-          !readOnly &&
+          !instanceReadOnly &&
           liveProvider &&
           canManageProviderAccount(liveProvider) ? (
           <ProviderAuthenticationSection
@@ -1285,10 +1299,10 @@ function ProviderInstanceRow({
             environmentLabel={environmentLabel}
             instanceId={instanceId}
             provider={liveProvider}
-            readOnly={readOnly}
+            readOnly={instanceReadOnly}
           />
         ) : mode === "editor" &&
-          !readOnly &&
+          !instanceReadOnly &&
           driver === "cursor" &&
           liveProvider?.setup?.canAuthenticate === false ? (
           <SettingsRow
@@ -1298,9 +1312,15 @@ function ProviderInstanceRow({
         ) : null
       }
       onUpdate={(next) => actions.updateInstance(instanceId, instance, next)}
-      onDelete={mode === "editor" && !isDefault ? () => actions.removeInstance(row) : undefined}
+      onDelete={
+        mode === "editor" && !isDefault && !managed
+          ? () => actions.removeInstance(row)
+          : undefined
+      }
       headerAction={
-        mode === "editor" && isDefault && explicitInstance !== undefined ? (
+        managed ? (
+          <span className="text-xs text-muted-foreground">{MANAGED_SETTING_MESSAGE}</span>
+        ) : mode === "editor" && isDefault && explicitInstance !== undefined ? (
           <SettingResetButton
             ariaLabel={gt`Reset ${{ provider: resetLabel }} provider settings to default`}
             onClick={() => actions.removeInstance(row)}
