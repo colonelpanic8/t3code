@@ -299,6 +299,8 @@ export const make = Effect.gen(function* () {
       ignoredFileSearch: true,
       windowsDrivePaths,
       triage: true,
+      voiceLive: true,
+      voiceLiveToolExecution: true,
       oneTimeSchedules: true,
       freshContext: true,
       scheduledTaskThreadModes: true,
