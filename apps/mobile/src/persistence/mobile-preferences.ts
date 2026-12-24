@@ -33,6 +33,18 @@ import { MOBILE_THEME_IDS, type MobileThemeId, type MobileThemeMode } from "../l
 import * as MobileDatabase from "./mobile-database";
 import * as MobileSecureStorage from "./mobile-secure-storage";
 import { MobileStorageDecodeError, MobileStorageEncodeError } from "./mobile-storage";
+import {
+  type ManageablePreferenceKey,
+  type ManagedPreferences,
+  sanitizeManagedPreferences,
+} from "./managed-preferences";
+
+export {
+  MANAGEABLE_PREFERENCE_KEYS,
+  type ManageablePreferenceKey,
+  type ManagedPreferences,
+  sanitizeManagedPreferences,
+} from "./managed-preferences";
 
 const PREFERENCES_KEY = "t3code.preferences";
 const PREFERENCES_FALLBACK_KEY = "t3code.preferences.fallback";
@@ -128,6 +140,13 @@ const ThreadProject = Schema.Struct({
 });
 const isThreadProject = Schema.is(ThreadProject);
 
+export interface SettingsFeedState {
+  readonly url: string;
+  readonly managed?: ManagedPreferences;
+  readonly fetchedAt?: number;
+  readonly error?: string;
+}
+
 export interface Preferences {
   readonly readAloud?: ReadAloudSettings;
   readonly navigationTabOrder?: readonly string[];
@@ -219,6 +238,7 @@ export interface Preferences {
   readonly workspaceSelections?: WorkspaceSelections;
   readonly pullRequestSavedViews?: ReadonlyArray<PullRequestSavedView>;
   readonly issueSavedViews?: ReadonlyArray<IssueSavedView>;
+  readonly settingsFeed?: SettingsFeedState;
 }
 
 export class MobilePreferencesLoadError extends Schema.TaggedError<MobilePreferencesLoadError>()(
@@ -335,6 +355,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     workspaceSelections?: WorkspaceSelections;
     pullRequestSavedViews?: ReadonlyArray<PullRequestSavedView>;
     issueSavedViews?: ReadonlyArray<IssueSavedView>;
+    settingsFeed?: SettingsFeedState;
   } = {};
 
   if (isReadAloudSettings(parsed.readAloud)) preferences.readAloud = parsed.readAloud;
@@ -600,7 +621,50 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   if (Array.isArray(parsed.issueSavedViews)) {
     preferences.issueSavedViews = parsed.issueSavedViews.filter(isIssueSavedView);
   }
+  const feed: unknown = parsed.settingsFeed;
+  if (
+    typeof feed === "object" &&
+    feed !== null &&
+    "url" in feed &&
+    typeof feed.url === "string" &&
+    feed.url.length > 0
+  ) {
+    preferences.settingsFeed = {
+      url: feed.url,
+      ...("managed" in feed && typeof feed.managed === "object" && feed.managed !== null
+        ? { managed: sanitizeManagedPreferences(feed.managed as Preferences) }
+        : {}),
+      ...("fetchedAt" in feed && typeof feed.fetchedAt === "number"
+        ? { fetchedAt: feed.fetchedAt }
+        : {}),
+      ...("error" in feed && typeof feed.error === "string" ? { error: feed.error } : {}),
+    };
+  }
   return preferences;
+}
+
+export function managedPreferenceKeys(
+  preferences: Preferences,
+): ReadonlySet<ManageablePreferenceKey> {
+  return new Set(Object.keys(preferences.settingsFeed?.managed ?? {}) as ManageablePreferenceKey[]);
+}
+
+/** Feed values win over the user's own; the user's stay stored underneath. */
+export function applyManagedPreferences(preferences: Preferences): Preferences {
+  const managed = preferences.settingsFeed?.managed;
+  return managed === undefined ? preferences : { ...preferences, ...managed };
+}
+
+function withoutManagedKeys(
+  patch: Partial<Preferences>,
+  managed: ReadonlySet<ManageablePreferenceKey>,
+): Partial<Preferences> {
+  if (managed.size === 0) return patch;
+  const kept: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(patch)) {
+    if (!managed.has(key as ManageablePreferenceKey)) kept[key] = value;
+  }
+  return kept as Partial<Preferences>;
 }
 
 const make = Effect.fn("MobilePreferencesStore.make")(function* () {
@@ -789,7 +853,7 @@ const make = Effect.fn("MobilePreferencesStore.make")(function* () {
   );
 
   const load = lock
-    .withPermits(1)(loadUnlocked)
+    .withPermits(1)(Effect.map(loadUnlocked, applyManagedPreferences))
     .pipe(Effect.mapError((cause) => new MobilePreferencesLoadError({ cause })));
 
   const update = Effect.fn("MobilePreferencesStore.update")(
@@ -800,10 +864,13 @@ const make = Effect.fn("MobilePreferencesStore.make")(function* () {
             const current = yield* loadUnlocked;
             const wasClean = clean !== null;
             const patch = yield* Effect.try({
-              try: () => transform(current),
+              try: () => transform(applyManagedPreferences(current)),
               catch: (cause) => new MobilePreferencesSaveError({ cause }),
             });
-            const next: Preferences = { ...current, ...patch };
+            const next: Preferences = {
+              ...current,
+              ...withoutManagedKeys(patch, managedPreferenceKeys(current)),
+            };
             const payload = yield* encode(PREFERENCES_KEY, next);
             clean = null;
             const savedToDatabase = yield* saveJson(payload, undefined, wasClean);
@@ -811,7 +878,7 @@ const make = Effect.fn("MobilePreferencesStore.make")(function* () {
               const stored = parsePayload(payload);
               clean = stored === null ? null : sanitizePreferences(stored);
             }
-            return next;
+            return applyManagedPreferences(next);
           }),
         )
         .pipe(
