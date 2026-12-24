@@ -10648,6 +10648,14 @@
   "dddb022d1f02add1": "Worktrees",
   "5c0f6d82127713a4": "Attachments",
   "12b0249af7a1ff20": "Storage locations are unavailable from this server version.",
+  "2603c7ecc76868c0": "Voir les modifications",
+  "44d279519247b6cd": "Un build d’assemblage plus récent est publié. Recompilez pour mettre à jour.",
+  "733f39e0e4c7242e": [
+    "Le build d’assemblage ",
+    ["version"],
+    " est publié. Recompilez pour mettre à jour."
+  ],
+  "0d9a938937bb0477": "Un build plus récent est publié. Recompilez pour mettre à jour.",
   "e164e8883d084536": "Choisissez les liens de la barre latérale. Les paramètres restent toujours visibles. Enregistré sur cet appareil.",
   "7d79f3ae32610465": [{ "i": 1, "v": "v" }, " sur ", { "i": 2, "v": "v" }, " activés"],
   "f9f538bd9cc68303": "Choisissez ce qu’affichent les cartes de fil de la barre latérale, et où.",
