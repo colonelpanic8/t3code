@@ -1,3 +1,4 @@
+import { resolveLegacyT3StorageRoots } from "@t3tools/shared/storagePaths";
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -56,7 +57,19 @@ const startBesideBootService = Effect.fn("test.startBesideBootService")(function
           : undefined,
     }),
   );
-  const plan = { program: [], baseDir: serviceHome, logPath: "", unitPath: "" };
+  const plan = {
+    program: [],
+    baseDir: serviceHome,
+    storageRoots: resolveLegacyT3StorageRoots({
+      baseDir: serviceHome,
+      stateDirectoryName: "userdata",
+      path: {
+        join: (...parts: ReadonlyArray<string>) => parts.join("/"),
+      },
+    }),
+    logPath: "",
+    unitPath: "",
+  };
   const [unitPath, unit] =
     input.platform === "darwin"
       ? [
