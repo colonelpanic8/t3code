@@ -1511,7 +1511,7 @@ const ThreadOrganized = Schema.Union([
 
 const makeSettlementCommand = (action: "settle" | "unsettle") =>
   Command.make(action, {
-    ...projectLocationFlags,
+    ...serverLocationFlags,
     thread: threadArgument,
     json: jsonFlag,
   }).pipe(
