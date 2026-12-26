@@ -566,10 +566,18 @@ export const make = Effect.gen(function* () {
       const updatedAt =
         savedAt != null && Date.parse(given) < Date.parse(savedAt) ? savedAt : given;
       if (Option.isSome(settings)) {
-        yield* settings.value.updateSettings({
-          telemetryTier: input.tier,
-          telemetryTierUpdatedAt: updatedAt,
-        });
+        yield* settings.value
+          .updateSettings({ telemetryTier: input.tier, telemetryTierUpdatedAt: updatedAt })
+          .pipe(
+            Effect.catchTag("ManagedSettingWriteError", () =>
+              Effect.fail(
+                new TelemetryLockedError({
+                  lockedBy: "managed_policy",
+                  effectiveTier: before.effectiveTier,
+                }),
+              ),
+            ),
+          );
       }
       return yield* applyStatus(input.tier);
     },
