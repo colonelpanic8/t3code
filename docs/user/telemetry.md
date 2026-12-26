@@ -135,3 +135,5 @@ Open **Settings → Maintenance → Diagnostics** (per environment), enter OTLP 
 `T3CODE_OTLP_*_URL` and the standard `OTEL_EXPORTER_OTLP_*` variables override saved settings. For auth and protobuf, use `T3CODE_OTLP_HEADERS` / `T3CODE_OTLP_PROTOCOL=http/protobuf` or the standard `OTEL_EXPORTER_OTLP_*` equivalents.
 
 Saved endpoints are sent without headers. For a receiver that needs auth headers, set its endpoint with `T3CODE_OTLP_*_URL` plus `T3CODE_OTLP_HEADERS`, or with `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_<SIGNAL>_ENDPOINT` plus the matching `OTEL_EXPORTER_OTLP_[<SIGNAL>_]HEADERS`.
+
+The server also reads endpoints, headers, and protocol from its [options file](./install.md#server-options-file), below the env vars and above saved settings. The desktop app passes its saved endpoints to the server it starts, so there the file supplies only the signals the app leaves unset.
