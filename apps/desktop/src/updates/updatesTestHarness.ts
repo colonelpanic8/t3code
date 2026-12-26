@@ -7,6 +7,9 @@ import * as FileSystem from "effect/FileSystem";
 import * as PlatformError from "effect/PlatformError";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as HttpClient from "effect/http/HttpClient";
+import type * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import * as DesktopAlwaysOn from "../backend/DesktopAlwaysOn.ts";
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
@@ -52,6 +55,7 @@ export interface UpdatesHarnessOptions {
   readonly wslBackend?: boolean;
   readonly metered?: boolean;
   readonly alwaysOn?: boolean;
+  readonly httpResponse?: (request: HttpClientRequest.HttpClientRequest) => Response;
 }
 
 export function makeHarness(options: UpdatesHarnessOptions = {}) {
@@ -65,6 +69,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
   const listeners = new Map<string, Set<(...args: readonly unknown[]) => void>>();
   const sentStates: DesktopUpdateState[] = [];
   const installSteps: string[] = [];
+  const httpRequests: HttpClientRequest.HttpClientRequest[] = [];
 
   const addListener = (eventName: string, listener: (...args: readonly unknown[]) => void) => {
     const eventListeners = listeners.get(eventName) ?? new Set();
@@ -263,6 +268,17 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
         } satisfies DesktopAppSettings.DesktopAppSettings["Service"])
       : DesktopAppSettings.layer;
 
+  const layerHttpClient = Layer.succeed(
+    HttpClient.HttpClient,
+    HttpClient.make((request) => {
+      httpRequests.push(request);
+      const respond = options.httpResponse;
+      return respond
+        ? Effect.sync(() => HttpClientResponse.fromWeb(request, respond(request)))
+        : Effect.die("unexpected HTTP request");
+    }),
+  );
+
   const updateRestartMarkers = new Set<string>();
   const updateMarkerContents = new Map<string, string>();
   const installRecords = new Map<string, string>();
@@ -331,6 +347,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
   const layer = DesktopUpdates.layer.pipe(
     Layer.provide(Layer.succeed(HostProcess.UserId, 1000)),
     Layer.provide(layerFileSystem),
+    Layer.provide(layerHttpClient),
     Layer.provide(DesktopUpdatePolicy.layerTest(options.policy)),
     Layer.provide(
       Layer.succeed(DesktopAlwaysOn.DesktopAlwaysOn, {
@@ -389,6 +406,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
         0,
       ),
     sentStates,
+    httpRequests,
     emit: (eventName: string, payload?: unknown) => {
       for (const listener of listeners.get(eventName) ?? []) {
         listener(payload);
