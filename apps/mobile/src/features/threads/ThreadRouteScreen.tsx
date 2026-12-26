@@ -3,6 +3,7 @@ import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { type EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useRememberThreadProject } from "./useRememberThreadProject";
+import { environmentCatalog } from "../../connection/catalog";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
 import { makeTurnCommandMetadata } from "../../lib/commandMetadata";
 import { buildProjectThreadStartTurnInput } from "../../lib/projectThreadStartTurn";
@@ -16,6 +17,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-execution";
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
+import { EmptyState } from "../../components/ui/EmptyState";
 import {
   StackActions,
   useIsFocused,
@@ -484,6 +486,37 @@ function ReopenedThreadClose(props: {
 }
 
 export function ThreadRouteScreen(props: ThreadRouteScreenProps) {
+  const gt = useGT();
+  const groups = useAtomValue(environmentCatalog.groups.stateAtom);
+  const setVisible = useAtomCommand(environmentCatalog.groups.setVisible);
+  const environmentIdRaw = firstRouteParam(
+    props.route.params?.draft?.environmentId ?? props.route.params?.environmentId,
+  );
+  const environmentId = environmentIdRaw ? EnvironmentId.make(environmentIdRaw) : null;
+  const hiddenGroup =
+    environmentId !== null && groups.hiddenEnvironmentIds.has(environmentId)
+      ? Object.entries(groups.groups).find(([, group]) =>
+          group.environmentIds.includes(environmentId),
+        )
+      : undefined;
+  if (!groups.isReady) return <OpeningThreadLoadingScreen />;
+  if (hiddenGroup) {
+    const [groupId, group] = hiddenGroup;
+    return (
+      <ThreadRouteFallbackLayout>
+        <EmptyState
+          title={gt`This environment is hidden`}
+          detail={gt`Show ${{ label: group.label }} to open this thread.`}
+          actionLabel={gt`Show ${{ label: group.label }} for this session`}
+          onAction={() => void setVisible({ groupId, visible: true })}
+        />
+      </ThreadRouteFallbackLayout>
+    );
+  }
+  return <VisibleThreadRouteScreen {...props} />;
+}
+
+function VisibleThreadRouteScreen(props: ThreadRouteScreenProps) {
   return (
     <ThreadScreenHost>
       {props.route.params?.draft ? (
