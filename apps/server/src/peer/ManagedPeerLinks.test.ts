@@ -10,7 +10,9 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 
+import { serveMember } from "../cluster/Clusters.testkit.ts";
 import * as ServerConfig from "../config.ts";
 import * as ManagedPeerLinks from "./ManagedPeerLinks.ts";
 import * as PeerLinks from "./PeerLinks.ts";
@@ -29,6 +31,12 @@ const box = descriptorOf("fleet:box", "Box");
 const makeA = (path: string) =>
   Effect.gen(function* () {
     const context = yield* layerLinkingEnvironment(laptop).pipe(Layer.build);
+    const links = Context.get(context, PeerLinks.PeerLinks);
+    return { links, reconcile: yield* reconcilerFor(path, links) };
+  });
+
+const reconcilerFor = (path: string, links: PeerLinks.PeerLinks["Service"]) =>
+  Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig.pipe(
       Effect.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-managed-peers-" })),
     );
@@ -36,18 +44,15 @@ const makeA = (path: string) =>
       Layer.provide(
         Layer.succeed(ServerConfig.ServerConfig, { ...config, managedPeerLinksPath: path }),
       ),
-      Layer.provide(Layer.succeedContext(context)),
+      Layer.provide(Layer.succeed(PeerLinks.PeerLinks, links)),
       Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       Layer.build,
     );
-    return {
-      links: Context.get(context, PeerLinks.PeerLinks),
-      reconcile: Context.get(managed, ManagedPeerLinks.ManagedPeerLinks).reconcile,
-    };
+    return Context.get(managed, ManagedPeerLinks.ManagedPeerLinks).reconcile;
   });
 
 const enrollmentAt = (
-  peer: ServedPeer,
+  peer: Pick<ServedPeer, "auth">,
   scopes?: ReadonlyArray<typeof AuthOrchestrationReadScope>,
 ) =>
   peer.auth
@@ -126,4 +131,85 @@ it.effect("keeps the links a managed peer links file lists, and only those", () 
       expect(Option.isSome(yield* a.links.get(box.environmentId))).toBe(true);
     }),
   ).pipe(Effect.provide(Layer.mergeAll(NodeHttpServer.layerTest, NodeServices.layer))),
+);
+
+it.live(
+  "a trust cluster takes over the file's link, and the file makes it again if that ends",
+  () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const dir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-managed-peers-cluster-" });
+        const path = `${dir}/managed-peer-links.json`;
+        const [a, b] = yield* Effect.all([serveMember(laptop), serveMember(box)]);
+        const pairingCode = yield* enrollmentAt(b);
+        const listWith = (access: AuthMcpClientAccess) =>
+          fs.writeFileString(
+            path,
+            JSON.stringify({
+              version: 1,
+              links: [
+                {
+                  environmentId: box.environmentId,
+                  label: "Box",
+                  urls: [b.url],
+                  access,
+                  pairingCode,
+                },
+              ],
+            }),
+          );
+        const applyFile = yield* reconcilerFor(path, a.links);
+        const accessOf = a.links
+          .get(box.environmentId)
+          .pipe(Effect.map((link) => Option.getOrThrow(link).access));
+        const via = Effect.gen(function* () {
+          const [own] = yield* a.clusters.reports(cluster);
+          return own?.reaches.map((reach) => reach.via);
+        });
+
+        yield* listWith("full-access");
+        expect(yield* applyFile).toMatchObject({ linked: [box.environmentId], failed: [] });
+        const { cluster } = yield* a.clusters.create({ name: "personal" });
+        const invite = yield* a.clusters.invite({
+          cluster,
+          kind: "server",
+          serve: true,
+          reach: true,
+          admit: false,
+          access: "full-access",
+        });
+
+        // A member that offers less than the file's link gives leaves that link in place.
+        yield* b.clusters.join({ invite: invite.token, offer: "read-only" });
+        yield* a.clusters.reconcile;
+        expect(yield* via).toEqual(["fleet"]);
+        expect(yield* accessOf).toBe("full-access");
+
+        yield* b.clusters.configure({ cluster, offer: "full-access" });
+        yield* b.clusters.reconcile;
+        yield* a.clusters.reconcile;
+        expect(yield* via).toEqual(["cluster"]);
+        expect(yield* accessOf).toBe("full-access");
+        // The file's session there ended with its link.
+        expect((yield* b.linkSessions).map((session) => session.client.label)).toEqual([
+          "T3 Code · Laptop · personal",
+        ]);
+
+        // Neither side takes it back from the other.
+        const settled = yield* a.links.tokenNames;
+        expect(yield* applyFile).toMatchObject({ linked: [], unlinked: [], failed: [] });
+        yield* a.clusters.reconcile;
+        expect(yield* a.links.tokenNames).toEqual(settled);
+
+        yield* a.clusters.leave(cluster);
+        expect(yield* a.links.get(box.environmentId)).toEqual(Option.none());
+        expect(yield* applyFile).toMatchObject({ linked: [box.environmentId], failed: [] });
+        expect(yield* accessOf).toBe("full-access");
+      }),
+    ).pipe(
+      Effect.provide(
+        Layer.mergeAll(NodeHttpServer.layerTest, NodeServices.layer, FetchHttpClient.layer),
+      ),
+    ),
 );
