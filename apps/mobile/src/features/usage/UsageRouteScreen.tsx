@@ -1,9 +1,11 @@
+import { useEnvironmentSymbol } from "../../state/environmentSymbol";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
+import { SymbolView } from "../../components/ui/AppSymbol";
 import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { USAGE_CONTRACT_VERSION, type UsageProviderKind } from "@t3tools/contracts/usage";
-import { type RouteProp, useIsFocused, useRoute } from "@react-navigation/native";
+import { type RouteProp, useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
 import {
   updatingProvidersLabel,
@@ -79,10 +81,12 @@ import type { MessageResolver } from "../../i18n/messages";
 import { SettingsScreen } from "../settings/components/SettingsScreen";
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 import { useUsage, type EnvironmentUsageStatus } from "../../state/usage";
+import { useWrappedUnopened } from "../../state/wrapped-notice";
 import { SettingsSection } from "../settings/components/SettingsSection";
+import type { UsageAccessPrompt } from "@t3tools/client-runtime/state/usage-access";
+import { UsageAccessCard } from "./UsageAccessCard";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { DEFAULT_BASE_FONT_SIZE } from "../../lib/appearancePreferences";
-import { UsageAccessCard, type UsageAccessPrompt } from "./UsageAccessCard";
 import { UsageBreakdownSection } from "./UsageBreakdownSection";
 import { UsageDailyChart } from "./UsageDailyChart";
 import { toggleUsageEnvironment } from "./usageEnvironmentSelection";
@@ -169,6 +173,8 @@ function UsageScreen(props: {
   readonly tabParam: string | undefined;
 }) {
   const gt = useGT();
+  const isWrappedUnopened = useWrappedUnopened();
+  const navigation = useNavigation();
   const m = useMessages();
   const viewOptions = VIEW_OPTIONS.map((option) => ({ ...option, label: m(option.label) }));
   const windowOptions = WINDOW_OPTIONS.map((option) => ({
@@ -345,6 +351,7 @@ function UsageScreen(props: {
       onPress: () => setHiddenProviders((hidden) => toggleUsageProvider(hidden, provider)),
     })),
   };
+  const symbolOf = useEnvironmentSymbol();
   const filterMenu = {
     title: showingLimits ? gt`Filter usage environments` : gt`Filters`,
     icon:
@@ -361,6 +368,7 @@ function UsageScreen(props: {
       ...environments.map((environment) => ({
         id: `environment:${environment.environmentId}`,
         title: environment.label,
+        icon: symbolOf(environment.environmentId),
         subtitle: usageEnvironmentStatus(environment, refreshingUsage, m),
         selected:
           selectedEnvironmentIds === null || selectedEnvironmentIds.has(environment.environmentId),
@@ -398,6 +406,31 @@ function UsageScreen(props: {
           }
         >
           <View className="w-full gap-4 self-center" style={{ maxWidth: MAX_CONTENT_WIDTH }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={gt`Open Wrapped 2026`}
+              onPress={() =>
+                (navigation as { navigate: (name: string) => void }).navigate("Wrapped")
+              }
+              className="flex-row items-center justify-between rounded-[24px] border-continuous bg-grouped-card px-4 py-3.5 active:opacity-80"
+            >
+              <View className="flex-1 gap-0.5 pr-3">
+                <View className="flex-row items-center gap-1.5">
+                  <Text className="text-xs font-t3-semibold text-primary">
+                    <T>Wrapped 2026</T>
+                  </Text>
+                  {isWrappedUnopened ? <View className="size-2 rounded-full bg-primary" /> : null}
+                </View>
+                <Text className="text-base font-t3-medium text-foreground">
+                  <T>See your year across connected machines</T>
+                </Text>
+              </View>
+              <SymbolView
+                name="chevron.right"
+                size={13}
+                tintColorClassName="accent-foreground-tertiary"
+              />
+            </Pressable>
             {wide ? (
               <View className="flex-row items-center gap-3">
                 {showingLimits ? (
