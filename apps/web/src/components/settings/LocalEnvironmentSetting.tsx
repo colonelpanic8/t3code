@@ -1,6 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
-import { useMessages, T, useGT } from "gt-react";
+import { useMessages, T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
@@ -19,13 +19,17 @@ import { Switch } from "../ui/switch";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
-// Toggling relaunches desktop; the switch reflects startup state.
+// Toggling relaunches desktop; the switch shows the saved setting, which a launch
+// argument or an already running local server can override for one launch.
 export function LocalEnvironmentSetting() {
   const m = useMessages();
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
   const setEnabled = window.desktopBridge?.setLocalEnvironmentEnabled;
-  const [enabled] = useState(() => !isLocalEnvironmentDisabled());
+  const [launchMode] = useState(() => window.desktopBridge?.getBackendModeState?.() ?? null);
+  const [enabled] = useState(() =>
+    launchMode ? launchMode.configuredMode === "managed" : !isLocalEnvironmentDisabled(),
+  );
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +58,24 @@ export function LocalEnvironmentSetting() {
           enabled
             ? gt`Run agents on this computer. Turn off to use T3 Code only with remote environments.`
             : gt`Turned off. Agents only run in remote environments.`
+        }
+        status={
+          launchMode?.source === "existing-server" ? (
+            <span className="block text-muted-foreground">
+              <T>
+                A T3 Code server is already running for this app&apos;s data directory, so this
+                launch does not start its own. Pair with it under Connections to use it from this
+                app.
+              </T>
+            </span>
+          ) : launchMode?.cliOverride ? (
+            <span className="block text-muted-foreground">
+              <T>
+                This launch uses --backend-mode=<Var>{launchMode.cliOverride}</Var>. The setting
+                applies when launched without that flag.
+              </T>
+            </span>
+          ) : null
         }
         control={
           <Switch
