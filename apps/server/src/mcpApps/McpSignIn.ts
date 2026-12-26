@@ -23,6 +23,7 @@ import {
   ProviderMcpSignInError,
 } from "@t3tools/contracts/provider";
 import type {
+  ManagedSettingWriteError,
   ServerSettings as ServerSettingsValue,
   ServerSettingsError,
 } from "@t3tools/contracts/settings";
@@ -101,7 +102,10 @@ export class McpSignIn extends Context.Service<
       readonly config: McpServerConfig | null;
       /** Whether it starts with every session; undefined leaves that as it is. */
       readonly eager?: boolean | undefined;
-    }) => Effect.Effect<ServerSettingsValue, ServerSettingsError | ProviderMcpSignInError>;
+    }) => Effect.Effect<
+      ServerSettingsValue,
+      ServerSettingsError | ManagedSettingWriteError | ProviderMcpSignInError
+    >;
   }
 >()("t3/mcpApps/McpSignIn") {}
 
