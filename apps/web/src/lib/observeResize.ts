@@ -13,8 +13,35 @@ interface Target {
   last: ResizeObserverEntry | null;
 }
 
-let observer: ResizeObserver | null = null;
+// One observer per window: an observer only reports while its own window renders, so a hidden
+// window's observer would never report elements shown in a window it opened.
+const observers = new Map<Window, ResizeObserver>();
 const targets = new Map<Element, Target>();
+
+function observerFor(element: Element): ResizeObserver | null {
+  const view = element.ownerDocument.defaultView;
+  if (!view || typeof view.ResizeObserver === "undefined") return null;
+  let observer = observers.get(view);
+  if (!observer) {
+    observer = new view.ResizeObserver(deliver);
+    observers.set(view, observer);
+  }
+  return observer;
+}
+
+function releaseObserver(element: Element) {
+  const view = element.ownerDocument.defaultView;
+  const observer = view ? observers.get(view) : undefined;
+  if (!view || !observer) return;
+  for (const target of targets.keys()) {
+    if (target.ownerDocument.defaultView === view) {
+      observer.unobserve(element);
+      return;
+    }
+  }
+  observer.disconnect();
+  observers.delete(view);
+}
 
 function deliver(entries: readonly ResizeObserverEntry[]) {
   const batches = new Map<Subscription, ResizeObserverEntry[]>();
@@ -60,22 +87,22 @@ export function observeResize(
   elements: Element | readonly Element[],
   callback: ResizeCallback,
 ): () => void {
-  if (typeof ResizeObserver === "undefined") return () => {};
-  const shared = (observer ??= new ResizeObserver(deliver));
   const subscription: Subscription = { callback, active: true };
   const observed: readonly Element[] = Array.isArray(elements) ? elements : [elements as Element];
   for (const element of observed) {
+    const observer = observerFor(element);
+    if (!observer) continue;
     const target = targets.get(element);
     if (!target) {
       targets.set(element, { subscriptions: new Set([subscription]), waiting: null, last: null });
-      shared.observe(element);
+      observer.observe(element);
       continue;
     }
     target.subscriptions.add(subscription);
     if (!target.last) continue;
     (target.waiting ??= new Set()).add(subscription);
-    shared.unobserve(element);
-    shared.observe(element);
+    observer.unobserve(element);
+    observer.observe(element);
   }
   return () => {
     if (!subscription.active) return;
@@ -86,11 +113,6 @@ export function observeResize(
       target.waiting?.delete(subscription);
       return target.subscriptions.size === 0 && targets.delete(element);
     });
-    if (targets.size > 0) {
-      for (const element of unobserved) shared.unobserve(element);
-    } else {
-      observer?.disconnect();
-      observer = null;
-    }
+    for (const element of unobserved) releaseObserver(element);
   };
 }
