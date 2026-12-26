@@ -37,6 +37,8 @@ export interface DesktopSettings {
   readonly customFrontend: CustomFrontend | null;
   readonly localEnvironmentEnabled: boolean;
   readonly linuxPasswordStore: LinuxPasswordStorePreference;
+  // Window state written by older builds. Read-only here and kept on save;
+  // DesktopWindowState falls back to it until desktop-window-state.json exists.
   readonly mainWindowBounds: DesktopWindowBounds | null;
   readonly mainWindowMaximized: boolean;
   readonly serverExposureMode: DesktopServerExposureMode;
@@ -127,7 +129,6 @@ const DesktopSettingsJson = fromLenientJson(DesktopSettingsDocument);
 const decodeDesktopSettingsJson = Schema.decodeEffect(DesktopSettingsJson);
 const encodeDesktopSettingsJson = Schema.encodeEffect(DesktopSettingsJson);
 const decodeDesktopWindowBounds = Schema.decodeUnknownOption(DesktopWindowBoundsSchema);
-const desktopWindowBoundsEquivalence = Schema.toEquivalence(DesktopWindowBoundsSchema);
 
 const settingsChange = (settings: DesktopSettings, changed: boolean): DesktopSettingsChange => ({
   settings,
@@ -168,10 +169,6 @@ export class DesktopAppSettings extends Context.Service<
     ) => Effect.Effect<DesktopSettingsChange, DesktopSettingsWriteError>;
     readonly setLocalEnvironmentEnabled: (
       enabled: boolean,
-    ) => Effect.Effect<DesktopSettingsChange, DesktopSettingsWriteError>;
-    readonly setMainWindowBounds: (
-      bounds: DesktopWindowBounds,
-      isMaximized: boolean,
     ) => Effect.Effect<DesktopSettingsChange, DesktopSettingsWriteError>;
     readonly setServerExposureMode: (
       mode: DesktopServerExposureMode,
@@ -317,22 +314,6 @@ function setServerExposureMode(
     : {
         ...settings,
         serverExposureMode: requestedMode,
-      };
-}
-
-function setMainWindowBounds(
-  settings: DesktopSettings,
-  bounds: DesktopWindowBounds,
-  isMaximized: boolean,
-): DesktopSettings {
-  return settings.mainWindowBounds !== null &&
-    desktopWindowBoundsEquivalence(settings.mainWindowBounds, bounds) &&
-    settings.mainWindowMaximized === isMaximized
-    ? settings
-    : {
-        ...settings,
-        mainWindowBounds: bounds,
-        mainWindowMaximized: isMaximized,
       };
 }
 
@@ -577,19 +558,6 @@ export const make = Effect.gen(function* () {
       yield* SynchronizedRef.set(settingsRef, { settings, windowsForLaunch: false });
       return settings;
     }).pipe(Effect.withSpan("desktop.settings.load")),
-    setMainWindowBounds: Effect.fn("desktop.settings.setMainWindowBounds")(
-      function* (bounds, isMaximized) {
-        yield* Effect.annotateCurrentSpan({
-          x: bounds.x,
-          y: bounds.y,
-          width: bounds.width,
-          height: bounds.height,
-          isMaximized,
-        });
-
-        return yield* persist((settings) => setMainWindowBounds(settings, bounds, isMaximized));
-      },
-    ),
     setServerExposureMode: Effect.fn("desktop.settings.setServerExposureMode")(function* (mode) {
       yield* Effect.annotateCurrentSpan({ mode });
 
@@ -691,11 +659,6 @@ export const layerTest = (initialSettings: DesktopSettings = DEFAULT_DESKTOP_SET
                 ? { settings: state.settings, windowsForLaunch: false }
                 : state,
             ] as const,
-        ),
-        setMainWindowBounds: Effect.fn("DesktopAppSettings.setMainWindowBounds")(
-          function (bounds, isMaximized) {
-            return update((settings) => setMainWindowBounds(settings, bounds, isMaximized));
-          },
         ),
         setServerExposureMode: Effect.fn("DesktopAppSettings.setServerExposureMode")(
           function (mode) {
