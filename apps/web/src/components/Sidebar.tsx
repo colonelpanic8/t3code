@@ -309,6 +309,7 @@ import {
   useDraftTerminalLabels,
   useSidebarDrafts,
 } from "./sidebar/SidebarDraftBlock";
+import { SidebarScheduledTasks } from "./sidebar/SidebarScheduledTasks";
 import {
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
@@ -3964,6 +3965,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               </div>
             </>
           ) : null}
+          {showThreadList && (
+            <SidebarScheduledTasks
+              environmentIds={connectedEnvironmentIds}
+              scopedProjectKeys={scopedProjectKeys}
+              timestampFormat={timestampFormat}
+            />
+          )}
           {isSearchingThreads ? (
             threadSearchResults.length > 0 ? (
               <DndContext
