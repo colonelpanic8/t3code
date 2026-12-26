@@ -145,6 +145,7 @@ import { installAppUpdateChecks } from "./features/updates/app-updates";
 import { installStoreUpdateChecks } from "./features/app-store/storeUpdate";
 import { markLaunchSettled } from "./lib/launchSettled";
 import { perfProbe } from "./features/development/perf-probe-hooks";
+import { installAssistantCatalogSync } from "./features/eva/assistant-catalog-sync";
 
 import "../global.css";
 
@@ -303,6 +304,7 @@ const appServiceDisposers = [
   installAppUpdateChecks(),
   installStoreUpdateChecks(),
   installShowcaseCapture(rootPathnameFromState),
+  installAssistantCatalogSync(),
 ];
 disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
   for (const dispose of appServiceDisposers) dispose();
