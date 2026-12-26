@@ -131,6 +131,7 @@ import {
 } from "./features/settings/SettingsSourceControlDetailRouteScreens";
 import { SettingsEnvironmentsRouteScreen } from "./features/settings/SettingsEnvironmentsRouteScreen";
 import { SettingsFollowUpRouteScreen } from "./features/settings/SettingsFollowUpRouteScreen";
+import { SettingsClustersRouteScreen } from "./features/settings/SettingsClustersRouteScreen";
 import { SettingsLanguageRouteScreen } from "./features/settings/SettingsLanguageRouteScreen";
 import {
   SettingsEnvironmentMaintenanceRouteScreen,
@@ -197,6 +198,7 @@ const { title: _compactBrandTitle, ...compactBrandHeaderOptions } = getCompactBr
 const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   Settings: msg("Settings"),
   SettingsEnvironments: msg("Environments"),
+  SettingsClusters: msg("Clusters"),
   SettingsEnvironmentDetail: msg("Environment"),
   SettingsAccess: msg("Sharing & access"),
   SettingsAccessClient: msg("Client"),
@@ -291,6 +293,11 @@ const SETTINGS_SCREENS = {
   SettingsEnvironments: createNativeStackScreen({
     screen: SettingsEnvironmentsRouteScreen,
     linking: "settings/environments",
+    options: settingsPage(),
+  }),
+  SettingsClusters: createNativeStackScreen({
+    screen: SettingsClustersRouteScreen,
+    linking: "settings/clusters",
     options: settingsPage(),
   }),
   SettingsEnvironmentDetail: createNativeStackScreen({

@@ -70,6 +70,8 @@ export const SETTINGS_DEVICE_ONLY_PATHS: ReadonlySet<string> = new Set([
   "/settings/diffs",
   "/settings/snap-shot",
   "/settings/connections",
+  // Clusters gathers every connected environment's on the page itself.
+  "/settings/clusters",
   "/settings/access",
   "/settings/about",
   "/settings/open-source-licenses",

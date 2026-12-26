@@ -5,6 +5,7 @@ import { MarkedText, translatableMessage } from "../errors/translatable.ts";
 import { normalizeDpopHtu, type DpopPublicJwk } from "@t3tools/shared/dpopCommon";
 import * as Cache from "effect/Cache";
 import * as Clock from "effect/Clock";
+import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
@@ -66,13 +67,26 @@ export const createProof = Effect.fn("DpopProof.createProof")(function* (input: 
   return `${header}.${payload}.${Base64Url.encode(signature)}`;
 });
 
-/** A relay DPoP signer that loads its key once and keeps it; a failed load is retried. */
+/**
+ * This installation's proof key, for signing something other than a DPoP proof with it. A trust
+ * cluster knows a device by this key, so what a member gives it is bound to the same key.
+ */
+export class DeviceProofKey extends Context.Service<
+  DeviceProofKey,
+  {
+    readonly key: Effect.Effect<DpopProofKey, ManagedRelayDpopKeyLoadError>;
+  }
+>()("@t3tools/client-runtime/relay/dpopProof/DeviceProofKey") {}
+
+/**
+ * A relay DPoP signer that loads its key once and keeps it; a failed load is retried. The key
+ * itself is served from the same load, so nothing else creates a second one.
+ */
 export const layerSigner = <E, R>(options: {
   readonly keyStore: ManagedRelayDpopKeyLoadError["keyStore"];
   readonly loadOrCreateKey: Effect.Effect<DpopProofKey, E, R>;
 }) =>
-  Layer.effect(
-    ManagedRelayDpopSigner,
+  Layer.effectContext(
     Effect.gen(function* () {
       const random = yield* SecureRandom.SecureRandom;
       const digest = yield* Digest.Digest;
@@ -92,12 +106,12 @@ export const layerSigner = <E, R>(options: {
         },
       );
       const loadKey = Cache.get(keyCache, undefined);
-      return ManagedRelayDpopSigner.of({
+      const keyLoadError = (cause: unknown) =>
+        new ManagedRelayDpopKeyLoadError({ keyStore: options.keyStore, cause });
+      const signer = ManagedRelayDpopSigner.of({
         thumbprint: loadKey.pipe(
           Effect.map((loaded) => loaded.thumbprint),
-          Effect.mapError(
-            (cause) => new ManagedRelayDpopKeyLoadError({ keyStore: options.keyStore, cause }),
-          ),
+          Effect.mapError(keyLoadError),
           Effect.withSpan("managedRelayDpopSigner.loadThumbprint"),
         ),
         createProof: Effect.fn("managedRelayDpopSigner.createProof")(function* (input) {
@@ -111,5 +125,16 @@ export const layerSigner = <E, R>(options: {
           );
         }),
       });
+      return Context.make(ManagedRelayDpopSigner, signer).pipe(
+        Context.add(
+          DeviceProofKey,
+          DeviceProofKey.of({
+            key: loadKey.pipe(
+              Effect.map((loaded) => loaded.key),
+              Effect.mapError(keyLoadError),
+            ),
+          }),
+        ),
+      );
     }),
   );
