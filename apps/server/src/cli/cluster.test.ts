@@ -5,6 +5,7 @@ import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Path from "effect/Path";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as TestConsole from "effect/testing/TestConsole";
 
@@ -12,6 +13,10 @@ import { runCliWith } from "../binCli.ts";
 import { serveMember } from "../cluster/Clusters.testkit.ts";
 import * as PeerLinks from "../peer/PeerLinks.ts";
 import { descriptorOf } from "../peer/PeerLinks.testkit.ts";
+import {
+  makePersistedServerRuntimeState,
+  persistServerRuntimeState,
+} from "../serverRuntimeState.ts";
 
 const layerCliRuntime = Layer.mergeAll(
   NodeServices.layer,
@@ -31,6 +36,15 @@ it.effect("a machine joins a cluster from the command line and can be told to pr
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cluster-cli-" });
+      const path = yield* Path.Path;
+      yield* fs.makeDirectory(path.join(baseDir, "userdata"));
+      yield* persistServerRuntimeState({
+        path: path.join(baseDir, "userdata", "server-runtime.json"),
+        state: yield* makePersistedServerRuntimeState({
+          config: { host: undefined, devUrl: undefined, environmentIdOverride: "fleet:bravo" },
+          port: 0,
+        }),
+      });
       const alpha = yield* serveMember(descriptorOf("environment-alpha", "Alpha"));
       const { cluster } = yield* alpha.clusters.create({ name: "personal" });
       const invite = (uses: number | null) =>
@@ -57,6 +71,9 @@ it.effect("a machine joins a cluster from the command line and can be told to pr
       expect(joined).toContain("Linked 1 member(s) of personal.");
       // An invitation is a secret, and is never printed back.
       expect(joined).not.toContain(token);
+      expect(
+        (yield* alpha.clusters.get(cluster)).members.map((member) => member.environmentId),
+      ).toContain("fleet:bravo");
       expect(yield* alpha.linkSessions).toHaveLength(1);
 
       yield* cli("list");
