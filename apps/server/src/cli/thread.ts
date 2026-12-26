@@ -50,7 +50,7 @@ import { expandHomePath } from "../os-jank.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import { readLiveServerRuntimeState } from "../serverRuntimeState.ts";
 import { unsetInheritedRepositoryEnv } from "../vcs/VcsProcess.ts";
-import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
+import { serverLocationFlags, resolveCliAuthConfig } from "./config.ts";
 
 /**
  * Short enough that a run which stops to ask the user something is noticed
@@ -1107,7 +1107,7 @@ const decodeThreadId = (value: string) =>
   );
 
 const threadListCommand = Command.make("list", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   project: Flag.String("project").pipe(
     Flag.withSchema(NonBlankString),
     Flag.withDescription("Project id or a path inside the project. Defaults to this directory."),
@@ -1149,7 +1149,7 @@ const threadListCommand = Command.make("list", {
 );
 
 const threadStartCommand = Command.make("start", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   project: Argument.String("project").pipe(
     Argument.withSchema(NonBlankString),
     Argument.withDescription("Project id or a path inside the project, such as ."),
@@ -1331,7 +1331,7 @@ const answerPendingQuestion = Effect.fn("cli.thread.answerPendingQuestion")(func
 });
 
 const threadSendCommand = Command.make("send", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   thread: threadArgument,
   message: messageArgument,
   fresh: Flag.Boolean("fresh").pipe(
@@ -1403,7 +1403,7 @@ const threadSendCommand = Command.make("send", {
 );
 
 const threadShowCommand = Command.make("show", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   thread: threadArgument,
   messages: Flag.Int("messages").pipe(
     Flag.withSchema(NonNegativeInt),
@@ -1477,7 +1477,7 @@ const ThreadConfiguration = Schema.Struct({ threadId: ThreadId, modelSelection: 
 const ThreadConfigured = Schema.Struct({ sequence: NonNegativeInt });
 
 const threadConfigureCommand = Command.make("configure", {
-  ...projectLocationFlags,
+  ...serverLocationFlags,
   thread: threadArgument,
   provider: providerFlag,
   model: Flag.String("model").pipe(
@@ -1532,7 +1532,7 @@ const ThreadOrganized = Schema.Union([
 
 const makeSettlementCommand = (action: "settle" | "unsettle") =>
   Command.make(action, {
-    ...projectLocationFlags,
+    ...serverLocationFlags,
     thread: threadArgument,
     json: jsonFlag,
   }).pipe(
