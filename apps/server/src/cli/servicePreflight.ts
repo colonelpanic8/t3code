@@ -22,7 +22,6 @@ import { databaseLiveBytes } from "../persistence/databaseMigrationHead.ts";
 import { migrationPrefetchBytes } from "../persistence/Migrations.ts";
 import { AGENT_THREAD_ENV } from "../preview/PortScanner.ts";
 import * as ProcessRunner from "../processRunner.ts";
-import { serviceTaskName } from "../serviceLauncher.ts";
 import { currentStorageHost, deriveServerStoragePaths, resolveServerStorage } from "./config.ts";
 import { hostShellWord } from "./invocation.ts";
 
@@ -64,14 +63,21 @@ export const trialUnderLauncher = Effect.fn("cli.service_preflight.trial")(funct
   );
   // Outside split storage the server's database is in <T3 home>/userdata.
   const baseDir = path.dirname(path.dirname(databasePath));
+  const home = `--base-dir ${hostShellWord(platform, baseDir)}`;
   return {
     updateCommand:
       path.dirname(databasePath) === defaultSplitStateDir
         ? `t3 update ${packageJson.version} --yes`
-        : `t3 update ${packageJson.version} --yes --base-dir ${hostShellWord(platform, baseDir)}`,
-    platform,
-    windowsTask: serviceTaskName(environment.USERDOMAIN ?? "", environment.USERNAME ?? ""),
+        : `t3 update ${packageJson.version} --yes ${home}`,
+    restartCommand:
+      path.dirname(databasePath) === defaultSplitStateDir
+        ? "t3 service restart"
+        : `t3 service restart ${home}`,
     runningLauncherVersion: running,
+    // A server whose launcher cannot be told may not run under the service at all.
+    nextLauncherVersion: running
+      ? yield* installedLauncherVersion(baseDir).pipe(Effect.provide(ProcessRunner.layer))
+      : undefined,
     launcherVersion:
       launcherProtocol === 3
         ? yield* installedLauncherVersion().pipe(Effect.provide(ProcessRunner.layer))

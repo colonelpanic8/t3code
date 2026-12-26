@@ -90,9 +90,8 @@ export const writeTriageSession = Effect.fn("triage.writeTriageSession")(functio
         dbPath: paths.dbPath,
         settingsPath: paths.settingsPath,
         logsDir: paths.logsDir,
-        serviceLogPath: path.join(
+        serviceLogPath: yield* BootService.installedBootServiceLogPath(
           input.serviceLogsDir ?? paths.logsDir,
-          BootService.BOOT_SERVICE_LOG_FILE,
         ),
         desktopBackendLogGlob: path.join(
           input.desktopLogsDir ?? paths.logsDir,
