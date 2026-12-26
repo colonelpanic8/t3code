@@ -35,6 +35,7 @@ import {
   resolveSidebarProjectScopeKeys,
 } from "../sidebarProjectGrouping";
 import { readProjects, readThreadShell } from "../state/entities";
+import { appOwnsLocalEnvironment } from "../state/environments";
 import { defaultProjectFallbackReadyAtom } from "../state/projects";
 import { readPagePanelRef } from "../state/pagePanel";
 import { environmentPresentations } from "../state/presentation";
@@ -117,6 +118,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
         groupScratchProjects: true,
         settings: selectProjectGroupingSettings(getClientSettings()),
         primaryEnvironmentId: appAtomRegistry.get(primaryEnvironmentIdAtom),
+        ownsLocalEnvironment: appOwnsLocalEnvironment(),
         resolveEnvironmentLabel: () => null,
       },
       m,

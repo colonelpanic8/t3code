@@ -98,6 +98,7 @@ describe("new thread commands", () => {
       groupScratchProjects: true,
       settings: selectProjectGroupingSettings(DEFAULT_CLIENT_SETTINGS),
       primaryEnvironmentId: null,
+      ownsLocalEnvironment: true,
       resolveEnvironmentLabel: () => null,
     })[0]!.projectKey;
     const previous = useUiStateStore.getState();
