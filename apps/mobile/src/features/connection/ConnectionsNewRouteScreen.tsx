@@ -1,3 +1,4 @@
+import { clusterInviteFromQr } from "@t3tools/client-runtime/cluster";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useMessages, T, useGT } from "gt-react-native";
 import type { MessageResolver } from "../../i18n/messages";
@@ -241,6 +242,17 @@ function PairingForm({
       onFleetRequest({ link: fleetLink });
       setScannerPaused(true);
       setScannerLocked(false);
+      return;
+    }
+
+    if (clusterInviteFromQr(data) !== undefined) {
+      Dialog.alert(
+        gt`This is a cluster invitation`,
+        gt`Join it under Settings → Environments → Clusters · This device, which connects this app to every machine in the cluster.`,
+      );
+      setTimeout(() => {
+        setScannerLocked(false);
+      }, 600);
       return;
     }
 

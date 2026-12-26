@@ -24,6 +24,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
+import { useAtomValue } from "@effect/atom-react";
+import { deviceClusters } from "../../state/clusters";
 import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection, SettingsSidebarContext } from "./components/SettingsSection";
@@ -116,6 +118,7 @@ function ConfiguredSettingsRouteScreen() {
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
   const { user } = useUser();
   const { savedConnectionsById } = useSavedRemoteConnections();
+  const clusterCount = useAtomValue(deviceClusters.stateValueAtom).clusters.length;
   const accountLabel = !isLoaded
     ? gt`Checking`
     : !isSignedIn
@@ -135,6 +138,7 @@ function ConfiguredSettingsRouteScreen() {
         },
         environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
         accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length),
+        clustersRow(gt`Clusters`, clusterCount),
         {
           id: "SettingsNotifications",
           icon: "bell.badge",
@@ -149,11 +153,13 @@ function ConfiguredSettingsRouteScreen() {
 function LocalSettingsRouteScreen() {
   const gt = useGT();
   const { savedConnectionsById } = useSavedRemoteConnections();
+  const clusterCount = useAtomValue(deviceClusters.stateValueAtom).clusters.length;
   return (
     <SettingsList
       connections={[
         environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
         accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length),
+        clustersRow(gt`Clusters`, clusterCount),
       ]}
     />
   );
@@ -180,6 +186,16 @@ function accessRow(label: string, environmentCount: number): SettingsListRow {
   };
 }
 
+function clustersRow(label: string, count: number): SettingsListRow {
+  return {
+    id: "SettingsClusters",
+    icon: "point.3.connected.trianglepath.dotted",
+    label,
+    value: `${count}`,
+    valuePosition: "trailing",
+    target: "SettingsClusters",
+  };
+}
 function SettingsList(props: { readonly connections: readonly SettingsListRow[] }) {
   const gt = useGT();
   const m = useMessages();
