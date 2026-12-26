@@ -1,4 +1,10 @@
-import { ClientSettingsSchema, type ClientSettings } from "@t3tools/contracts/settings";
+import { KeybindingRule } from "@t3tools/contracts/keybindings";
+import {
+  ClientSettingsPatch,
+  ClientSettingsSchema,
+  DEFAULT_CLIENT_SETTINGS,
+  type ClientSettings,
+} from "@t3tools/contracts/settings";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { decodeClientSettingsJson } from "@t3tools/shared/clientSettingsFile";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
@@ -15,6 +21,12 @@ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 
 const ClientSettingsJson = fromLenientJson(ClientSettingsSchema);
 const encodeClientSettingsJson = Schema.encodeEffect(ClientSettingsJson);
+
+const decodeManagedClientSettingsJson = Schema.decodeEffect(fromLenientJson(ClientSettingsPatch));
+const decodeManagedKeybindingEntries = Schema.decodeEffect(
+  fromLenientJson(Schema.Array(Schema.Unknown)),
+);
+const decodeKeybindingRuleOption = Schema.decodeUnknownOption(KeybindingRule);
 
 export class DesktopClientSettingsReadError extends Schema.TaggedError<DesktopClientSettingsReadError>()(
   "DesktopClientSettingsReadError",
@@ -46,11 +58,72 @@ export class DesktopClientSettings extends Context.Service<
   DesktopClientSettings,
   {
     readonly get: Effect.Effect<Option.Option<ClientSettings>, DesktopClientSettingsReadError>;
+    /** Writes the user's settings; values for managed keys keep what the user had. */
     readonly set: (
       settings: ClientSettings,
-    ) => Effect.Effect<void, DesktopClientSettingsWriteError>;
+    ) => Effect.Effect<void, DesktopClientSettingsReadError | DesktopClientSettingsWriteError>;
+    /** Settings fixed by the managed client settings file; `get` already applies them. */
+    readonly getManaged: Effect.Effect<ClientSettingsPatch>;
+    /** Keybindings fixed by the managed keybindings file, layered over every environment's. */
+    readonly getManagedKeybindings: Effect.Effect<ReadonlyArray<KeybindingRule>>;
   }
 >()("@t3tools/desktop/settings/DesktopClientSettings") {}
+
+// Read on every call so the file can change under a running app. An unusable
+// file leaves the user's settings in charge rather than blocking them.
+const readManagedClientSettings = (
+  fileSystem: FileSystem.FileSystem,
+  managedPath: Option.Option<string>,
+): Effect.Effect<ClientSettingsPatch> =>
+  Option.match(managedPath, {
+    onNone: () => Effect.succeed({}),
+    onSome: (path) =>
+      fileSystem.readFileString(path).pipe(
+        Effect.flatMap(decodeManagedClientSettingsJson),
+        Effect.catch((cause) =>
+          Effect.logWarning("Ignoring managed client settings.", cause).pipe(
+            Effect.annotateLogs({ path }),
+            Effect.as({}),
+          ),
+        ),
+      ),
+  });
+
+// Invalid entries are skipped, like the server's managed keybindings file.
+const readManagedKeybindings = (
+  fileSystem: FileSystem.FileSystem,
+  managedPath: Option.Option<string>,
+): Effect.Effect<ReadonlyArray<KeybindingRule>> =>
+  Option.match(managedPath, {
+    onNone: () => Effect.succeed([]),
+    onSome: (path) =>
+      fileSystem.readFileString(path).pipe(
+        Effect.flatMap(decodeManagedKeybindingEntries),
+        Effect.map((entries) =>
+          entries.flatMap((entry) => Option.toArray(decodeKeybindingRuleOption(entry))),
+        ),
+        Effect.catch((cause) =>
+          Effect.logWarning("Ignoring managed keybindings.", cause).pipe(
+            Effect.annotateLogs({ path }),
+            Effect.as([]),
+          ),
+        ),
+      ),
+  });
+
+/** Put the user's own values back under every managed key before persisting. */
+function withoutManagedValues(
+  settings: ClientSettings,
+  managed: ClientSettingsPatch,
+  user: Option.Option<ClientSettings>,
+): ClientSettings {
+  const previous = Option.getOrElse(user, () => DEFAULT_CLIENT_SETTINGS);
+  const restored: Record<string, unknown> = { ...settings };
+  for (const key of Object.keys(managed) as Array<keyof ClientSettings>) {
+    restored[key] = previous[key];
+  }
+  return restored as ClientSettings;
+}
 
 const readClientSettings = (
   fileSystem: FileSystem.FileSystem,
@@ -141,17 +214,33 @@ export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
+  const getManaged = readManagedClientSettings(fileSystem, environment.managedClientSettingsPath);
+  const readUserSettings = readClientSettings(fileSystem, environment.clientSettingsPath);
+  const writeUserSettings = (settings: ClientSettings) =>
+    writeClientSettings({
+      fileSystem,
+      path,
+      settingsPath: environment.clientSettingsPath,
+      settings,
+    });
+
   return DesktopClientSettings.of({
-    get: readClientSettings(fileSystem, environment.clientSettingsPath).pipe(
-      Effect.withSpan("desktop.clientSettings.get"),
-    ),
-    set: Effect.fn("desktop.clientSettings.set")(function (settings) {
-      return writeClientSettings({
-        fileSystem,
-        path,
-        settingsPath: environment.clientSettingsPath,
-        settings,
-      });
+    get: Effect.gen(function* () {
+      const user = yield* readUserSettings;
+      const managed = yield* getManaged;
+      if (Object.keys(managed).length === 0) return user;
+      return Option.some({ ...Option.getOrElse(user, () => DEFAULT_CLIENT_SETTINGS), ...managed });
+    }).pipe(Effect.withSpan("desktop.clientSettings.get")),
+    getManaged,
+    getManagedKeybindings: readManagedKeybindings(fileSystem, environment.managedKeybindingsPath),
+    set: Effect.fn("desktop.clientSettings.set")(function* (requested: ClientSettings) {
+      const managed = yield* getManaged;
+      let settings = requested;
+      if (Object.keys(managed).length > 0) {
+        const user = yield* readUserSettings;
+        settings = withoutManagedValues(requested, managed, user);
+      }
+      yield* writeUserSettings(settings);
     }),
   });
 });
@@ -168,6 +257,8 @@ export const layerTest = (initialSettings: Option.Option<ClientSettings> = Optio
         set: Effect.fn("DesktopClientSettings.set")(function (settings) {
           return Ref.set(settingsRef, Option.some(settings));
         }),
+        getManaged: Effect.succeed({}),
+        getManagedKeybindings: Effect.succeed([]),
       });
     }),
   );

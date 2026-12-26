@@ -17,6 +17,7 @@ import {
 } from "@t3tools/contracts/providerInstance";
 import { type ServerProvider, resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import {
+  isSettingPathManaged,
   resolveProviderInstanceEnabled,
   type ServerSettings,
   type ServerSettingsPatch,
@@ -131,6 +132,7 @@ import { useSearchableSetting } from "./settingsSearch";
 import { CompactIdleThreadsRow } from "./SettingsPanels";
 import { durationToSeconds, PROVIDER_HEALTH_INTERVAL_STEP_SECONDS } from "./SettingsPanels.logic";
 import {
+  MANAGED_SETTING_MESSAGE,
   PolicyTooltip,
   SettingResetButton,
   SettingsPageContainer,
@@ -358,6 +360,9 @@ export function EnvironmentProviderSettings({
   const gt = useGT();
   const registry = useContext(RegistryContext);
   const settings = useEnvironmentSettings(environmentId);
+  const managedSettingPaths = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+  )?.managedSettingPaths;
   const managedPolicy = useManagedPolicy(environmentId);
   // A policy that allows no provider leaves nothing to add.
   const canAddProvider =
@@ -683,6 +688,7 @@ export function EnvironmentProviderSettings({
         explicitInstance={row.explicitInstance}
         isDefault={row.isDefault}
         readOnly={readOnly}
+        managed={isSettingPathManaged(managedSettingPaths, ["providerInstances", row.instanceId])}
         canWriteSettings={canWriteSettings}
         liveProvider={serverProviders.find((candidate) => candidate.instanceId === row.instanceId)}
         isUpdateDispatching={updatingProviderInstanceIds.has(row.instanceId)}
@@ -956,6 +962,7 @@ function ProviderInstanceEntry({
   explicitInstance,
   isDefault,
   readOnly,
+  managed,
   canWriteSettings,
   liveProvider,
   isUpdateDispatching,
@@ -976,6 +983,7 @@ function ProviderInstanceEntry({
   readonly explicitInstance: ProviderInstanceConfig | undefined;
   readonly isDefault: boolean;
   readonly readOnly: boolean;
+  readonly managed: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
   readonly isUpdateDispatching: boolean;
@@ -1009,6 +1017,7 @@ function ProviderInstanceEntry({
   const favoriteModels = Arr.filterMap(favorites, (favorite) =>
     favorite.provider === instanceId ? Result.succeed(favorite.model) : Result.failVoid,
   );
+  const instanceReadOnly = readOnly || managed;
   const projectOverride = showProjectOverride
     ? {
         overridden: projectOverridden,
@@ -1049,7 +1058,7 @@ function ProviderInstanceEntry({
     return saved;
   };
   const onRunUpdate =
-    readOnly || liveProvider === undefined
+    instanceReadOnly || liveProvider === undefined
       ? undefined
       : (targetVersion: string | undefined) => {
           if (!isUpdateDispatching && !isProviderUpdateActive(liveProvider)) {
@@ -1065,7 +1074,7 @@ function ProviderInstanceEntry({
     instanceId,
     provider: liveProvider,
     enabled,
-    readOnly,
+    readOnly: instanceReadOnly,
     displayName: driverOption?.label ?? liveProvider?.displayName ?? String(driver),
     ...(driver === "antigravity"
       ? { binaryPath: configuredBinaryPath(instance.config), managedRuntime: true }
@@ -1075,7 +1084,7 @@ function ProviderInstanceEntry({
   const programActions = useProviderProgramActions({
     ...setupProps,
     readOnly:
-      readOnly ||
+      instanceReadOnly ||
       codexSetupMode === "managed" ||
       (driver !== "antigravity" && liveProvider?.setup?.canInstall !== true),
   });
@@ -1092,10 +1101,10 @@ function ProviderInstanceEntry({
         provider={liveProvider}
         mode={codexSetupMode}
         enabled={enabled}
-        readOnly={readOnly}
+        readOnly={instanceReadOnly}
         onModeChange={(setupMode) => onUpdate(withCodexSetupMode(instance, setupMode))}
       />
-    ) : readOnly ? (
+    ) : instanceReadOnly ? (
       keyRow
     ) : liveProvider?.setup?.canInstall ? (
       // The server offers install only for the default command, so no binary path is custom here.
@@ -1109,7 +1118,7 @@ function ProviderInstanceEntry({
         environmentLabel={environmentLabel}
         instanceId={instanceId}
         provider={liveProvider}
-        readOnly={readOnly}
+        readOnly={instanceReadOnly}
         signInKey={signInKey}
       />
     ) : signInKey ? (
@@ -1131,77 +1140,84 @@ function ProviderInstanceEntry({
     ) : null;
 
   return (
-    <ProviderInstanceDetail
-      environmentId={environmentId}
-      instanceId={instanceId}
-      instance={instance}
-      driverOption={driverOption}
-      provider={liveProvider}
-      readOnly={readOnly}
-      canWriteSettings={canWriteSettings}
-      projectOverride={projectOverride}
-      secretSources={secretSources}
-      account={account}
-      managedRuntime={
-        codexSetupMode === "managed" ? (
-          <CodexManagedRuntimeFields
-            environmentId={environmentId}
-            instanceId={instanceId}
-            provider={liveProvider}
-          />
-        ) : null
-      }
-      acpProjects={acpProjects}
-      hiddenModels={hiddenModels}
-      favoriteModels={favoriteModels}
-      modelOrder={modelOrder}
-      isUpdateDispatching={isUpdateDispatching}
-      onUpdate={onUpdate}
-      onRemove={
-        isDefault && explicitInstance === undefined
-          ? undefined
-          : {
-              kind: isDefault ? "reset" : "remove",
-              run: () =>
-                void actions.removeInstance({ instanceId, driver, explicitInstance, isDefault }),
-            }
-      }
-      programActions={programActions}
-      onRunUpdate={onRunUpdate}
-      onAcceptUrlAuth={
-        readOnly ? undefined : (action) => actions.acceptUrlAuthentication(instanceId, action)
-      }
-      onHiddenModelsChange={(next, affectedModels) => {
-        const hidden = new Set(next);
-        return actions.updateModelPreferences({
-          setModelsHidden: affectedModels.map((model) => ({
-            provider: instanceId,
-            model,
-            hidden: hidden.has(model),
-          })),
-        });
-      }}
-      onToggleFavorite={(model) => {
-        void actions.updateModelPreferences({
-          setModelFavorites: [
-            { provider: instanceId, model, favorite: !favoriteModels.includes(model) },
-          ],
-        });
-      }}
-      onFavoriteModelsChange={(next) => {
-        void actions.updateModelPreferences({
-          setModelFavorites: modelListChanges(favoriteModels, next).map(({ model, selected }) => ({
-            provider: instanceId,
-            model,
-            favorite: selected,
-          })),
-        });
-      }}
-      onModelOrderChange={(nextOrder) => {
-        void actions.updateModelPreferences({
-          setProviderModelOrder: { provider: instanceId, modelOrder: nextOrder },
-        });
-      }}
-    />
+    <>
+      {managed ? <p className="text-sm text-muted-foreground">{MANAGED_SETTING_MESSAGE}</p> : null}
+      <ProviderInstanceDetail
+        environmentId={environmentId}
+        instanceId={instanceId}
+        instance={instance}
+        driverOption={driverOption}
+        provider={liveProvider}
+        readOnly={instanceReadOnly}
+        canWriteSettings={canWriteSettings}
+        projectOverride={projectOverride}
+        secretSources={secretSources}
+        account={account}
+        managedRuntime={
+          codexSetupMode === "managed" ? (
+            <CodexManagedRuntimeFields
+              environmentId={environmentId}
+              instanceId={instanceId}
+              provider={liveProvider}
+            />
+          ) : null
+        }
+        acpProjects={acpProjects}
+        hiddenModels={hiddenModels}
+        favoriteModels={favoriteModels}
+        modelOrder={modelOrder}
+        isUpdateDispatching={isUpdateDispatching}
+        onUpdate={onUpdate}
+        onRemove={
+          managed || (isDefault && explicitInstance === undefined)
+            ? undefined
+            : {
+                kind: isDefault ? "reset" : "remove",
+                run: () =>
+                  void actions.removeInstance({ instanceId, driver, explicitInstance, isDefault }),
+              }
+        }
+        programActions={programActions}
+        onRunUpdate={onRunUpdate}
+        onAcceptUrlAuth={
+          instanceReadOnly
+            ? undefined
+            : (action) => actions.acceptUrlAuthentication(instanceId, action)
+        }
+        onHiddenModelsChange={(next, affectedModels) => {
+          const hidden = new Set(next);
+          return actions.updateModelPreferences({
+            setModelsHidden: affectedModels.map((model) => ({
+              provider: instanceId,
+              model,
+              hidden: hidden.has(model),
+            })),
+          });
+        }}
+        onToggleFavorite={(model) => {
+          void actions.updateModelPreferences({
+            setModelFavorites: [
+              { provider: instanceId, model, favorite: !favoriteModels.includes(model) },
+            ],
+          });
+        }}
+        onFavoriteModelsChange={(next) => {
+          void actions.updateModelPreferences({
+            setModelFavorites: modelListChanges(favoriteModels, next).map(
+              ({ model, selected }) => ({
+                provider: instanceId,
+                model,
+                favorite: selected,
+              }),
+            ),
+          });
+        }}
+        onModelOrderChange={(nextOrder) => {
+          void actions.updateModelPreferences({
+            setProviderModelOrder: { provider: instanceId, modelOrder: nextOrder },
+          });
+        }}
+      />
+    </>
   );
 }
