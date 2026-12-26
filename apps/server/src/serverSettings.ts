@@ -15,6 +15,7 @@ import {
 import type { SecretReference } from "@t3tools/contracts/secretReference";
 import {
   DEFAULT_SERVER_SETTINGS,
+  DEFAULT_WORKTREE_PATH_TEMPLATE,
   keepUnknownOverrideKeys,
   ProjectSettingsOverrides,
   resolveProviderInstanceEnabled,
@@ -48,8 +49,10 @@ import * as Semaphore from "effect/Semaphore";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
+import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { redactConfiguredUrl } from "@t3tools/shared/httpObservability";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
 import { isAgentMcpServerOff } from "@t3tools/shared/agentTools";
 import * as ServerConfig from "./config.ts";
@@ -524,6 +527,21 @@ const makeTest = Effect.fn("serverSettings.makeTest")(function* (
     },
   } satisfies ServerSettingsService["Service"];
 });
+
+/** The configured worktree path template; falls back to the default when settings cannot be read. */
+export const readWorktreePathTemplate = (serverSettings: ServerSettingsService["Service"]) =>
+  serverSettings.getSettings.pipe(
+    Effect.flatMap((settings) =>
+      HostProcess.HomeDirectory.pipe(
+        Effect.map((home) => expandHomePath(settings.worktreePathTemplate, home)),
+      ),
+    ),
+    Effect.catch((cause) =>
+      Effect.logWarning("Failed to read worktree path template; using the default", {
+        cause,
+      }).pipe(Effect.as(DEFAULT_WORKTREE_PATH_TEMPLATE)),
+    ),
+  );
 
 /** Test settings; `managedPolicy` only tells consumers a policy applies, it does not lock values. */
 export const layerTest = (
