@@ -12685,5 +12685,30 @@
   "bb1270b2126e33f3": ["On ", ["count"], " environments"],
   "7411bdeb7cecff5d": ["Sign out all other clients on ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Sign out all other clients on ", ["count"], " environments?"],
-  "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."]
+  "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."],
+  "7207f1807f734b99": "A call is already active",
+  "e8966f5c03810754": "No connected host supports Live Voice",
+  "020c69faa2c6c16b": "Live Voice",
+  "6b9c5a9b5a965220": ["Start a call on ", ["label"]],
+  "728fa2da214443b9": "You",
+  "5fc5725f1e1102e3": "Agent",
+  "943b44c0ccb32806": "Call failed",
+  "2c3d7e08899a3e2a": "Live · muted",
+  "a579ebd24bbb5e9e": "Live",
+  "4e1d7af158e38ec7": "Collapse transcript",
+  "7033f1b478ced26a": "Expand transcript",
+  "077f9ec884e17e9e": "Unmute microphone",
+  "7777229329a92acb": "Mute microphone",
+  "cc542f625db37f50": "End call",
+  "c82537e11f9e7ce7": [
+    "Live Voice · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "22a128c49ebdb947": "Live Voice",
+  "f77a32cecb8e8e8d": "The browser paused audio. Tap to unmute",
+  "96742540514d0fa0": "Voice needs HTTPS or localhost",
+  "6248c476f83eb3c4": "Live Voice call failed."
 }

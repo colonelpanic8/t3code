@@ -12959,5 +12959,30 @@
   "bb1270b2126e33f3": ["På ", ["count"], " miljöer"],
   "7411bdeb7cecff5d": ["Logga ut alla andra klienter på ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Logga ut alla andra klienter på ", ["count"], " miljöer?"],
-  "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."]
+  "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."],
+  "7207f1807f734b99": "Ett samtal pågår redan",
+  "e8966f5c03810754": "Ingen ansluten värd stöder Liveröst",
+  "020c69faa2c6c16b": "Liveröst",
+  "6b9c5a9b5a965220": ["Starta ett samtal på ", ["label"]],
+  "728fa2da214443b9": "Du",
+  "5fc5725f1e1102e3": "Agent",
+  "943b44c0ccb32806": "Samtalet misslyckades",
+  "2c3d7e08899a3e2a": "Live · ljud av",
+  "a579ebd24bbb5e9e": "Live",
+  "4e1d7af158e38ec7": "Fäll ihop transkriptionen",
+  "7033f1b478ced26a": "Expandera transkriptionen",
+  "077f9ec884e17e9e": "Slå på mikrofonen",
+  "7777229329a92acb": "Stäng av mikrofonen",
+  "cc542f625db37f50": "Avsluta samtalet",
+  "c82537e11f9e7ce7": [
+    "Liveröst · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "22a128c49ebdb947": "Liveröst",
+  "f77a32cecb8e8e8d": "Webbläsaren pausade ljudet. Tryck för att slå på ljudet",
+  "96742540514d0fa0": "Röst kräver HTTPS eller localhost",
+  "6248c476f83eb3c4": "Liveröstsamtalet misslyckades."
 }

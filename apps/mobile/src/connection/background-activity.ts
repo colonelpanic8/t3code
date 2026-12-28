@@ -24,3 +24,4 @@ const activity = BackgroundActivity.makeBackgroundActivity({
 
 export const layerObserver = activity.layerObserver;
 export const layerReporter = activity.layerReporter;
+export const retainCallActivity = activity.retainCallActivity;
