@@ -11,14 +11,18 @@ import {
 } from "../linuxSecretStorage.ts";
 import {
   resolveDesktopBaseDir,
+  resolveDesktopClientPaths,
   resolveDesktopStateDir,
   type JoinPath,
+  type ResolvePath,
 } from "./DesktopStatePaths.ts";
 
 interface EarlyDesktopSettingsInput {
   readonly env: NodeJS.ProcessEnv;
+  readonly clientDirSwitch: string | null;
   readonly homeDirectory: string;
   readonly joinPath: JoinPath;
+  readonly resolvePath: ResolvePath;
   readonly readFileString: (path: string) => string;
 }
 
@@ -48,11 +52,7 @@ const decodeEarlyDesktopSettingsJson = Schema.decodeSync(EarlyDesktopSettingsJso
 const isDevelopmentEnvironment = (env: NodeJS.ProcessEnv): boolean =>
   trimNonEmpty(env.VITE_DEV_SERVER_URL) !== null;
 
-function resolveEarlyDesktopSettingsPath(input: {
-  readonly env: NodeJS.ProcessEnv;
-  readonly homeDirectory: string;
-  readonly joinPath: JoinPath;
-}): string {
+function resolveEarlyDesktopSettingsPath(input: EarlyDesktopSettingsInput): string {
   const t3Home = Option.fromUndefinedOr(input.env.T3CODE_HOME);
   const baseDir = resolveDesktopBaseDir({
     homeDirectory: input.homeDirectory,
@@ -65,7 +65,14 @@ function resolveEarlyDesktopSettingsPath(input: {
     joinPath: input.joinPath,
     t3Home,
   });
-  return input.joinPath(stateDir, "desktop-settings.json");
+  return resolveDesktopClientPaths({
+    stateDir,
+    homeDirectory: input.homeDirectory,
+    clientDirSwitch: Option.fromNullOr(input.clientDirSwitch),
+    clientDirEnv: Option.fromUndefinedOr(input.env.T3CODE_CLIENT_DIR),
+    joinPath: input.joinPath,
+    resolvePath: input.resolvePath,
+  }).desktopSettingsPath;
 }
 
 export function resolveEarlyLinuxPasswordStorePreference(
@@ -84,6 +91,11 @@ const WAYLAND_COLOR_MANAGER_FEATURE = "WaylandWpColorManagerV1";
 // Chromium 152 copies a whole font file into shared memory for every variable-font instance
 // it serves (Noto CJK collections are 30-55 MiB each); the legacy font path shares the file.
 const FONT_DATA_SERVICE_FEATURE = "FontDataServiceLinux";
+// Electron 44 leaves the signal behind a WebAssembly trap unhandled on Linux, which kills the page
+// (electron/electron#56025, fixed in 46). Without this feature V8 checks bounds in code instead.
+const WASM_TRAP_HANDLER_FEATURE = "WebAssemblyTrapHandler";
+// Voice input would otherwise lower the system microphone volume and leave it lowered.
+const INPUT_VOLUME_FEATURE = "WebRtcAllowInputVolumeAdjustment";
 
 const featureListNames = (value: string | null): ReadonlyArray<string> =>
   (value ?? "").split(",").flatMap((entry) => entry.trim().match(/^\*?([^<:]+)/)?.[1] ?? []);
@@ -125,7 +137,8 @@ const hasBrokenColorManager = (readHyprctlVersionJson: () => string): boolean =>
   }
 };
 
-export function resolveLinuxDisableFeaturesSwitch(input: {
+export function resolveDisableFeaturesSwitch(input: {
+  readonly platform: NodeJS.Platform;
   readonly env: NodeJS.ProcessEnv;
   readonly ozonePlatform: string | null;
   readonly enableFeatures: string | null;
@@ -135,7 +148,8 @@ export function resolveLinuxDisableFeaturesSwitch(input: {
   const enabled = featureListNames(input.enableFeatures);
   const disabled = featureListNames(input.disableFeatures);
   const additions = [
-    FONT_DATA_SERVICE_FEATURE,
+    INPUT_VOLUME_FEATURE,
+    ...(input.platform === "linux" ? [FONT_DATA_SERVICE_FEATURE, WASM_TRAP_HANDLER_FEATURE] : []),
     ...(input.ozonePlatform === "wayland" &&
     isHyprlandSession(input.env) &&
     hasBrokenColorManager(input.readHyprctlVersionJson)
