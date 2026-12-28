@@ -11,6 +11,7 @@ import * as Option from "effect/Option";
 
 import * as Electron from "electron";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { resolveT3ConfiguredPath } from "@t3tools/shared/storagePaths";
 
 import * as DesktopEarlyElectronStartup from "./DesktopEarlyElectronStartup.ts";
 import type { DesktopWaylandOutputWorkerData } from "./DesktopWaylandOutputWorker.ts";
@@ -24,7 +25,6 @@ import {
   renderUrlHandlerDesktopEntry,
   replacedVersionedAppImagePath,
 } from "./DesktopLinuxUrlHandler.ts";
-import { resolveDesktopBaseDir } from "./DesktopStatePaths.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
 
 export interface DesktopPreReadyCommandLineReader {
@@ -207,14 +207,9 @@ export const make = Effect.gen(function* () {
                 appImagePath: appImagePath.value,
                 executablePath: process.execPath,
                 pid: process.pid,
-                t3Home: Option.as(
-                  linuxDesktopEntryConfig.t3Home,
-                  NodePath.posix.resolve(
-                    resolveDesktopBaseDir({
-                      homeDirectory,
-                      joinPath: NodePath.posix.join,
-                      t3Home: linuxDesktopEntryConfig.t3Home,
-                    }),
+                t3Home: Option.flatMap(linuxDesktopEntryConfig.t3Home, (t3Home) =>
+                  Option.fromUndefinedOr(
+                    resolveT3ConfiguredPath(t3Home, homeDirectory, NodePath.posix),
                   ),
                 ),
               }),
