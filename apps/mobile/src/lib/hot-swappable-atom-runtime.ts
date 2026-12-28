@@ -1,5 +1,7 @@
 import * as Layer from "effect/Layer";
-import { Atom, AtomRegistry, Reactivity } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import * as Reactivity from "effect/reactivity/Reactivity";
 
 export interface AcceptingHotModule {
   readonly accept: (callback?: () => void) => void;
@@ -48,6 +50,7 @@ export function hotSwappableAtomRuntime<R, E>(options: {
     entry = existing;
     options.registry.set(
       entry.layerAtom,
+      // oxlint-disable-next-line effecttsgo/any-unknown-in-error-context -- the HMR registry erases each runtime's R and E
       options.layer as Layer.Layer<
         unknown,
         unknown,
@@ -56,8 +59,7 @@ export function hotSwappableAtomRuntime<R, E>(options: {
     );
   }
 
-  // This is a real HMR boundary: importers retain the stable AtomRuntime while
-  // this module evaluation installs the freshly constructed Layer above.
+  // Keep the AtomRuntime stable across HMR while replacing its Layer.
   options.hotModule.accept();
   return entry.runtime as Atom.AtomRuntime<R, E>;
 }

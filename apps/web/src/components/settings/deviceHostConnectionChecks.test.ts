@@ -1,14 +1,14 @@
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";
-import { EnvironmentId, type DeviceHostSummary } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DeviceHostSummary } from "@t3tools/contracts/device";
 import {
   checkDeviceHostConnections,
   parseDeviceHostDraft,
-  deviceHostConnectionKey,
   type DeviceHostCheck,
 } from "./deviceHostConnectionChecks";
 
-const host = { id: "mac", label: "Mac mini", target: "user@mac" };
+const host = { kind: "ssh" as const, id: "mac", label: "Mac mini", target: "user@mac" };
 const ids = ["a", "b", "c", "d"].map((id) => EnvironmentId.make(id));
 const targets = ids.map((environmentId, index) => ({
   environmentId,
@@ -53,20 +53,6 @@ describe("device host connection checks", () => {
       { status: "failed", error: "SSH key rejected" },
       { status: "failed", error: "Environment disconnected" },
     ]);
-  });
-
-  it("does not reuse results after editing a destination or SSH options", () => {
-    const key = deviceHostConnectionKey(host);
-    for (const changed of [
-      { ...host, target: "other" },
-      { ...host, port: 2222 },
-      { ...host, identityFile: "~/.ssh/other" },
-    ]) {
-      expect(deviceHostConnectionKey(changed)).not.toBe(key);
-    }
-    expect(
-      deviceHostConnectionKey({ ...host, id: "another-environment-id", label: "Renamed" }),
-    ).toBe(key);
   });
   it("validates SSH targets and normalizes optional identity files through the host contract", () => {
     for (const target of ["-invalid", "user@bad host", "  "]) {

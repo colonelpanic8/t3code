@@ -2,7 +2,7 @@ import type {
   OrchestrationV2Command,
   OrchestrationV2DomainEvent,
   OrchestrationV2ThreadProjection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
@@ -14,12 +14,19 @@ export interface ThreadDeletionPlan {
   readonly effects: ReadonlyArray<PendingOrchestrationEffectV2>;
 }
 
-/** Plan the same durable cleanup for direct thread deletion and project removal. */
 export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")(function* (input: {
   readonly command: Extract<OrchestrationV2Command, { readonly type: "thread.delete" }>;
   readonly projection: Pick<
     OrchestrationV2ThreadProjection,
-    "thread" | "runs" | "attempts" | "nodes" | "runtimeRequests" | "subagents" | "providerSessions"
+    | "thread"
+    | "runs"
+    | "attempts"
+    | "nodes"
+    | "providerTurns"
+    | "runtimeRequests"
+    | "subagents"
+    | "providerSessions"
+    | "providerThreads"
   >;
   readonly attachmentIds: ReadonlyArray<string>;
   readonly now: DateTime.Utc;
@@ -111,6 +118,47 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
       payload: { ...node, status: "cancelled", completedAt: now },
     });
   }
+  const activeRunByAttemptId = new Map(
+    projection.attempts.flatMap((attempt) => {
+      const run = activeRunById.get(attempt.runId);
+      return run === undefined ? [] : [[attempt.id, run] as const];
+    }),
+  );
+  for (const providerTurn of projection.providerTurns) {
+    const run =
+      providerTurn.runAttemptId === null
+        ? undefined
+        : activeRunByAttemptId.get(providerTurn.runAttemptId);
+    if (
+      run === undefined ||
+      (providerTurn.status !== "pending" && providerTurn.status !== "running")
+    ) {
+      continue;
+    }
+    yield* emitEvent({
+      type: "provider-turn.updated",
+      threadId: command.threadId,
+      runId: run.id,
+      nodeId: providerTurn.nodeId,
+      providerInstanceId: run.providerInstanceId,
+      occurredAt: now,
+      payload: { ...providerTurn, status: "cancelled", completedAt: now },
+    });
+  }
+  for (const providerThread of projection.providerThreads) {
+    // The records include delegated tasks' provider threads, which belong to their child threads.
+    if (providerThread.appThreadId !== command.threadId || providerThread.status !== "active") {
+      continue;
+    }
+    yield* emitEvent({
+      type: "provider-thread.updated",
+      threadId: command.threadId,
+      driver: providerThread.driver,
+      providerInstanceId: providerThread.providerInstanceId,
+      occurredAt: now,
+      payload: { ...providerThread, status: "idle", updatedAt: now },
+    });
+  }
   for (const request of projection.runtimeRequests.filter(
     (request) => request.status === "pending",
   )) {
@@ -184,7 +232,8 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
   }
 
   for (const session of projection.providerSessions) {
-    if (session.status === "stopped" || session.status === "error") continue;
+    // An errored session can still own a reusable live runtime.
+    if (session.status === "stopped") continue;
     yield* emitEvent({
       type: "provider-session.detached",
       threadId: command.threadId,
@@ -210,6 +259,12 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
     });
   }
   effects.push({
+    id: `effect:${command.commandId}:scheduled-tasks.cleanup`,
+    commandId: command.commandId,
+    threadId: command.threadId,
+    request: { type: "scheduled-tasks.cleanup" },
+  });
+  effects.push({
     id: `effect:${command.commandId}:terminal.cleanup`,
     commandId: command.commandId,
     threadId: command.threadId,
@@ -230,5 +285,11 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
       request: { type: "attachment.cleanup", attachmentIds },
     });
   }
+  effects.push({
+    id: `effect:${command.commandId}:thread-content.purge`,
+    commandId: command.commandId,
+    threadId: command.threadId,
+    request: { type: "thread-content.purge" },
+  });
   return { events, effects };
 });

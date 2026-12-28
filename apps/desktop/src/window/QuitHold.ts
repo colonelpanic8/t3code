@@ -1,20 +1,15 @@
-// @effect-diagnostics globalDate:off globalTimers:off -- Synchronous before-input-event handler; key events must be timed and the watchdog scheduled outside any Effect runtime.
+// oxlint-disable effecttsgo/global-timers -- Synchronous before-input-event handler; key events must be timed and the watchdog scheduled outside any Effect runtime.
 
-import type { QuitConfirmationMode, QuitShortcutHintEvent } from "@t3tools/contracts";
+import type { QuitShortcutHintEvent } from "@t3tools/contracts/ipc";
+import type { QuitConfirmationMode } from "@t3tools/contracts/settings";
+import { resolveEventKeys } from "@t3tools/shared/keybindingMatching";
 
-// The quit accelerator is intercepted in before-input-event, which runs
-// before the native menu accelerator. Quitting from the application menu is
-// untouched and always quits immediately.
 export const QUIT_HOLD_DURATION_MS = 1200;
 export const QUIT_DOUBLE_PRESS_MS = 500;
-// "Still held" is proven by auto-repeat keydowns, not by the absence of a
-// release: macOS suppresses a letter keyUp while the command key is down, so a
-// tap release can go completely unseen and a release-based timer would quit
-// anyway. Once held, quitting waits for Q keyUp or a quiet grace period after
-// repeats stop so they cannot reach the next app. Keyboards with
-// auto-repeat disabled must use a double press or the application menu Quit action.
-// Supporting holds without repeats requires a native physical key-state check.
-export const QUIT_HOLD_RELEASE_GRACE_MS = 600;
+// An auto-repeat keydown or the system key state proves the hold: macOS drops a letter keyUp
+// while Command is down, so a release-based timer would quit anyway. Once held, quitting waits
+// for Q keyUp or a quiet grace period so trailing repeats cannot reach the next app.
+const QUIT_HOLD_RELEASE_GRACE_MS = 600;
 // A slow repeat rate can exceed the fixed grace. Waiting for two observed
 // cadences keeps the timer behind the next repeat without slowing normal rates.
 const QUIT_HOLD_REPEAT_CADENCE_MULTIPLIER = 2;
@@ -22,6 +17,7 @@ const QUIT_HOLD_REPEAT_CADENCE_MULTIPLIER = 2;
 export interface QuitHoldKeyInput {
   readonly type: string;
   readonly key: string;
+  readonly code: string;
   readonly meta: boolean;
   readonly control: boolean;
   readonly alt: boolean;
@@ -32,6 +28,8 @@ export interface QuitHoldKeyInput {
 export interface QuitShortcutOptions {
   readonly platform: NodeJS.Platform;
   readonly getMode: () => Promise<QuitConfirmationMode>;
+  /** Starts at a press; the result says whether the key has stayed down since. */
+  readonly watchKeyHold?: (() => () => boolean) | undefined;
   readonly notify: (event: QuitShortcutHintEvent) => void;
   readonly concealWindow: () => void;
   readonly quit: () => void;
@@ -45,16 +43,14 @@ export function makeQuitShortcutHandler(
   let holding = false;
   let mode: QuitConfirmationMode | undefined;
   let notified = false;
-  // Set once getMode resolves to hold; auto-repeats may only complete the hold when armed.
   let armed = false;
   let quitOnRelease = false;
   let heldSince = 0;
-  let lastPressAt = 0;
+  let isStillHeld = () => false;
+  let lastPressAt: number | undefined;
   let lastRepeatAt = 0;
   let repeatCadenceMs = 0;
-  // Incremented when a press is superseded or explicitly cancelled. A plain
-  // key release does not invalidate its pending mode read: a direct-mode
-  // press must still quit after that read settles.
+  // A key release must not invalidate a pending direct-mode read; only superseding/cancelled presses do.
   let generation = 0;
 
   const clearWatchdog = () => {
@@ -83,10 +79,9 @@ export function makeQuitShortcutHandler(
     }
   };
 
-  // Dismisses any overlay first so a cancelled quit cannot leave a stale hint.
   const quitNow = () => {
     release();
-    lastPressAt = 0;
+    lastPressAt = undefined;
     options.quit();
   };
 
@@ -96,13 +91,35 @@ export function makeQuitShortcutHandler(
       QUIT_HOLD_RELEASE_GRACE_MS,
       repeatCadenceMs * QUIT_HOLD_REPEAT_CADENCE_MULTIPLIER,
     );
-    watchdog = setTimeout(quitNow, quietPeriodMs);
+    watchdog = setTimeout(() => {
+      if (isStillHeld()) quitAfterQuietPeriod();
+      else quitNow();
+    }, quietPeriodMs);
+  };
+
+  const completeHold = () => {
+    armed = false;
+    quitOnRelease = true;
+    options.concealWindow();
+    quitAfterQuietPeriod();
   };
 
   return (event, input) => {
     const key = input.key.toLowerCase();
+    // A non-Latin letter falls back to its physical key, as the menu's quit accelerator does.
+    // Punctuation on the Q key (Dvorak's ') does not.
+    const isQ =
+      /^\p{L}$/u.test(input.key) &&
+      resolveEventKeys({
+        key: input.key,
+        code: input.code,
+        metaKey: input.meta,
+        ctrlKey: input.control,
+        shiftKey: input.shift,
+        altKey: input.alt,
+      }).has("q");
     if (input.type === "keyUp") {
-      if (key === "q") {
+      if (isQ) {
         const shouldQuit = quitOnRelease;
         release(false, true);
         if (shouldQuit) options.quit();
@@ -118,29 +135,31 @@ export function makeQuitShortcutHandler(
     if (input.type !== "keyDown") return;
 
     const modifierDown = options.platform === "darwin" ? input.meta : input.control;
-    if (input.isAutoRepeat && modifierDown && key === "q") {
-      const now = Date.now();
+    const extraModifierDown =
+      (options.platform === "darwin" ? input.control : input.meta) || input.alt || input.shift;
+    // Some Macs deliver repeats as ordinary keydowns.
+    const isRepeat =
+      modifierDown &&
+      !extraModifierDown &&
+      isQ &&
+      (input.isAutoRepeat || (mode === "hold" && holding && isStillHeld()));
+    if (isRepeat) {
+      const now = performance.now();
       repeatCadenceMs = now - (lastRepeatAt === 0 ? heldSince : lastRepeatAt);
       lastRepeatAt = now;
     }
     if (quitOnRelease) {
       event.preventDefault();
-      // A Q keydown proves the key is still down whether or not the modifier
-      // is still held, so it only pushes the quiet period back.
-      if (key === "q") quitAfterQuietPeriod();
+      if (isQ) quitAfterQuietPeriod();
       return;
     }
 
-    if (!modifierDown || input.alt || input.shift || key !== "q") {
-      // Re-pressing the platform modifier is the first half of a second full
-      // quit shortcut, so it must not cancel an active double-press window.
-      if (key === modifierKey && !input.alt && !input.shift) return;
+    if (!modifierDown || extraModifierDown || !isQ) {
+      if (key === modifierKey && !extraModifierDown) return;
 
-      // Other keys cancel the hold and the first tap, even after release.
-      // Keep this separate from release(), which also runs when a fresh Q
-      // keydown follows a keyUp that macOS did not deliver.
+      // release() also runs on fresh keydown after a missing macOS keyUp.
       if (!input.isAutoRepeat) {
-        lastPressAt = 0;
+        lastPressAt = undefined;
         release();
       }
       return;
@@ -148,27 +167,23 @@ export function makeQuitShortcutHandler(
 
     event.preventDefault();
 
-    if (input.isAutoRepeat) {
-      if (mode === "hold" && armed && Date.now() - heldSince >= QUIT_HOLD_DURATION_MS) {
-        armed = false;
-        quitOnRelease = true;
-        options.concealWindow();
-        quitAfterQuietPeriod();
+    if (isRepeat) {
+      if (mode === "hold" && armed && performance.now() - heldSince >= QUIT_HOLD_DURATION_MS) {
+        completeHold();
       }
       return;
     }
 
-    const now = Date.now();
+    const now = performance.now();
     const previousPressAt = lastPressAt;
+    const previousMode = mode;
+    const isDoublePress =
+      previousPressAt !== undefined && now - previousPressAt <= QUIT_DOUBLE_PRESS_MS;
     lastPressAt = now;
-    // A fresh keydown supersedes the current physical hold or the hint kept
-    // alive after a detected release.
     if (holding || notified) release();
 
     generation += 1;
-    // Every mode accepts two presses. Quit before reading settings so a slow
-    // read cannot delay the second press. Repeats never reach this branch.
-    if (previousPressAt !== 0 && now - previousPressAt <= QUIT_DOUBLE_PRESS_MS) {
+    if (isDoublePress && previousMode === "double-click") {
       quitNow();
       return;
     }
@@ -176,6 +191,7 @@ export function makeQuitShortcutHandler(
     const pressGeneration = generation;
     holding = true;
     heldSince = now;
+    isStillHeld = options.watchKeyHold?.() ?? (() => false);
     void options.getMode().then(
       (resolvedMode) => {
         if (generation !== pressGeneration) return;
@@ -184,7 +200,11 @@ export function makeQuitShortcutHandler(
           return;
         }
         if (resolvedMode === "double-click") {
-          const remainingMs = QUIT_DOUBLE_PRESS_MS - (Date.now() - now);
+          if (isDoublePress) {
+            quitNow();
+            return;
+          }
+          const remainingMs = QUIT_DOUBLE_PRESS_MS - (performance.now() - now);
           if (remainingMs <= 0) {
             release();
             return;
@@ -196,7 +216,6 @@ export function makeQuitShortcutHandler(
           return;
         }
 
-        // A hold cannot be armed after its physical press has ended.
         if (!holding) return;
 
         mode = resolvedMode;
@@ -204,14 +223,11 @@ export function makeQuitShortcutHandler(
         options.notify({ state: "down", mode: resolvedMode });
 
         armed = true;
-        // No auto-repeat by then means the key was released (possibly with a
-        // suppressed keyUp) or repeat is disabled; either way, don't quit.
         watchdog = setTimeout(() => {
-          watchdog = undefined;
-          release();
-        }, QUIT_HOLD_DURATION_MS + QUIT_HOLD_RELEASE_GRACE_MS);
+          if (isStillHeld()) completeHold();
+          else watchdog = setTimeout(release, QUIT_HOLD_RELEASE_GRACE_MS);
+        }, QUIT_HOLD_DURATION_MS);
       },
-      // A failed settings read must never strand the quit request.
       () => {
         if (generation !== pressGeneration) return;
         quitNow();

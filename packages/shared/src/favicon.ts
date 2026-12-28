@@ -1,10 +1,5 @@
 import { isPublicFaviconHost } from "./hostClassification.ts";
 
-/**
- * Mirrors Codex's generic Browser Use fallback: ask the page origin for its
- * conventional favicon and let the image element fall back to a browser glyph.
- * Chrome-backed tools can pass their tab's explicit favicon URL separately.
- */
 function faviconUrlForPage(rawUrl: string | null | undefined, _size = 32): string | null {
   if (!rawUrl || rawUrl.length > 4096) return null;
   try {
@@ -52,12 +47,6 @@ function explicitFaviconUrl(rawUrl: string | null | undefined): string | null {
   }
 }
 
-/**
- * Chooses a website icon for the app's resolved theme. Provider-supplied
- * variants mirror Codex's Chrome-selected favicon path. A small site-owned
- * fallback table covers websites whose conventional favicon is illegible in
- * one appearance without recoloring full-color icons.
- */
 export function toolActivityFaviconUrl(
   icon: {
     readonly pageUrl: string;
@@ -82,11 +71,8 @@ export function toolActivityFaviconUrl(
   );
 }
 
-/**
- * Return a public favicon URL that discloses only a public hostname, never the
- * port, path, or a private or internal-looking host. Callers show a generic
- * icon when this returns null.
- */
+// Google's s2/favicons answers a missing favicon with a 404 globe PNG, which <img> treats as loaded.
+// nfrp=2 on the endpoint it redirects to makes that 404 empty, so <img> fires error instead.
 export function faviconUrlForOrigin(rawUrl: string | null | undefined, size = 32): string | null {
   if (!rawUrl) return null;
   try {
@@ -94,7 +80,7 @@ export function faviconUrlForOrigin(rawUrl: string | null | undefined, size = 32
     if (!url.hostname) return null;
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     if (!isPublicFaviconHost(url.hostname)) return null;
-    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(url.hostname)}&sz=${size}`;
+    return `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&nfrp=2&url=${encodeURIComponent(`http://${url.hostname}`)}&size=${size}`;
   } catch {
     return null;
   }

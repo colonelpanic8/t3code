@@ -1,21 +1,25 @@
-/**
- * WorkspacePaths - Effect service contract for workspace path handling.
- *
- * Owns normalization and validation of workspace roots plus safe resolution of
- * workspace-root-relative paths.
- *
- * @module WorkspacePaths
- */
-
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
+import * as PlatformError from "effect/PlatformError";
 import * as Schema from "effect/Schema";
+import * as Semaphore from "effect/Semaphore";
+import * as CliError from "effect/cli/CliError";
 
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { routineSpan } from "@t3tools/shared/observability";
+
+/**
+ * A `stat` failure that leaves nothing to work in: the folder is gone, or its drive is. Windows
+ * reports a disconnected mapped drive as UNKNOWN or a socket error, which Effect tags `Unknown`.
+ */
+export const isUnreachableFolder = (error: PlatformError.PlatformError) =>
+  error.reason._tag === "NotFound" || error.reason._tag === "Unknown";
 
 export class WorkspaceRootNotExistsError extends Schema.TaggedError<WorkspaceRootNotExistsError>()(
   "WorkspaceRootNotExistsError",
@@ -26,6 +30,10 @@ export class WorkspaceRootNotExistsError extends Schema.TaggedError<WorkspaceRoo
 ) {
   override get message(): string {
     return `Workspace root does not exist: ${this.normalizedWorkspaceRoot}`;
+  }
+
+  override get [CliError.userMessage]() {
+    return this.message;
   }
 }
 
@@ -66,6 +74,10 @@ export class WorkspaceRootNotDirectoryError extends Schema.TaggedError<Workspace
   override get message(): string {
     return `Workspace root is not a directory: ${this.normalizedWorkspaceRoot}`;
   }
+
+  override get [CliError.userMessage]() {
+    return this.message;
+  }
 }
 
 export class WorkspacePathOutsideRootError extends Schema.TaggedError<WorkspacePathOutsideRootError>()(
@@ -89,11 +101,9 @@ export const WorkspacePathsError = Schema.Union([
 ]);
 export type WorkspacePathsError = typeof WorkspacePathsError.Type;
 
-/** Service tag for workspace path normalization and resolution. */
 export class WorkspacePaths extends Context.Service<
   WorkspacePaths,
   {
-    /** Normalize a user-provided workspace root and verify it exists as a directory. */
     readonly normalizeWorkspaceRoot: (
       workspaceRoot: string,
       options?: { readonly createIfMissing?: boolean },
@@ -104,11 +114,6 @@ export class WorkspacePaths extends Context.Service<
       | WorkspaceRootStatFailedError
       | WorkspaceRootNotDirectoryError
     >;
-    /**
-     * Resolve a relative path within a validated workspace root.
-     *
-     * Rejects absolute paths and traversal attempts outside the workspace root.
-     */
     readonly resolveRelativePathWithinRoot: (input: {
       workspaceRoot: string;
       relativePath: string;
@@ -119,11 +124,49 @@ export class WorkspacePaths extends Context.Service<
   }
 >()("t3/workspace/WorkspacePaths") {}
 
-function toPosixRelativePath(input: string): string {
-  return input.replaceAll("\\", "/");
-}
+const PROJECT_FILE_TIMEOUT_MS = 10_000;
+// A started file call can't be cancelled: in a folder macOS blocks it holds one of libuv's 4 threads.
+// So one runs at a time and keeps the permit until it returns, also after its caller gave up. The
+// limit counts from when a call gets the permit: slow calls queue, all fail while one is overdue.
+// WorkspaceFolders limits its scans apart from this, because turns wait for those.
+const projectFilePermit = Semaphore.makeUnsafe(1);
+let projectFileCallStartedAt: number | undefined;
+export const projectFileProbe = Effect.fnUntraced(function* <A, E, R>(
+  call: Effect.Effect<A, E, R>,
+) {
+  const timedOut = PlatformError.systemError({
+    _tag: "TimedOut",
+    module: "FileSystem",
+    method: "projectFileProbe",
+  });
+  const overdue = Effect.gen(function* () {
+    while (true) {
+      const now = yield* Clock.currentTimeMillis;
+      const remaining = (projectFileCallStartedAt ?? now) + PROJECT_FILE_TIMEOUT_MS - now;
+      if (remaining <= 0) return yield* timedOut;
+      yield* Effect.sleep(remaining);
+    }
+  });
+  const held = Effect.gen(function* () {
+    projectFileCallStartedAt = yield* Clock.currentTimeMillis;
+    return yield* call;
+  }).pipe(
+    Effect.ensuring(
+      Effect.sync(() => {
+        projectFileCallStartedAt = undefined;
+      }),
+    ),
+    Effect.uninterruptible,
+    projectFilePermit.withPermit,
+  );
+  return yield* Effect.acquireUseRelease(
+    Effect.forkDetach(held),
+    (fiber) => Effect.raceFirst(Fiber.join(fiber), overdue),
+    (fiber) => Effect.sync(() => fiber.interruptUnsafe()),
+  );
+});
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
@@ -154,7 +197,7 @@ export const make = Effect.gen(function* () {
     "WorkspacePaths.normalizeWorkspaceRoot",
   )(function* (workspaceRoot, options) {
     const normalizedWorkspaceRoot = path.resolve(
-      expandHomePath(workspaceRoot.trim(), yield* HostProcess.HomeDirectory),
+      expandHomePath(workspaceRoot, yield* HostProcess.HomeDirectory),
     );
     let workspaceStat = yield* statWorkspaceRoot(
       workspaceRoot,
@@ -194,35 +237,39 @@ export const make = Effect.gen(function* () {
   });
 
   const resolveRelativePathWithinRoot: WorkspacePaths["Service"]["resolveRelativePathWithinRoot"] =
-    Effect.fn("WorkspacePaths.resolveRelativePathWithinRoot")(function* (input) {
-      const normalizedInputPath = input.relativePath.trim();
-      if (path.isAbsolute(normalizedInputPath)) {
-        return yield* new WorkspacePathOutsideRootError({
-          workspaceRoot: input.workspaceRoot,
-          relativePath: input.relativePath,
-        });
-      }
+    Effect.fn("WorkspacePaths.resolveRelativePathWithinRoot", { attributes: routineSpan })(
+      function* (input) {
+        if (path.isAbsolute(input.relativePath)) {
+          return yield* new WorkspacePathOutsideRootError({
+            workspaceRoot: input.workspaceRoot,
+            relativePath: input.relativePath,
+          });
+        }
 
-      const absolutePath = path.resolve(input.workspaceRoot, normalizedInputPath);
-      const relativeToRoot = toPosixRelativePath(path.relative(input.workspaceRoot, absolutePath));
-      if (
-        relativeToRoot.length === 0 ||
-        relativeToRoot === "." ||
-        relativeToRoot.startsWith("../") ||
-        relativeToRoot === ".." ||
-        path.isAbsolute(relativeToRoot)
-      ) {
-        return yield* new WorkspacePathOutsideRootError({
-          workspaceRoot: input.workspaceRoot,
-          relativePath: input.relativePath,
-        });
-      }
+        const absolutePath = path.resolve(input.workspaceRoot, input.relativePath);
+        // Only the host separator becomes `/`: on POSIX `\` is a file name character.
+        const relativeToRoot = path
+          .relative(input.workspaceRoot, absolutePath)
+          .replaceAll(path.sep, "/");
+        if (
+          relativeToRoot.length === 0 ||
+          relativeToRoot === "." ||
+          relativeToRoot.startsWith("../") ||
+          relativeToRoot === ".." ||
+          path.isAbsolute(relativeToRoot)
+        ) {
+          return yield* new WorkspacePathOutsideRootError({
+            workspaceRoot: input.workspaceRoot,
+            relativePath: input.relativePath,
+          });
+        }
 
-      return {
-        absolutePath,
-        relativePath: relativeToRoot,
-      };
-    });
+        return {
+          absolutePath,
+          relativePath: relativeToRoot,
+        };
+      },
+    );
 
   return WorkspacePaths.of({ normalizeWorkspaceRoot, resolveRelativePathWithinRoot });
 });

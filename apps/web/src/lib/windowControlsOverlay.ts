@@ -7,8 +7,7 @@ import { isMacPlatform, isWindowsPlatform } from "./utils";
 const WCO_CLASS_NAME = "wco";
 const ELECTRON_CLASS_NAME = "electron";
 const ELECTRON_WINDOWS_CLASS_NAME = "electron-windows";
-// The workspace topbar the desktop app centers the traffic lights in. macOS has
-// no overlay API to measure, and the lights stay inside it at any zoom level.
+// macOS has no overlay API; traffic lights stay inside this topbar at every zoom level.
 const MACOS_TITLEBAR_HEIGHT = 52;
 
 interface WindowControlsOverlayLike {
@@ -22,12 +21,30 @@ interface NavigatorWithWindowControlsOverlay extends Navigator {
   readonly windowControlsOverlay?: WindowControlsOverlayLike;
 }
 
-function getWindowControlsOverlay(): WindowControlsOverlayLike | null {
-  if (typeof navigator === "undefined") {
-    return null;
+function getWindowControlsOverlay(view?: Window): WindowControlsOverlayLike | null {
+  const nav = view?.navigator ?? (typeof navigator === "undefined" ? undefined : navigator);
+  return (nav as NavigatorWithWindowControlsOverlay | undefined)?.windowControlsOverlay ?? null;
+}
+
+/** Height of the native caption strip drawn over the page, or 0 when the window has none. */
+export function windowControlsOverlayHeight(view?: Window): number {
+  const overlay = getWindowControlsOverlay(view);
+  return overlay?.visible ? overlay.getTitlebarAreaRect().height : 0;
+}
+
+export function onWindowControlsOverlayGeometryChange(
+  listener: () => void,
+  view?: Window,
+): () => void {
+  const overlay = getWindowControlsOverlay(view);
+  if (!overlay) {
+    return () => {};
   }
 
-  return (navigator as NavigatorWithWindowControlsOverlay).windowControlsOverlay ?? null;
+  overlay.addEventListener("geometrychange", listener);
+  return () => {
+    overlay.removeEventListener("geometrychange", listener);
+  };
 }
 
 export function syncDocumentWindowControlsOverlayClass(): () => void {
@@ -41,14 +58,7 @@ export function syncDocumentWindowControlsOverlayClass(): () => void {
   };
 
   update();
-  if (!overlay) {
-    return () => {};
-  }
-
-  overlay.addEventListener("geometrychange", update);
-  return () => {
-    overlay.removeEventListener("geometrychange", update);
-  };
+  return onWindowControlsOverlayGeometryChange(update);
 }
 
 function subscribeTitlebarArea(listener: () => void): () => void {
@@ -63,7 +73,6 @@ function getNativeTitlebarHeight(): number {
   return overlay?.visible ? overlay.getTitlebarAreaRect().bottom : 0;
 }
 
-/** Height of the strip at the top of the window where native window controls paint over the page. */
 export function useNativeTitlebarHeight(): number {
   return useSyncExternalStore(subscribeTitlebarArea, getNativeTitlebarHeight, () => 0);
 }

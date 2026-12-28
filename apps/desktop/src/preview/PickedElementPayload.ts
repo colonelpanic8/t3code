@@ -1,16 +1,4 @@
-/**
- * Strict structural validator for `PickedElementPayload` messages received
- * from the in-page picker preload (`apps/desktop/src/preview/PickPreload.ts`)
- * via `wc.ipc`. Lives in its own electron-free module so the validator is
- * trivially unit-testable.
- *
- * Validation must be tight: downstream `normalizeElementContextSelection`
- * calls `.trim()` on incoming strings, so a malformed payload (preload bug,
- * future schema mismatch, malicious page that intercepts the preload's IPC
- * channel via prototype pollution) would otherwise throw deep in the
- * renderer and the chip silently never appears.
- */
-import type { PickedElementPayload, PreviewAnnotationPayload } from "@t3tools/contracts";
+import type { PickedElementPayload, PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
 
 function isStringOrNull(value: unknown): value is string | null {
   return value === null || typeof value === "string";
@@ -31,7 +19,7 @@ function isPickedStackFrame(value: unknown): boolean {
   );
 }
 
-export function isPickedElementPayload(value: unknown): value is PickedElementPayload {
+function isPickedElementPayload(value: unknown): value is PickedElementPayload {
   if (typeof value !== "object" || value === null) return false;
   const c = value as Record<string, unknown>;
   if (typeof c["pageUrl"] !== "string") return false;

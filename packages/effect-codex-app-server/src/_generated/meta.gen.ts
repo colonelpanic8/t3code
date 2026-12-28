@@ -111,6 +111,7 @@ export const CLIENT_REQUEST_METHODS = {
   gitDiffToRemote: "gitDiffToRemote",
   getAuthStatus: "getAuthStatus",
   fuzzyFileSearch: "fuzzyFileSearch",
+  "thread/settings/update": "thread/settings/update",
 } as const;
 
 export const CLIENT_NOTIFICATION_METHODS = {
@@ -224,7 +225,7 @@ export type ServerRequestMethod = keyof typeof SERVER_REQUEST_METHODS;
 export type ServerNotificationMethod = keyof typeof SERVER_NOTIFICATION_METHODS;
 
 export interface ClientRequestParamsByMethod {
-  readonly initialize: CodexSchema.V1InitializeParams;
+  readonly initialize: CodexSchema.InitializeParams;
   readonly "thread/start": CodexSchema.V2ThreadStartParams;
   readonly "thread/resume": CodexSchema.V2ThreadResumeParams;
   readonly "thread/fork": CodexSchema.V2ThreadForkParams;
@@ -331,10 +332,11 @@ export interface ClientRequestParamsByMethod {
   readonly gitDiffToRemote: CodexSchema.GitDiffToRemoteParams;
   readonly getAuthStatus: CodexSchema.GetAuthStatusParams;
   readonly fuzzyFileSearch: CodexSchema.FuzzyFileSearchParams;
+  readonly "thread/settings/update": CodexSchema.ThreadSettingsUpdateParams;
 }
 
 export interface ClientRequestResponsesByMethod {
-  readonly initialize: CodexSchema.V1InitializeResponse;
+  readonly initialize: CodexSchema.InitializeResponse;
   readonly "thread/start": CodexSchema.V2ThreadStartResponse;
   readonly "thread/resume": CodexSchema.V2ThreadResumeResponse;
   readonly "thread/fork": CodexSchema.V2ThreadForkResponse;
@@ -441,6 +443,7 @@ export interface ClientRequestResponsesByMethod {
   readonly gitDiffToRemote: CodexSchema.GitDiffToRemoteResponse;
   readonly getAuthStatus: CodexSchema.GetAuthStatusResponse;
   readonly fuzzyFileSearch: CodexSchema.FuzzyFileSearchResponse;
+  readonly "thread/settings/update": CodexSchema.ThreadSettingsUpdateResponse;
 }
 
 export interface ClientNotificationParamsByMethod {
@@ -562,7 +565,7 @@ export interface ServerNotificationParamsByMethod {
 }
 
 export const CLIENT_REQUEST_PARAMS = {
-  initialize: CodexSchema.V1InitializeParams,
+  initialize: CodexSchema.InitializeParams,
   "thread/start": CodexSchema.V2ThreadStartParams,
   "thread/resume": CodexSchema.V2ThreadResumeParams,
   "thread/fork": CodexSchema.V2ThreadForkParams,
@@ -670,10 +673,11 @@ export const CLIENT_REQUEST_PARAMS = {
   gitDiffToRemote: CodexSchema.GitDiffToRemoteParams,
   getAuthStatus: CodexSchema.GetAuthStatusParams,
   fuzzyFileSearch: CodexSchema.FuzzyFileSearchParams,
+  "thread/settings/update": CodexSchema.ThreadSettingsUpdateParams,
 } as const;
 
 export const CLIENT_REQUEST_RESPONSES = {
-  initialize: CodexSchema.V1InitializeResponse,
+  initialize: CodexSchema.InitializeResponse,
   "thread/start": CodexSchema.V2ThreadStartResponse,
   "thread/resume": CodexSchema.V2ThreadResumeResponse,
   "thread/fork": CodexSchema.V2ThreadForkResponse,
@@ -782,6 +786,7 @@ export const CLIENT_REQUEST_RESPONSES = {
   gitDiffToRemote: CodexSchema.GitDiffToRemoteResponse,
   getAuthStatus: CodexSchema.GetAuthStatusResponse,
   fuzzyFileSearch: CodexSchema.FuzzyFileSearchResponse,
+  "thread/settings/update": CodexSchema.ThreadSettingsUpdateResponse,
 } as const;
 
 export const CLIENT_NOTIFICATION_PARAMS = {

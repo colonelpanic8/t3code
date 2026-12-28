@@ -1,4 +1,5 @@
-import type { EnvironmentId, ProjectId, ServerSettings } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 
 export type AutoSettleSettings = Pick<
   ServerSettings,
@@ -12,7 +13,6 @@ interface AutoSettleSyncTarget {
   readonly settings: AutoSettleSettings | null;
 }
 
-/** Receives connected, capable targets. Applying these defaults must preserve other settings. */
 export function planAutoSettleSettingsSync(
   reference: {
     readonly environmentId: EnvironmentId;

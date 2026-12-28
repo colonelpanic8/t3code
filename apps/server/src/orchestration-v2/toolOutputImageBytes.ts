@@ -1,4 +1,6 @@
-import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
+import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@t3tools/shared/mcpApp";
+import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   readToolOutputImage,
@@ -8,9 +10,9 @@ import {
 const IMAGE_MIME_KEYS = ["mimeType", "mime_type", "media_type", "type"] as const;
 const IMAGE_BODY_KEYS = new Set(["data", "blob", "base64"]);
 const MAX_DEPTH = 32;
-// Shorter strings are identifiers or tiny fixtures, not pixels worth removing.
 const MIN_BODY_LENGTH = 64;
 const BASE64_BODY = /^[A-Za-z0-9+/_-]+={0,2}$/;
+const IMAGE_DATA_URL_PREFIX = /^data:image\/[\w.+-]{1,64};base64,/i;
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -21,12 +23,6 @@ function hasImageMime(record: UnknownRecord): boolean {
   });
 }
 
-/**
- * The record that carries an image's bytes: an MCP or ACP `type: "image"`
- * block, Cursor's `image` part (its mime type is optional), or a record with
- * an `image/*` mime field such as Claude's `source`, the `file` of Claude's
- * structured Read result, and Grok's `ImageContent`.
- */
 function isImageBody(record: UnknownRecord, key: string | undefined): boolean {
   if (record.type === "image" || key === "image") return true;
   if (!hasImageMime(record)) return false;
@@ -41,20 +37,38 @@ function isBase64Body(value: unknown): value is string {
   return typeof value === "string" && value.length >= MIN_BODY_LENGTH && BASE64_BODY.test(value);
 }
 
+// With viewedImagePath previewing the file, a data:image URL anywhere repeats its bytes.
+function imageDataUrlBody(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const prefix = IMAGE_DATA_URL_PREFIX.exec(value);
+  if (prefix === null) return undefined;
+  const body = value.slice(prefix[0].length);
+  return isBase64Body(body) ? body : undefined;
+}
+
 function base64DecodedLength(encoded: string): number {
   let length = encoded.length;
-  while (length > 0 && encoded.charCodeAt(length - 1) === 0x3d /* = */) {
+  while (length > 0 && encoded.charCodeAt(length - 1) === 0x3d) {
     length -= 1;
   }
   return Math.floor((length * 3) / 4);
 }
 
+// An MCP app receives `result` as its tool result, so those images are served too.
+function servedImageSource(output: object): unknown {
+  return "result" in output &&
+    MCP_APP_OUTPUT_KEY in output &&
+    readMcpAppReference(output[MCP_APP_OUTPUT_KEY]) !== undefined
+    ? output.result
+    : output;
+}
+
 interface StripContext {
   readonly output: unknown;
+  readonly stripDataUrls: boolean;
   served: ReadonlyArray<unknown> | undefined;
 }
 
-/** A block the asset route serves: in a served position and within its size limit. */
 function isServed(context: StripContext, record: UnknownRecord): boolean {
   context.served ??= toolOutputImageBlocks(context.output);
   if (!context.served.includes(record)) return false;
@@ -84,7 +98,6 @@ function strip(
     return next ?? value;
   }
   const record = value as UnknownRecord;
-  // Every served block is a `type: "image"` block; keep it whole.
   if (record.type === "image" && isServed(context, record)) return record;
   const imageBody = isImageBody(record, key);
   let next: UnknownRecord | undefined;
@@ -98,6 +111,13 @@ function strip(
       removedBody = entry;
       continue;
     }
+    const dataUrlBody = context.stripDataUrls ? imageDataUrlBody(entry) : undefined;
+    if (dataUrlBody !== undefined) {
+      next ??= { ...record };
+      delete next[entryKey];
+      removedBody = dataUrlBody;
+      continue;
+    }
     const stripped = strip(entry, entryKey, context, depth + 1);
     if (stripped !== entry) {
       next ??= { ...record };
@@ -105,31 +125,25 @@ function strip(
     }
   }
   if (next !== undefined && removedBody !== undefined) {
-    // Measured from the removed body, never taken from a provider's size field.
     next.sizeBytes = base64DecodedLength(removedBody);
   }
   return next ?? record;
 }
 
-/**
- * Replaces the base64 image bodies in a dynamic tool's output with their
- * decoded byte size, except the blocks a `tool-output-image` asset serves.
- *
- * Tools that read or capture an image return the whole file as base64, and a
- * turn item is stored twice: in the event log and in the projection. Only the
- * blocks `toolOutputImageBlocks` finds, within the asset size limit, are ever
- * read back; previews of a read file load from `viewedImagePath`, and context
- * handoff skips tool items.
- * Strings that are not a base64 body are kept, so identifiers and inline SVG
- * under the same keys survive. Containers are copied only when a descendant
- * changes; an item without such bytes is returned by reference.
- */
+/** Image bytes are stored twice; retain only size-limited toolOutputImageBlocks that are served.
+ * A viewedImagePath previews the file itself, so its item serves none; context handoffs skip tools. */
 export function stripUnservedToolOutputImageBytes(
   item: OrchestrationV2TurnItem,
 ): OrchestrationV2TurnItem {
   if (item.type !== "dynamic_tool" || typeof item.output !== "object" || item.output === null) {
     return item;
   }
-  const output = strip(item.output, undefined, { output: item.output, served: undefined }, 0);
+  const served = viewedImagePreviewPath(item.viewedImagePath) === undefined ? undefined : [];
+  const output = strip(
+    item.output,
+    undefined,
+    { output: servedImageSource(item.output), stripDataUrls: served !== undefined, served },
+    0,
+  );
   return output === item.output ? item : { ...item, output };
 }

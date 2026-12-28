@@ -119,7 +119,6 @@ export class VcsProcessExitError extends Schema.TaggedError<VcsProcessExitError>
     exitCode: Schema.Number,
     detail: Schema.String,
     failureKind: Schema.optional(VcsProcessExitFailureKind),
-    /** Process-boundary hint for a recognized transient failure; absence is not retryable. */
     retryable: Schema.optional(Schema.Boolean),
     stderrLength: Schema.optional(NonNegativeInt),
     stderrTruncated: Schema.optional(Schema.Boolean),
@@ -133,7 +132,7 @@ export class VcsProcessExitError extends Schema.TaggedError<VcsProcessExitError>
     context: VcsProcessErrorContext,
     error: VcsProcessExitFailure,
     failureKind: VcsProcessExitFailureKind,
-    retryable?: boolean,
+    options?: { readonly retryable?: boolean; readonly notFoundDetail?: string },
   ) {
     const detail =
       failureKind === "authentication"
@@ -141,11 +140,7 @@ export class VcsProcessExitError extends Schema.TaggedError<VcsProcessExitError>
         : failureKind === "rate-limited"
           ? "API rate limit exceeded."
           : failureKind === "not-found"
-            ? context.command === "glab"
-              ? "Merge request not found."
-              : context.command === "gh" || context.command === "az"
-                ? "Pull request not found."
-                : "VCS resource not found."
+            ? (options?.notFoundDetail ?? "VCS resource not found.")
             : "Process exited with a non-zero status.";
 
     return new VcsProcessExitError({
@@ -153,7 +148,7 @@ export class VcsProcessExitError extends Schema.TaggedError<VcsProcessExitError>
       exitCode: error.exitCode,
       detail,
       failureKind,
-      ...(retryable === true ? { retryable: true } : {}),
+      ...(options?.retryable === true ? { retryable: true } : {}),
       stderrLength: error.stderr.length,
       stderrTruncated: error.stderrTruncated,
     });
@@ -238,14 +233,6 @@ export class VcsProcessMissingExitCodeError extends Schema.TaggedError<VcsProces
   }
 }
 
-export const VcsOutputDecodeError = Schema.Union([
-  VcsProcessStdinWriteError,
-  VcsProcessOutputReadError,
-  VcsProcessOutputLimitError,
-  VcsProcessMissingExitCodeError,
-]);
-export type VcsOutputDecodeError = typeof VcsOutputDecodeError.Type;
-
 export class VcsRepositoryDetectionError extends Schema.TaggedError<VcsRepositoryDetectionError>()(
   "VcsRepositoryDetectionError",
   {
@@ -273,7 +260,52 @@ export class VcsUnsupportedOperationError extends Schema.TaggedError<VcsUnsuppor
   }
 }
 
+export class VcsCheckpointStorageError extends Schema.TaggedError<VcsCheckpointStorageError>()(
+  "VcsCheckpointStorageError",
+  {
+    operation: Schema.String,
+    cwd: Schema.String,
+    stage: Schema.Literals(["isolate", "publish"]),
+    cause: Schema.Defect(),
+  },
+) {
+  override get message(): string {
+    return `Could not ${this.stage} checkpoint objects.`;
+  }
+}
+
+export class VcsCheckpointLinkRemovalError extends Schema.TaggedError<VcsCheckpointLinkRemovalError>()(
+  "VcsCheckpointLinkRemovalError",
+  {
+    operation: Schema.String,
+    cwd: Schema.String,
+    linkPath: Schema.String,
+    cause: Schema.Defect(),
+  },
+) {
+  override get message(): string {
+    return `Could not remove a folder link made since the checkpoint: ${this.linkPath}`;
+  }
+}
+
+export class VcsCheckpointSizeLimitError extends Schema.TaggedError<VcsCheckpointSizeLimitError>()(
+  "VcsCheckpointSizeLimitError",
+  {
+    operation: Schema.String,
+    cwd: Schema.String,
+    limit: Schema.Number,
+    observed: Schema.Number,
+  },
+) {
+  override get message(): string {
+    return `Skipped checkpoint capture: it would add ${this.observed} bytes of new data, over the limit of ${this.limit} bytes. Add large build or cache directories to .gitignore or .git/info/exclude.`;
+  }
+}
+
 export const VcsError = Schema.Union([
+  VcsCheckpointLinkRemovalError,
+  VcsCheckpointSizeLimitError,
+  VcsCheckpointStorageError,
   VcsProcessSpawnError,
   VcsProcessExitError,
   VcsProcessTimeoutError,
