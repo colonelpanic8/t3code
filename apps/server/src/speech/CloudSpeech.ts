@@ -7,7 +7,7 @@ import {
   type SpeechSynthesisWord,
 } from "@t3tools/contracts/readAloud";
 import type { SecretReference } from "@t3tools/contracts/secretReference";
-import type { ServerSettingsError } from "@t3tools/contracts/settings";
+import type { ManagedSettingWriteError, ServerSettingsError } from "@t3tools/contracts/settings";
 import { SettingsSecretValue, isSecretReference } from "@t3tools/contracts/settingsSecretValue";
 import {
   CloudSpeechApiKey,
@@ -298,7 +298,7 @@ export class CloudSpeech extends Context.Service<
     readonly setKey: (
       provider: CloudSpeechProvider,
       key: Redacted.Redacted<string> | SecretReference | null,
-    ) => Effect.Effect<void, ServerSettingsError>;
+    ) => Effect.Effect<void, ServerSettingsError | ManagedSettingWriteError>;
     readonly transcribe: (
       provider: CloudSpeechProvider,
       pcm: Uint8Array,

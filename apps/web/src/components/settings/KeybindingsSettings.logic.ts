@@ -55,7 +55,7 @@ function compareCommands(
   );
 }
 
-export type KeybindingSource = "Default" | "Custom" | "Project";
+export type KeybindingSource = "Default" | "Custom" | "Project" | "Managed";
 
 export interface KeybindingRow {
   readonly id: string;
@@ -164,9 +164,13 @@ export function parseWhenExpressionDraft(
 export const KEYBINDING_SOURCE_LABELS = {
   Custom: msg({ context: "keybinding source badge" })`Custom`,
   Project: msg({ context: "keybinding source badge" })`Project`,
+  Managed: msg({ context: "keybinding source badge" })`Managed`,
 };
 
 function sourceForBinding(binding: ResolvedKeybindingRule): KeybindingSource {
+  if (binding.managed) {
+    return "Managed";
+  }
   if (String(binding.command).startsWith("script.")) {
     const source: KeybindingSource = "Project";
     return source;
