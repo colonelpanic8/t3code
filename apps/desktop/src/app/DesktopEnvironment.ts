@@ -220,7 +220,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
       ? Option.getOrUndefined(config.userDataDirectoryOverride)
       : undefined,
     baseDir,
-    configuredT3Home: config.t3Home,
+    configuredT3Home: Option.as(config.t3Home, baseDir),
     stateDir,
     ...clientPaths,
     serverSettingsPath: path.join(stateDir, "settings.json"),

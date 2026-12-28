@@ -17,9 +17,10 @@ export function resolveDesktopBaseDir(input: {
   readonly joinPath: JoinPath;
   readonly t3Home: Option.Option<string>;
 }): string {
-  return Option.getOrElse(normalizeConfiguredDir(input.t3Home), () =>
-    input.joinPath(input.homeDirectory, ".t3"),
-  );
+  const configured = normalizeConfiguredDir(input.t3Home);
+  if (Option.isNone(configured)) return input.joinPath(input.homeDirectory, ".t3");
+  // Same rule as the server's resolveBaseDir, or the two would keep their state in different folders.
+  return expandHomeDir(configured.value, input.homeDirectory, input.joinPath);
 }
 
 export function resolveDesktopStateDir(input: {
