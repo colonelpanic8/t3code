@@ -8,6 +8,7 @@ import {
 } from "./environment.ts";
 import { AuthClientPresentationMetadata, ServerAuthDescriptor } from "./auth.ts";
 import {
+  EnvironmentId,
   ForwardCompatibleArray,
   IsoDateTime,
   NonNegativeInt,
@@ -1229,6 +1230,15 @@ export const ServerUpdateRefusal = Schema.Struct({
   reason: TrimmedNonEmptyString,
 });
 export type ServerUpdateRefusal = typeof ServerUpdateRefusal.Type;
+
+/** One environment of a declared fleet and the addresses clients reach it at. */
+export const ServerFleetEnvironment = Schema.Struct({
+  environmentId: EnvironmentId,
+  label: TrimmedNonEmptyString,
+  httpBaseUrl: TrimmedNonEmptyString,
+  wsBaseUrl: TrimmedNonEmptyString,
+});
+export type ServerFleetEnvironment = typeof ServerFleetEnvironment.Type;
 
 export const ServerConfig = Schema.Struct({
   environment: ExecutionEnvironmentDescriptor,
