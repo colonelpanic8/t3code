@@ -34,6 +34,7 @@ import { environmentSession, useEnvironmentScope, readEnvironmentScope } from ".
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useRemoteConnections } from "../../state/use-remote-environment-registry";
 import { ConnectionEnvironmentRow } from "../connection/ConnectionEnvironmentRow";
+import { ClustersPointer } from "../connection/ClustersPointer";
 import { EnvironmentRoutesSection } from "./EnvironmentRoutesSection";
 import { OutdatedServerUpdateSection } from "./OutdatedServerUpdateSection";
 import { SharedThreadsSection } from "./SharedThreadsSection";
@@ -314,6 +315,9 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
               </Text>
             ) : null}
             {notice ? <Text className="px-2 text-sm text-foreground-muted">{notice}</Text> : null}
+            {connected && !outdated && config?.environment.capabilities.clusters === true ? (
+              <ClustersPointer />
+            ) : null}
             {config && !outdated ? (
               <>
                 <SettingsSection title="T3 Code">

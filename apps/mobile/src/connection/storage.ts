@@ -14,6 +14,7 @@ import {
   ThreadTriageOutboxStore,
 } from "@t3tools/client-runtime/platform";
 import { TokenStore } from "@t3tools/client-runtime/authorization";
+import { ClusterMembershipStore } from "@t3tools/client-runtime/cluster";
 import {
   ConnectionTransientError,
   CredentialStore,
@@ -28,6 +29,7 @@ import * as Option from "effect/Option";
 
 import { mobileThreadTriageOutboxStore } from "../state/thread-triage-outbox-storage";
 import * as CatalogStore from "./catalog-store";
+import { mobileClusterMembershipStore } from "./cluster-membership-storage";
 
 function targetPersistenceError(
   operation:
@@ -204,6 +206,7 @@ export const layer = Layer.effectContext(
       Context.add(CredentialStore.ConnectionCredentialStore, credentialStore),
       Context.add(TokenStore.RemoteDpopAccessTokenStore, remoteTokenStore),
       Context.add(ThreadTriageOutboxStore, mobileThreadTriageOutboxStore),
+      Context.add(ClusterMembershipStore, mobileClusterMembershipStore),
     );
   }),
 );

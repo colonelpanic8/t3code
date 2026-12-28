@@ -35,6 +35,15 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`revoke`,
     msg({ context: "settings search keyword" })`permissions`,
   ],
+  SettingsClusters: [
+    msg({ context: "settings search keyword" })`trust cluster`,
+    msg({ context: "settings search keyword" })`invite`,
+    msg({ context: "settings search keyword" })`join`,
+    msg({ context: "settings search keyword" })`members`,
+    msg({ context: "settings search keyword" })`qr code`,
+    msg({ context: "settings search keyword" })`machines`,
+    msg({ context: "settings search keyword" })`devices`,
+  ],
   SettingsNotifications: [
     msg({ context: "settings search keyword" })`push`,
     msg({ context: "settings search keyword" })`alerts`,
