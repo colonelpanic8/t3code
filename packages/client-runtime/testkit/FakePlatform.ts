@@ -499,6 +499,10 @@ export const makeInMemoryStorage = (): InMemoryStorage => {
           Effect.sync(() => {
             queryCache.set(queryKey(environmentId, key), payload);
           }),
+        remove: (environmentId, key) =>
+          Effect.sync(() => {
+            queryCache.delete(queryKey(environmentId, key));
+          }),
       });
 
       const ownedDataCleanup = Layer.succeed(Persistence.EnvironmentOwnedDataCleanup, {
