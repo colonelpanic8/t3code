@@ -1035,6 +1035,14 @@ const SETTINGS_ROWS = [
     ],
   },
   {
+    id: "composer-shortcut-hints",
+    title: msg("Shortcut hints"),
+    to: "/settings/chat",
+    searchTerms: [
+      msg("keyboard shortcut hints keybinding reminder alt option hold modifier composer"),
+    ],
+  },
+  {
     id: "follow-up-behavior",
     title: msg("Follow-up behavior"),
     to: "/settings/chat",
