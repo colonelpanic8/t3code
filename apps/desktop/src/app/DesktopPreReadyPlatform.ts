@@ -11,6 +11,7 @@ import * as Option from "effect/Option";
 
 import * as Electron from "electron";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { resolveT3ConfiguredPath } from "@t3tools/shared/storagePaths";
 
 import * as DesktopEarlyElectronStartup from "./DesktopEarlyElectronStartup.ts";
 import type { DesktopWaylandOutputWorkerData } from "./DesktopWaylandOutputWorker.ts";
@@ -206,7 +207,11 @@ export const make = Effect.gen(function* () {
                 appImagePath: appImagePath.value,
                 executablePath: process.execPath,
                 pid: process.pid,
-                t3Home: Option.map(linuxDesktopEntryConfig.t3Home, NodePath.posix.resolve),
+                t3Home: Option.flatMap(linuxDesktopEntryConfig.t3Home, (t3Home) =>
+                  Option.fromUndefinedOr(
+                    resolveT3ConfiguredPath(t3Home, homeDirectory, NodePath.posix),
+                  ),
+                ),
               }),
               { encoding: "utf8", mode: 0o755 },
             );
