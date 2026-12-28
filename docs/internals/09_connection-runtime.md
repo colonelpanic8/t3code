@@ -19,8 +19,8 @@ consume the runtime. Keeping retry and session ownership here prevents competing
   one exception: a socket that died during suspension can give no close event. On mobile resume
   or desktop system wake, a slow probe races a replacement connection. A successful probe keeps
   the existing subscriptions because the socket has delivered all earlier updates. Desktop uses
-  Electron's resume event because the window can stay visible across sleep. Ordinary visibility
-  changes still give a busy host time to answer.
+  Electron's resume event, or unlock after a lock without sleep, because the window can stay
+  visible across both. Ordinary visibility changes still give a busy host time to answer.
 - On phones, reconnects stop soon after the app goes to the background and resume when it is
   opened. The system can cut a closed app's sockets whenever it suspends it, and reconnecting then
   only costs battery and data. A move to a better route still goes through. Work that goes on in
