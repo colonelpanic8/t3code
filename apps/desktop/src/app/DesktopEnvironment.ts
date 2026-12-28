@@ -266,7 +266,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
     configDir,
     dataDir,
     baseDir,
-    configuredT3Home: Option.fromUndefinedOr(config.storageEnvironment.T3CODE_HOME),
+    configuredT3Home: Option.as(Option.fromUndefinedOr(config.storageEnvironment.T3CODE_HOME), baseDir),
     stateDir,
     cacheDir,
     runtimeDir,
