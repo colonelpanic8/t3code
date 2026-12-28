@@ -16,6 +16,7 @@ import { appAtomRegistry } from "./rpc/atomRegistry";
 
 import { ElectronBrowserHost } from "./browser/ElectronBrowserHost";
 import { QuitHoldOverlay } from "./components/QuitHoldOverlay";
+import { SelectionNavigationBindings } from "./components/SelectionNavigationBindings";
 import { Alert, AlertTitle } from "./components/ui/alert";
 import { Kbd } from "./components/ui/kbd";
 import { isMacPlatform } from "./lib/utils";
@@ -95,6 +96,7 @@ export function AppRoot({ router }: { readonly router: AppRouter }) {
     <I18nProvider>
       <AppAtomRegistryProvider>
         <AppNotifications router={router} />
+        <SelectionNavigationBindings />
         <RouterProvider router={router} />
         <ElectronBrowserHost />
         <QuitHoldOverlay />
