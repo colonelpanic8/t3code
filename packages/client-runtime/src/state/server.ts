@@ -67,6 +67,7 @@ import * as EnvironmentRegistry from "../connection/registry.ts";
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import { safeErrorLogAttributes } from "../errors/safeLog.ts";
 import * as Persistence from "../platform/persistence.ts";
+import { persistQuery } from "./queryPersistence.ts";
 import { sameData } from "./sameData.ts";
 import { readWrappedThreadHistory } from "./wrappedThreadHistory.ts";
 import {
