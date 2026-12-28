@@ -13237,5 +13237,13 @@
   "22a128c49ebdb947": "Voz ao vivo",
   "f77a32cecb8e8e8d": "O navegador pausou o áudio. Toque para ativar o som",
   "96742540514d0fa0": "A voz requer HTTPS ou localhost",
-  "6248c476f83eb3c4": "A chamada de Voz ao vivo falhou."
+  "6248c476f83eb3c4": "A chamada de Voz ao vivo falhou.",
+  "699a3317c5eb67ea": "Perfil",
+  "67db253ed852541e": "Padrão",
+  "00a20bbb481acee4": [
+    "Perfil do agente: ",
+    ["label"],
+    ". Um perfil de agente substitui suas instruções, skills e configuração de provedor no nível do usuário pelas do próprio perfil. O contexto do projeto continua valendo."
+  ],
+  "f709b39c4a9f08ad": "Perfil do agente"
 }

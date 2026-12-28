@@ -20,6 +20,7 @@ import type { ChatAttachment, UploadChatAttachment } from "@t3tools/contracts/ch
 import type { ThreadEnvMode } from "@t3tools/contracts/environment";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
+  type AgentProfileId,
   ORCHESTRATION_V2_WS_METHODS,
   OrchestrationV2CheckpointUnavailableError,
   type OrchestrationV2Command,
@@ -197,6 +198,7 @@ interface StartThreadBootstrap {
     readonly createdAt: string;
     /** The group the new thread starts in. */
     readonly group?: ThreadGroup;
+    readonly agentProfile?: AgentProfileId;
   };
   /**
    * Avoids a round trip to fetch thread metadata when preparing a worktree for a loaded thread.
@@ -1005,6 +1007,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       modelSelection: input.modelSelection ?? thread.modelSelection,
       runtimeMode: input.runtimeMode,
       interactionMode: input.interactionMode,
+      ...(bootstrap?.agentProfile === undefined ? {} : { agentProfile: bootstrap.agentProfile }),
       workspaceStrategy,
       ...(bootstrap?.group === undefined ? {} : { group: bootstrap.group }),
       initialMessage: {

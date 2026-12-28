@@ -39,6 +39,7 @@ import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as FiberSet from "effect/FiberSet";
 import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
@@ -82,6 +83,12 @@ import {
 import { readLoginShellVariables } from "../os-jank.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { threadPullRequestsOf } from "../sourceControl/threadPullRequests.ts";
+import * as ServerConfig from "../config.ts";
+import {
+  AGENT_PROFILE_DRIVERS,
+  AgentProfileError,
+  agentProfileKeepsT3Context,
+} from "../provider/AgentProfileFiles.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import * as AgentPullRequestEnds from "./AgentPullRequestEnds.ts";
 import * as EffectOutbox from "./EffectOutbox.ts";
@@ -651,6 +658,30 @@ export const layerWithOptions = (
         ),
         toolOverrides: thread.toolOverrides,
       });
+      const serverConfig = yield* Effect.serviceOption(ServerConfig.ServerConfig);
+      const pathService = yield* Effect.serviceOption(Path.Path);
+      /** A profile with `t3Context: false` gets no T3 MCP session, and with it no T3 tools. */
+      const threadKeepsT3Context = Effect.fn("ProviderSessionManagerV2.threadKeepsT3Context")(
+        function* (threadId: ThreadId) {
+          const profileId = yield* projectionStore.getThread(threadId).pipe(
+            Effect.map((thread) => thread.agentProfile),
+            Effect.orElseSucceed(() => undefined),
+          );
+          if (
+            profileId === undefined ||
+            Option.isNone(serverConfig) ||
+            Option.isNone(pathService)
+          ) {
+            return true;
+          }
+          // The adapter reports an unreadable profile when it opens the session.
+          return yield* agentProfileKeepsT3Context(serverConfig.value.stateDir, profileId).pipe(
+            Effect.provideService(FileSystem.FileSystem, fileSystem),
+            Effect.provideService(Path.Path, pathService.value),
+            Effect.orElseSucceed(() => true),
+          );
+        },
+      );
       const agentAccessSettings = Effect.fn("ProviderSessionManagerV2.agentAccessSettings")(
         function* (threadId: ThreadId) {
           if (Option.isNone(serverSettings))
@@ -909,6 +940,10 @@ export const layerWithOptions = (
         mcpPrepareLock.withLock(
           threadId,
           Effect.gen(function* () {
+            if (!(yield* threadKeepsT3Context(threadId))) {
+              yield* mcpSessions.clear(threadId);
+              return { mcpCredentialId: undefined, issued: false };
+            }
             // Live providers build MCP clients once; reuse credentials across workspace handoffs.
             const {
               mcpProject,
@@ -4206,6 +4241,19 @@ export const layerWithOptions = (
 
               const adapter = yield* lookupAdapter(target);
               yield* checkDriver(target, adapter.driver);
+              if (
+                input.runtimePolicy.agentProfile !== undefined &&
+                !AGENT_PROFILE_DRIVERS.has(adapter.driver)
+              ) {
+                return yield* new ProviderSessionOpenError({
+                  instanceId: input.modelSelection.instanceId,
+                  providerSessionId: input.providerSessionId,
+                  cause: new AgentProfileError({
+                    profileId: input.runtimePolicy.agentProfile,
+                    detail: `${adapter.driver} threads cannot use agent profiles yet; use Codex or Claude`,
+                  }),
+                });
+              }
               const prepared = yield* prepareMcpSession(
                 input.threadId,
                 input.modelSelection.instanceId,

@@ -3,6 +3,7 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { AgentProfileId } from "@t3tools/contracts/orchestrationV2";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
@@ -54,6 +55,7 @@ interface MultipleModelSendInput {
   readonly runtimeMode: RuntimeMode;
   readonly startFromOrigin: boolean;
   readonly worktreeRepositories: ReadonlyArray<{ readonly path: string }> | undefined;
+  readonly agentProfile: AgentProfileId | undefined;
   readonly resetLocalDispatch: ReturnType<typeof useLocalDispatchState>["resetLocalDispatch"];
   readonly setThreadError: ReturnType<typeof makeThreadErrorSetter>;
 }
@@ -76,6 +78,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     runtimeMode,
     startFromOrigin,
     worktreeRepositories,
+    agentProfile,
     resetLocalDispatch,
     setThreadError,
   } = input;
@@ -204,6 +207,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                       worktreePath: null,
                       createdAt: createdAt,
                       ...(group ? { group } : {}),
+                      ...(agentProfile === undefined ? {} : { agentProfile }),
                     },
                     prepareWorktree: {
                       projectCwd: project.workspaceRoot,

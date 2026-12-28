@@ -12743,5 +12743,13 @@
   "22a128c49ebdb947": "Live Voice",
   "f77a32cecb8e8e8d": "The browser paused audio. Tap to unmute",
   "96742540514d0fa0": "Voice needs HTTPS or localhost",
-  "6248c476f83eb3c4": "Live Voice call failed."
+  "6248c476f83eb3c4": "Live Voice call failed.",
+  "699a3317c5eb67ea": "Profile",
+  "67db253ed852541e": "Default",
+  "00a20bbb481acee4": [
+    "Agent profile: ",
+    ["label"],
+    ". An agent profile replaces your user-level instructions, skills, and provider config with the profile's own. Project context still applies."
+  ],
+  "f709b39c4a9f08ad": "Agent profile"
 }

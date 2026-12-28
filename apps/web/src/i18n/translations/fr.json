@@ -13339,5 +13339,13 @@
   "22a128c49ebdb947": "Voix en direct",
   "f77a32cecb8e8e8d": "Le navigateur a mis l’audio en pause. Touchez pour réactiver le son",
   "96742540514d0fa0": "La voix nécessite HTTPS ou localhost",
-  "6248c476f83eb3c4": "L’appel Voix en direct a échoué."
+  "6248c476f83eb3c4": "L’appel Voix en direct a échoué.",
+  "699a3317c5eb67ea": "Profil",
+  "67db253ed852541e": "Par défaut",
+  "00a20bbb481acee4": [
+    "Profil d’agent : ",
+    ["label"],
+    ". Un profil d’agent remplace vos instructions, skills et configuration de fournisseur au niveau utilisateur par celles du profil. Le contexte du projet s’applique toujours."
+  ],
+  "f709b39c4a9f08ad": "Profil d’agent"
 }

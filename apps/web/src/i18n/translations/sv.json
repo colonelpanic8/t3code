@@ -13020,5 +13020,13 @@
   "22a128c49ebdb947": "Liveröst",
   "f77a32cecb8e8e8d": "Webbläsaren pausade ljudet. Tryck för att slå på ljudet",
   "96742540514d0fa0": "Röst kräver HTTPS eller localhost",
-  "6248c476f83eb3c4": "Liveröstsamtalet misslyckades."
+  "6248c476f83eb3c4": "Liveröstsamtalet misslyckades.",
+  "699a3317c5eb67ea": "Profil",
+  "67db253ed852541e": "Standard",
+  "00a20bbb481acee4": [
+    "Agentprofil: ",
+    ["label"],
+    ". En agentprofil ersätter dina instruktioner, färdigheter och leverantörsinställningar på användarnivå med profilens egna. Projektkontexten gäller fortfarande."
+  ],
+  "f709b39c4a9f08ad": "Agentprofil"
 }

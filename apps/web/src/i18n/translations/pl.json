@@ -14115,5 +14115,13 @@
   "22a128c49ebdb947": "Głos na żywo",
   "f77a32cecb8e8e8d": "Przeglądarka wstrzymała dźwięk. Dotknij, aby włączyć dźwięk",
   "96742540514d0fa0": "Głos wymaga HTTPS lub localhost",
-  "6248c476f83eb3c4": "Połączenie Głos na żywo nie powiodło się."
+  "6248c476f83eb3c4": "Połączenie Głos na żywo nie powiodło się.",
+  "699a3317c5eb67ea": "Profil",
+  "67db253ed852541e": "Domyślny",
+  "00a20bbb481acee4": [
+    "Profil agenta: ",
+    ["label"],
+    ". Profil agenta zastępuje Twoje instrukcje, umiejętności i konfigurację dostawcy na poziomie użytkownika własnymi ustawieniami profilu. Kontekst projektu nadal obowiązuje."
+  ],
+  "f709b39c4a9f08ad": "Profil agenta"
 }
