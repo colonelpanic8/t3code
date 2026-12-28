@@ -328,6 +328,8 @@ export function SavedBackendListRow({
       (lastDescriptor === undefined ? null : { environment: lastDescriptor }),
   );
   const routeCount = connectionRoutes(environment.entry).length;
+  const lastKnownVersion =
+    serverVersion === null ? null : gt`Last known host version ${{ version: serverVersion }}`;
   const transportLabel = environmentTransportLabel(environment, connectedTarget, messages);
   // The diagnosis headline below names a failure in full.
   const statusBadge = diagnosis
@@ -336,7 +338,8 @@ export function SavedBackendListRow({
       ? ({ label: gt`Restarting`, variant: "warning", detail: null } as const)
       : status;
   const statusDetail = enabled && statusBadge?.detail ? statusBadge.detail : null;
-  const mismatchedServerVersion = enabled && versionMismatch ? serverVersion : null;
+  const mismatchedServerVersion =
+    enabled && versionMismatch ? (isConnected ? serverVersion : lastKnownVersion) : null;
 
   const showUpdateAction =
     !isManagedEnvironment &&
@@ -354,7 +357,7 @@ export function SavedBackendListRow({
         : gt`Switched off`
   }${
     versionMismatch
-      ? `\n${gt`Update available: ${{ serverVersion: versionMismatch.serverVersion }} → ${{ clientVersion: versionMismatch.clientVersion }}`}`
+      ? `\n${isConnected ? gt`Update available: ${{ serverVersion: versionMismatch.serverVersion }} → ${{ clientVersion: versionMismatch.clientVersion }}` : lastKnownVersion}`
       : ""
   }`;
 
