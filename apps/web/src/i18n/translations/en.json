@@ -12817,5 +12817,36 @@
   "2603c7ecc76868c0": "View Changes",
   "44d279519247b6cd": "A newer assembly build is published. Rebuild to update.",
   "733f39e0e4c7242e": ["Assembly build ", ["version"], " is published. Rebuild to update."],
-  "0d9a938937bb0477": "A newer build is published. Rebuild to update."
+  "0d9a938937bb0477": "A newer build is published. Rebuild to update.",
+  "d2ebeb9ff990cc71": "About this build",
+  "2e84a0491191bfc3": "Assembly build",
+  "e11654c60bc7f1d5": "Assembled commit",
+  "fdb4f7ed60c85514": "This build was not made from a published commit.",
+  "27127fc6f406249b": ["Carried branches (", ["count"], ")"],
+  "600975065074c8cd": "Merged in this order on top of the upstream base.",
+  "d9d4c7788073030b": [
+    "Published to",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
+  "69e81f576f55dcc7": "Diff from upstream",
+  "7cda435fb7105934": [
+    "Upstream base",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ]
 }

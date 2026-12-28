@@ -13360,5 +13360,36 @@
     ["version"],
     ". Vuelve a compilar para actualizar."
   ],
-  "0d9a938937bb0477": "Se publicó una compilación más reciente. Vuelve a compilar para actualizar."
+  "0d9a938937bb0477": "Se publicó una compilación más reciente. Vuelve a compilar para actualizar.",
+  "d2ebeb9ff990cc71": "Acerca de esta compilación",
+  "2e84a0491191bfc3": "Build ensamblado",
+  "e11654c60bc7f1d5": "Commit ensamblado",
+  "fdb4f7ed60c85514": "Este build no se creó a partir de un commit publicado.",
+  "27127fc6f406249b": ["Ramas incluidas (", ["count"], ")"],
+  "600975065074c8cd": "Fusionadas en este orden sobre la base de upstream.",
+  "d9d4c7788073030b": [
+    "Publicado en",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
+  "69e81f576f55dcc7": "Diff respecto a upstream",
+  "7cda435fb7105934": [
+    "Base de upstream",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ]
 }
