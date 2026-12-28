@@ -271,6 +271,41 @@ Link two T3 Code machines so agents on one can launch, message, delegate to, and
 - **Delegation**: Agents can target a linked machine with `delegate_task`, or ask you to link an unlinked machine via an in-thread approval card.
 - **Plain HTTP on a LAN**: A link can use a machine's plain `http://` IP address in a private range (`10.x`, `172.16–31.x`, `192.168.x`) when it is the only kind of address offered. If you also offer an HTTPS, Tailscale, or T3 Connect address, as picking a machine from the list does when it has one, the link uses only that and never falls back to plain HTTP. Forget an existing encrypted link before switching to plain HTTP. Plain HTTP to any other address or hostname is refused, except loopback and Tailscale addresses. If the server sends its requests through a proxy, add the exact LAN address to `NO_PROXY` (ranges like `192.168.0.0/16` don't work). Otherwise the link's credentials pass through the proxy unencrypted.
 
+### Keep links from a file
+
+A server can keep its links from a JSON file instead of linking by hand, which
+suits a fleet set up by configuration management. Point
+`T3CODE_MANAGED_PEER_LINKS_FILE` at a file like this:
+
+```json
+{
+  "version": 1,
+  "links": [
+    {
+      "environmentId": "fleet:build-host",
+      "label": "build-host",
+      "urls": ["https://build-host.example.ts.net/"],
+      "access": "full-access",
+      "pairingCode": { "$file": "/run/secrets/build-host-enrollment" }
+    }
+  ]
+}
+```
+
+`pairingCode` must work more than once, so use that machine's
+[enrollment credential](#encrypted-fleet-enrollment) (`t3 auth enrollment
+export`), given inline or as `{ "$file": "/absolute/path" }`. It needs the
+scopes of the access you pick; a default enrollment has them. Linked
+environments must be on for both machines.
+
+The server applies the file at startup and every few minutes after. It links a
+listed machine once it answers, links again when its entry or credential
+changes or the link nears expiry, and removes a link whose entry you delete,
+or every one when the variable is unset. Links made by hand are left alone. If
+the file cannot be read, nothing changes and the server log says why. Revoking
+the enrollment credential on the other machine stops new links; also revoke
+the existing link there in **Settings → Sharing & access**.
+
 ### Read a linked machine's threads
 
 Open a delegated task or thread link on a linked machine to follow it live (read-only) in the right panel without pairing your client directly. Click **Connect to interact** to pair and take action (one-click if the link has Full access and you can manage access). Files, images, and HTML renders stay on the remote machine until you connect directly.
